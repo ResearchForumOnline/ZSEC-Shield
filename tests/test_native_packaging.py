@@ -231,7 +231,7 @@ class NativePackagingTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("windows-2022", content)
-        self.assertIn("macos-14", content)
+        self.assertIn("macos-15", content)
         self.assertIn("ubuntu-22.04", content)
         self.assertIn("gh release create", content)
         self.assertIn("--draft", content)
