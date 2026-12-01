@@ -85,7 +85,7 @@ jobs:
           - target: windows-x86_64
             runner: windows-2022
           - target: macos-native
-            runner: macos-14
+            runner: macos-15
           - target: linux-x86_64
             runner: ubuntu-22.04
     steps:
