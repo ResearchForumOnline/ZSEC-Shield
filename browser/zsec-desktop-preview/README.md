@@ -258,5 +258,4 @@ user-directed shortcut for websites, not sign-in to this app. It includes Google
 OpenAI/ChatGPT, OpenAI Platform and Claude, and can open selected HTTPS origins in ZSEC or in the
 Windows default browser. Some providers reject embedded-browser sign-in; using
 the default browser is the available fallback. Browser cookies and login state
-are intentionally not copied between profiles. This local source change is not
-a published Store update.
+remain separate between profiles. Version 0.3.30.0 entered Store certification on 1 December 2026.

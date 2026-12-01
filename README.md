@@ -116,8 +116,7 @@ used the `ZME1` name.
 ## ZSEC Browser and ZSEC Browser Shields
 
 **Browser 0.3.29 / Store package 0.3.29.0** is the latest Store version verified
-as live on 30 November 2026. The current open-source source candidate is 0.3.30
-and is not yet published. It adds a user-confirmed option to open selected
+as live on 30 November 2026. Version 0.3.30 entered Store certification on 1 December 2026. It adds an option to open selected
 HTTPS account sites in the Windows default browser when an identity provider
 blocks embedded sign-in. Sessions remain separate. Provider restrictions and
 complete ad suppression remain outside the guarantees. See the

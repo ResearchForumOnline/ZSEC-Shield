@@ -254,8 +254,8 @@ def test_sign_in_migration_is_https_only_bounded_and_never_extracts_sessions() -
     assert "No source-browser cookies, login state or tokens were copied" in app
     assert "Choose account sites to open" in dialogs
     assert "no source browser is scanned" in dialogs
-    assert "Source-browser cookies, login state" in dialogs
-    assert "Existing ZSEC cookies may already" in dialogs
+    assert "ZSEC never copies cookies, login state, tokens, form data or passwords" in dialogs
+    assert "Use Windows browser" in dialogs
     assert "new HashSet<string>(StringComparer.OrdinalIgnoreCase)" in dialogs
     assert "BrowserSignInMigrationPolicy.ValidateSelection" in dialogs
     assert "MessageBoxButtons.YesNo" in dialogs

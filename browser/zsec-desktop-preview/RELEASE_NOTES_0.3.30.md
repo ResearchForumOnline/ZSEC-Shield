@@ -6,4 +6,4 @@
 - Keep website sign-in optional and user-initiated; ZSEC itself has no account gate.
 - Compare normalized bookmark/history URLs with path case preserved, avoiding collisions between case-sensitive paths.
 
-This source candidate has not been packaged, submitted to Microsoft Store, or certified. The currently live Store version verified for ZSEC Browser is 0.3.29.
+Microsoft Store package 0.3.30.0 entered certification on 1 December 2026 as submission 6. The preceding version was 0.3.29.0.
