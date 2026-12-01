@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.39 Windows desktop - 2026-12-01
+
+- Show observation timestamps and separate engine/Windows evidence ages in local
+  support exports, with recent, stale, unknown and clock-ahead labels.
+- Validate observation timezones without implying that exporting an old result
+  rechecked live protection.
+- Build the complete Antivirus desktop archive on Windows with Tkinter present,
+  smoke-test it and retain the artifact with checksums for Store packaging.
+- Submitted package 0.3.39.0 to Microsoft Store certification as submission 10.
+  Certification and public availability remain pending.
+
 ## 0.3.37 Windows desktop - 2026-10-09
 
 - Routine folder access, exclusion and recovery diagnostics never produce desktop

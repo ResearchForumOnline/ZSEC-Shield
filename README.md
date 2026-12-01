@@ -28,6 +28,9 @@ sandbox or evidence that the hostile-parser replacement gate is complete.
 Current source candidates are ZSEC Antivirus **0.3.39** and ZSEC Browser **0.3.30**.
 The latest Microsoft Store packages previously verified as live are Antivirus
 **0.3.38** and Browser **0.3.29**; newer candidates still need release acceptance.
+Antivirus **0.3.39.0** (submission 10) and Browser **0.3.30.0** (submission 6)
+entered Microsoft Store certification on 1 December 2026. Submission is not
+approval or confirmation that either update is publicly available.
 The Windows desktop app is not a replacement primary antivirus. The separately
 distributed cross-platform CLI has its own version and release record.
 A version tag or passing workflow is not artifact acceptance: use the published
