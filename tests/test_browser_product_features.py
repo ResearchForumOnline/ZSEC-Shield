@@ -120,7 +120,8 @@ def test_bookmarks_history_and_main_menu_are_wired() -> None:
     assert "javascript:" not in state
     assert "GetAddressSuggestions" in state
     assert "TypedCount" in state
-    assert "AutoCompleteMode.SuggestAppend" in app
+    assert "NavigateFromAddress(selected)" in app
+    assert "IndexFromPoint(args.Location)" in app
     assert "RefreshAddressSuggestions" in app
 
 

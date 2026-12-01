@@ -1,10 +1,8 @@
-# ZSEC Browser 0.3.30 source candidate
+# ZSEC Browser 0.3.31 source candidate
 
-Current source prepares package **0.3.30.0** with session-only **Reopen closed tab** (Ctrl+Shift+T), a reviewed account-site chooser, and a user-confirmed path to the Windows default browser when embedded sign-in is rejected. The local app has no ZSEC account gate. It remembers at most ten web URLs in memory, clears them when history is cleared or disabled or High-Risk mode is enabled, and restores through current protections. It does not restore form contents or tabs across restarts.
+Current source prepares package **0.3.31.0** with a microphone prompt for the active HTTPS site in Standard mode and a local address suggestion list. Use Ctrl+L to see recent addresses, type part of a site or title, and choose a result with the arrow keys or mouse. The browser remembers a typed address across redirects and restarts when history is enabled. ZSEC Browser has no ZSEC account gate.
 
-The latest reviewed Microsoft Store package confirmed as live is `0.3.29.0`
-(verified 30 November 2026). The 0.3.30.0 source candidate has not been
-submitted. See the [historical 0.3.28 package record](https://github.com/ResearchForumOnline/ZSEC-Shield/blob/main/docs/releases/ZSEC_BROWSER_0.3.28.md)
+Store package 0.3.30.0 entered certification on 1 December 2026. See the [historical 0.3.28 package record](https://github.com/ResearchForumOnline/ZSEC-Shield/blob/main/docs/releases/ZSEC_BROWSER_0.3.28.md)
 for its exact package hash and remaining test limits.
 The direct Community package remains unsigned; use the
 [Microsoft Store](https://apps.microsoft.com/detail/9PHBSSG3N99V) for the
@@ -51,8 +49,10 @@ Store installer.
   Journalist high-risk preset also disables new local history, requests clear
   on clean exit, enables YouTube protection, and retains a labelled standard-
   compatibility escape hatch.
-- Camera, microphone, location, notification, clipboard and other site
-  permissions are denied by default.
+- In Standard mode the active HTTPS site can ask to use the microphone for
+  the current request. The browser names the site and asks for approval.
+  High-Risk mode blocks microphone requests. Camera, location, notification,
+  clipboard and other site permission requests are denied.
 - Certificate errors are cancelled; there is no bypass path in the UI.
 - Downloads require a confirmation and destination choice and are never opened
   automatically by ZSEC.

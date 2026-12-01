@@ -25,7 +25,7 @@ closed on protocol or digest disagreement. The child currently retains the
 invoking user's authority, so it is process separation—not a reduced-privilege
 sandbox or evidence that the hostile-parser replacement gate is complete.
 
-Current source candidates are ZSEC Antivirus **0.3.39** and ZSEC Browser **0.3.30**.
+Current source candidates are ZSEC Antivirus **0.3.39** and ZSEC Browser **0.3.31**.
 The latest Microsoft Store packages previously verified as live are Antivirus
 **0.3.38** and Browser **0.3.29**; newer candidates still need release acceptance.
 Antivirus **0.3.39.0** (submission 10) and Browser **0.3.30.0** (submission 6)
@@ -123,6 +123,7 @@ as live on 30 November 2026. Version 0.3.30 entered Store certification on 1 Dec
 HTTPS account sites in the Windows default browser when an identity provider
 blocks embedded sign-in. Sessions remain separate. Provider restrictions and
 complete ad suppression remain outside the guarantees. See the
+[0.3.31 source notes](browser/zsec-desktop-preview/RELEASE_NOTES_0.3.31.md),
 [0.3.30 source notes](browser/zsec-desktop-preview/RELEASE_NOTES_0.3.30.md) and
 the [earlier 0.3.28 package record](docs/releases/ZSEC_BROWSER_0.3.28.md).
 
@@ -152,15 +153,15 @@ for the exact enforced decision points and non-claims, and the
 for the implemented-now versus release-gated protection programme.
 
 The native Windows Community desktop source lives in
-[`browser/zsec-desktop-preview`](browser/zsec-desktop-preview). Candidate 0.3.30
+[`browser/zsec-desktop-preview`](browser/zsec-desktop-preview). Candidate 0.3.31
 provides a modern rounded dark interface, managed tabs and popups, local
-bookmarks and bounded history, typed-address suggestions, seven selectable
-search providers, tray controls, a native settings surface and a separate
+bookmarks and bounded history, local address suggestions by site or title,
+seven search providers, tray controls, native settings and a separate
 WebView2 profile. Its request hook receives document and subresource requests
 across all WebView2 resource-source kinds, blocks reviewed third-party tracker
 subresources and records a real local subresource probe instead of treating a
-configuration self-test as runtime proof. It retains default-deny site
-permissions, certificate-error cancellation, explicit downloads, HTTPS
+configuration self-test as runtime proof. Standard mode shows a one-request microphone prompt for the active HTTPS site.
+The browser also provides certificate-error cancellation, explicit downloads, HTTPS
 upgrading, Microsoft Balanced tracking prevention, and the automatically loaded
 exact-ID Browser Shields 0.5.3 MV3 engine with 49,464 pinned EasyList-derived
 network rules, 21 tracking-parameter cleaners and 19 selected packaged YouTube

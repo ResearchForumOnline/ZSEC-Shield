@@ -24,6 +24,31 @@ namespace TalkToAI.ZsecBrowserPreview
         public int TypedCount { get; set; }
     }
 
+    internal sealed class BrowserAddressSuggestion
+    {
+        internal string Url { get; private set; }
+        internal string DisplayUrl { get; private set; }
+        internal string Title { get; private set; }
+        internal int TypedCount { get; private set; }
+        internal bool Bookmarked { get; private set; }
+
+        internal BrowserAddressSuggestion(Uri uri, string title, int typedCount, bool bookmarked)
+        {
+            Url = uri.AbsoluteUri;
+            DisplayUrl = uri.Authority + (uri.AbsolutePath == "/" ? String.Empty : uri.AbsolutePath);
+            if (uri.Scheme == Uri.UriSchemeHttp) DisplayUrl = "http://" + DisplayUrl;
+            Title = String.IsNullOrWhiteSpace(title) ? uri.Host : title;
+            TypedCount = typedCount;
+            Bookmarked = bookmarked;
+        }
+
+        public override string ToString()
+        {
+            string label = Bookmarked ? "Bookmark  " : String.Empty;
+            return label + DisplayUrl + "  \u2014  " + Title;
+        }
+    }
+
     internal sealed class BrowserSettings
     {
         public string StartupMode { get; set; }
@@ -402,26 +427,20 @@ namespace TalkToAI.ZsecBrowserPreview
 
         internal void AddHistory(BrowserProductData data, string title, string url, bool typed)
         {
+            AddHistory(data, title, url, typed ? url : null);
+        }
+
+        internal void AddHistory(BrowserProductData data, string title, string url, string typedUrl)
+        {
             if (!data.Settings.RecordHistory) return;
-            Uri parsed;
-            if (!TryNormalizeWebUrl(url, out parsed)) return;
-            string normalizedUrl = parsed.AbsoluteUri;
-            BrowserHistoryEntry existing = data.History.FirstOrDefault(item =>
-                item != null && String.Equals(item.Url, normalizedUrl, StringComparison.Ordinal)
-            );
-            int typedCount = typed ? 1 : 0;
-            if (existing != null)
-            {
-                typedCount += Math.Max(0, existing.TypedCount);
-                data.History.Remove(existing);
-            }
-            data.History.Insert(0, new BrowserHistoryEntry
-            {
-                Title = NormalizeTitle(title, parsed.Host),
-                Url = normalizedUrl,
-                VisitedAtUtc = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
-                TypedCount = typedCount
-            });
+            Uri visited;
+            if (!TryNormalizeAddress(url, out visited)) return;
+            Uri typed;
+            if (!TryNormalizeAddress(typedUrl, out typed)) typed = null;
+            bool typedVisit = typed != null &&
+                String.Equals(visited.AbsoluteUri, typed.AbsoluteUri, StringComparison.Ordinal);
+            UpsertHistory(data, title, visited, typedVisit);
+            if (typed != null && !typedVisit) UpsertHistory(data, title, typed, true);
             if (data.History.Count > MaximumHistoryEntries)
             {
                 data.History.RemoveRange(
@@ -432,44 +451,73 @@ namespace TalkToAI.ZsecBrowserPreview
             Save(data);
         }
 
+        private static void UpsertHistory(BrowserProductData data, string title, Uri uri, bool typed)
+        {
+            BrowserHistoryEntry existing = data.History.FirstOrDefault(item =>
+                item != null && String.Equals(item.Url, uri.AbsoluteUri, StringComparison.Ordinal)
+            );
+            int typedCount = existing == null ? 0 : Math.Max(0, existing.TypedCount);
+            if (typed && typedCount < Int32.MaxValue) typedCount++;
+            if (existing != null) data.History.Remove(existing);
+            data.History.Insert(0, new BrowserHistoryEntry
+            {
+                Title = NormalizeTitle(title, uri.Host),
+                Url = uri.AbsoluteUri,
+                VisitedAtUtc = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
+                TypedCount = typedCount
+            });
+        }
+
         internal void ClearHistory(BrowserProductData data)
         {
             data.History.Clear();
             Save(data);
         }
 
-        internal IReadOnlyList<string> GetAddressSuggestions(
+        internal IReadOnlyList<BrowserAddressSuggestion> GetAddressSuggestions(
             BrowserProductData data,
             string input,
             int maximum
         )
         {
-            if (data == null || maximum <= 0) return new List<string>();
+            if (data == null || maximum <= 0) return new List<BrowserAddressSuggestion>();
             string term = (input ?? String.Empty).Trim();
-            IEnumerable<Tuple<string, int, int>> history = data.History
+            HashSet<string> bookmarkUrls = new HashSet<string>(
+                data.Bookmarks.Where(item => item != null).Select(item => item.Url), StringComparer.Ordinal
+            );
+            IEnumerable<BrowserAddressSuggestion> history = data.Settings.RecordHistory
+                ? data.History.Where(item => item != null).Select(item => MakeAddressSuggestion(
+                    item.Url, item.Title, item.TypedCount, bookmarkUrls.Contains(item.Url)
+                ))
+                : Enumerable.Empty<BrowserAddressSuggestion>();
+            return history.Concat(data.Bookmarks.Where(item => item != null).Select(item =>
+                    MakeAddressSuggestion(item.Url, item.Title, 0, true)))
                 .Where(item => item != null)
-                .Select((item, index) => Tuple.Create(
-                    item.Url,
-                    Math.Max(0, item.TypedCount),
-                    index
-                ));
-            IEnumerable<Tuple<string, int, int>> bookmarks = data.Bookmarks
-                .Where(item => item != null)
-                .Select((item, index) => Tuple.Create(item.Url, 0, index + 100000));
-            return history.Concat(bookmarks)
-                .Where(item => !String.IsNullOrWhiteSpace(item.Item1))
-                .GroupBy(item => item.Item1, StringComparer.Ordinal)
-                .Select(group => group
-                    .OrderByDescending(item => item.Item2)
-                    .ThenBy(item => item.Item3)
-                    .First())
-                .Where(item => AddressSuggestionMatches(item.Item1, term))
-                .OrderByDescending(item => item.Item2)
-                .ThenBy(item => item.Item3)
-                .SelectMany(item => AddressSuggestionForms(item.Item1))
-                .Distinct(StringComparer.Ordinal)
-                .Take(Math.Min(maximum, 2000))
+                .Select(item => new { Item = item, Rank = AddressMatchRank(item, term) })
+                .Where(match => match.Rank >= 0)
+                .OrderBy(match => match.Rank)
+                .ThenByDescending(match => match.Item.TypedCount)
+                .ThenByDescending(match => match.Item.Bookmarked)
+                .GroupBy(match => match.Item.Url, StringComparer.Ordinal)
+                .Take(maximum)
+                .Select(group => group.First().Item)
                 .ToList();
+        }
+
+        private static BrowserAddressSuggestion MakeAddressSuggestion(
+            string url, string title, int typedCount, bool bookmarked
+        )
+        {
+            Uri uri;
+            return TryNormalizeAddress(url, out uri)
+                ? new BrowserAddressSuggestion(uri, title, typedCount, bookmarked)
+                : null;
+        }
+
+        private static bool TryNormalizeAddress(string url, out Uri uri)
+        {
+            return TryNormalizeWebUrl(url, out uri) && String.IsNullOrEmpty(uri.UserInfo) &&
+                !BrowserRequestPolicy.HostMatchesDomain(uri.Host, "zsec.local");
         }
 
         internal int ImportBookmarksHtml(BrowserProductData data, string path)
@@ -617,7 +665,7 @@ namespace TalkToAI.ZsecBrowserPreview
         private static BrowserHistoryEntry NormalizeHistory(BrowserHistoryEntry item)
         {
             Uri parsed;
-            if (!TryNormalizeWebUrl(item.Url, out parsed)) return null;
+            if (!TryNormalizeAddress(item.Url, out parsed)) return null;
             return new BrowserHistoryEntry
             {
                 Title = NormalizeTitle(item.Title, parsed.Host),
@@ -663,27 +711,16 @@ namespace TalkToAI.ZsecBrowserPreview
             );
         }
 
-        private static bool AddressSuggestionMatches(string url, string term)
+        private static int AddressMatchRank(BrowserAddressSuggestion item, string term)
         {
-            if (term.Length == 0) return true;
-            string lowered = term.ToLowerInvariant();
-            return url.IndexOf(lowered, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                AddressSuggestionForms(url).Any(value =>
-                    value.StartsWith(lowered, StringComparison.OrdinalIgnoreCase)
-                );
-        }
-
-        private static IEnumerable<string> AddressSuggestionForms(string url)
-        {
-            Uri parsed;
-            if (!TryNormalizeWebUrl(url, out parsed)) yield break;
-            yield return parsed.AbsoluteUri;
-            string host = parsed.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase)
-                ? parsed.Host.Substring(4)
-                : parsed.Host;
-            string display = host + parsed.PathAndQuery;
-            if (!String.IsNullOrEmpty(parsed.Fragment)) display += parsed.Fragment;
-            yield return display;
+            const StringComparison comparison = StringComparison.OrdinalIgnoreCase;
+            if (term.Length == 0 || item.Url.StartsWith(term, comparison) ||
+                item.DisplayUrl.StartsWith(term, comparison)) return 0;
+            if (item.DisplayUrl.StartsWith("www.", comparison) &&
+                item.DisplayUrl.IndexOf(term, 4, comparison) == 4) return 0;
+            if (item.DisplayUrl.IndexOf(term, comparison) >= 0) return 1;
+            if (item.Title.IndexOf(term, comparison) >= 0) return 2;
+            return -1;
         }
 
         private static string NormalizeTitle(string title, string fallback)

@@ -31,6 +31,29 @@ namespace TalkToAI.ZsecBrowserPreview
         }
     }
 
+    internal static class BrowserMicrophonePolicy
+    {
+        internal static bool TryGetPromptOrigin(string requestedUri, string topLevelUri, out string origin)
+        {
+            origin = null;
+            string requester;
+            string page;
+            if (!BrowserPopupPolicy.TryNormalizeOrigin(requestedUri, out requester) ||
+                !BrowserPopupPolicy.TryNormalizeOrigin(topLevelUri, out page) ||
+                !String.Equals(requester, page, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            Uri uri = new Uri(page);
+            if (BrowserRequestPolicy.HostMatchesDomain(uri.Host, "zsec.local")) return false;
+            UriBuilder display = new UriBuilder(uri);
+            display.Host = uri.IdnHost;
+            origin = display.Uri.GetLeftPart(UriPartial.Authority);
+            return true;
+        }
+    }
+
     internal sealed class BrowserSearchProvider
     {
         public string Key { get; private set; }

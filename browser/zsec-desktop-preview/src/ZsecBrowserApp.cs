@@ -23,16 +23,16 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyCompany("TalkToAI")]
 [assembly: AssemblyProduct("ZSEC Browser")]
 [assembly: AssemblyCopyright("Copyright 2026 TalkToAI")]
-[assembly: AssemblyVersion("0.3.30.0")]
-[assembly: AssemblyFileVersion("0.3.30.0")]
-[assembly: AssemblyInformationalVersion("0.3.30-community")]
+[assembly: AssemblyVersion("0.3.31.0")]
+[assembly: AssemblyFileVersion("0.3.31.0")]
+[assembly: AssemblyInformationalVersion("0.3.31-community")]
 
 namespace TalkToAI.ZsecBrowserPreview
 {
     internal static class Program
     {
         internal const string ProductName = "ZSEC Browser";
-        internal const string ProductVersion = "0.3.30";
+        internal const string ProductVersion = "0.3.31";
         internal const string DefaultStartPage = "https://talktoai.org/zero-browser/";
         internal const string NewTabUri = "https://newtab.zsec.local/index.html";
 
@@ -578,13 +578,24 @@ namespace TalkToAI.ZsecBrowserPreview
         private readonly HashSet<string> trackingParameters;
         private readonly List<WebView2> browserViews;
         private readonly Dictionary<WebView2, string> youtubeScriptRegistrations;
-        private readonly HashSet<WebView2> typedNavigationPending;
+        private sealed class AddressVisit
+        {
+            internal string Url;
+            internal ulong? NavigationId;
+        }
+
+        private readonly Dictionary<WebView2, AddressVisit> typedNavigationPending;
         private readonly DarkTabControl tabs;
         private readonly Panel tabHost;
         private readonly RoundedActionButton newTabButton;
         private readonly ToolStrip navigation;
         private readonly RoundedSurface addressSurface;
         private readonly TextBox address;
+        private readonly ListBox addressSuggestions;
+        private bool updatingAddress;
+        private bool addressEditing;
+        private bool microphonePromptPending;
+        private DateTime microphonePromptAvailableUtc;
         private readonly ToolStripControlHost addressHost;
         private readonly Label shieldStatus;
         private readonly Label runtimeStatus;
@@ -724,7 +735,7 @@ namespace TalkToAI.ZsecBrowserPreview
             trackingParameters = LoadRequiredLines(Path.Combine(policyRoot, "tracking-parameters.txt"));
             browserViews = new List<WebView2>();
             youtubeScriptRegistrations = new Dictionary<WebView2, string>();
-            typedNavigationPending = new HashSet<WebView2>();
+            typedNavigationPending = new Dictionary<WebView2, AddressVisit>();
             fullScreenControlVisibility = new Dictionary<Control, bool>();
             environmentReady = new TaskCompletionSource<bool>(
                 TaskCreationOptions.RunContinuationsAsynchronously
@@ -775,7 +786,7 @@ namespace TalkToAI.ZsecBrowserPreview
             brandBar.Controls.Add(product);
 
             Label channel = new Label();
-            channel.Text = "COMMUNITY 0.3.30";
+            channel.Text = "COMMUNITY " + Program.ProductVersion;
             channel.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
             channel.ForeColor = Muted;
             channel.AutoSize = true;
@@ -836,21 +847,44 @@ namespace TalkToAI.ZsecBrowserPreview
             address.Width = addressSurface.Width - 28;
             address.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
             address.AccessibleName = "Address and search";
-            address.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
-            address.AutoCompleteSource = AutoCompleteSource.CustomSource;
+            addressSuggestions = new ListBox();
+            addressSuggestions.Dock = DockStyle.Top;
+            addressSuggestions.BorderStyle = BorderStyle.FixedSingle;
+            addressSuggestions.Font = address.Font;
+            addressSuggestions.BackColor = ElevatedSurface;
+            addressSuggestions.ForeColor = Foreground;
+            addressSuggestions.IntegralHeight = false;
+            addressSuggestions.TabStop = false;
+            addressSuggestions.Visible = false;
+            addressSuggestions.AccessibleName = "Address suggestions from local history and bookmarks";
+            addressSuggestions.KeyDown += AddressKeyDown;
+            addressSuggestions.MouseClick += delegate(object sender, MouseEventArgs args)
+            {
+                int index = addressSuggestions.IndexFromPoint(args.Location);
+                if (args.Button == MouseButtons.Left && index >= 0)
+                    NavigateFromAddress((BrowserAddressSuggestion)addressSuggestions.Items[index]);
+            };
+            addressSuggestions.Leave += delegate { CheckAddressFocus(); };
             address.KeyDown += AddressKeyDown;
+            address.TextChanged += delegate
+            {
+                if (updatingAddress || !address.Focused) return;
+                addressEditing = true;
+                RefreshAddressSuggestions(true);
+            };
             address.Enter += delegate
             {
                 addressSurface.ShowFocusCue = true;
                 addressSurface.Invalidate();
+                RefreshAddressSuggestions(true);
             };
             address.Leave += delegate
             {
                 addressSurface.ShowFocusCue = false;
                 addressSurface.Invalidate();
+                CheckAddressFocus();
             };
             addressSurface.Controls.Add(address);
-            RefreshAddressSuggestions();
             addressHost = new ToolStripControlHost(addressSurface);
             addressHost.BackColor = PanelBackground;
             addressHost.AutoSize = false;
@@ -995,11 +1029,13 @@ namespace TalkToAI.ZsecBrowserPreview
             Controls.Add(tabHost);
             Controls.Add(status);
             Controls.Add(bookmarksBar);
+            Controls.Add(addressSuggestions);
             Controls.Add(navigation);
             Controls.Add(brandBar);
 
             Load += InitializeBrowserAsync;
             Resize += BrowserWindowResize;
+            Deactivate += delegate { addressSuggestions.Hide(); };
             FormClosing += BrowserWindowClosing;
             FormClosed += DisposeBrowserViews;
             KeyDown += BrowserKeyDown;
@@ -1187,6 +1223,7 @@ namespace TalkToAI.ZsecBrowserPreview
             menu.Items.Add(MenuItem("ZSEC Shields", "", async delegate { await OpenShieldsSettingsAsync(); }));
             menu.Items.Add(MenuItem("Settings", "Ctrl+,", async delegate { await ShowSettingsAsync(); }));
             menu.Items.Add(MenuItem("Popup permission for this site…", "", TogglePopupPermissionForActiveSite));
+            menu.Items.Add(MenuItem("Windows microphone settings", "", OpenMicrophoneSettings));
             menu.Items.Add(MenuItem("Set as default browser", "", OpenDefaultApps));
             menu.Items.Add(MenuItem("About ZSEC Browser", "", ShowAbout));
             menu.Items.Add(new ToolStripSeparator());
@@ -1258,6 +1295,18 @@ namespace TalkToAI.ZsecBrowserPreview
                 }
             }
             mainMenu.Show(menuButton.GetCurrentParent(), new Point(menuButton.Bounds.Left, menuButton.Bounds.Bottom));
+        }
+
+        private void OpenMicrophoneSettings(object sender, EventArgs args)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo("ms-settings:privacy-microphone") { UseShellExecute = true });
+            }
+            catch (Exception)
+            {
+                ShowBlockedNotice("Open Windows Settings > Privacy & security > Microphone.");
+            }
         }
 
         private void OpenDefaultApps(object sender, EventArgs args)
@@ -2398,6 +2447,14 @@ namespace TalkToAI.ZsecBrowserPreview
                 protectionPulse.Active = true;
                 runtimeStatus.Text = "Opening protected page...";
                 HandleNavigationStarting(view, args, allowShieldsSettings);
+                AddressVisit pending;
+                if (!args.Cancel && !args.IsRedirected &&
+                    typedNavigationPending.TryGetValue(view, out pending) &&
+                    !pending.NavigationId.HasValue &&
+                    String.Equals(pending.Url, args.Uri, StringComparison.Ordinal))
+                {
+                    pending.NavigationId = args.NavigationId;
+                }
             };
             core.FrameNavigationStarting += delegate(object sender, CoreWebView2NavigationStartingEventArgs args)
             {
@@ -2418,8 +2475,8 @@ namespace TalkToAI.ZsecBrowserPreview
             {
                 if (view == ActiveView)
                 {
-                    UpdateAddressFromActiveView();
-                    UpdateBookmarkButton();
+                    if (!addressEditing) UpdateAddressFromActiveView();
+                    else UpdateBookmarkButton();
                 }
             };
             core.DocumentTitleChanged += delegate
@@ -2440,9 +2497,16 @@ namespace TalkToAI.ZsecBrowserPreview
             {
                 navigationProgress.Visible = false;
                 protectionPulse.Active = false;
+                string typedUrl = null;
+                AddressVisit pending;
+                if (typedNavigationPending.TryGetValue(view, out pending) &&
+                    pending.NavigationId == args.NavigationId)
+                {
+                    typedUrl = pending.Url;
+                    typedNavigationPending.Remove(view);
+                }
                 if (!args.IsSuccess)
                 {
-                    typedNavigationPending.Remove(view);
                     runtimeStatus.Text = "Navigation failed safely · " + args.WebErrorStatus;
                     lastNavigationHttps = false;
                     lastTabAction = "navigation_failed_" + args.WebErrorStatus.ToString().ToLowerInvariant();
@@ -2458,7 +2522,7 @@ namespace TalkToAI.ZsecBrowserPreview
                         CoreWebView2Environment.GetAvailableBrowserVersionString();
                 lastNavigationHttps = view.Source != null &&
                     String.Equals(view.Source.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase);
-                TryRecordHistory(view, core.DocumentTitle);
+                TryRecordHistory(view, core.DocumentTitle, typedUrl);
                 if (view == ActiveView) UpdateBookmarkButton();
                 if (view.Source != null && String.Equals(
                     view.Source.Host,
@@ -2585,8 +2649,7 @@ namespace TalkToAI.ZsecBrowserPreview
             };
             core.PermissionRequested += delegate(object sender, CoreWebView2PermissionRequestedEventArgs args)
             {
-                args.State = CoreWebView2PermissionState.Deny;
-                args.SavesInProfile = false;
+                HandlePermissionRequested(view, args);
             };
             core.ServerCertificateErrorDetected += delegate(object sender, CoreWebView2ServerCertificateErrorDetectedEventArgs args)
             {
@@ -2924,6 +2987,63 @@ namespace TalkToAI.ZsecBrowserPreview
         {
         }
 
+        private void HandlePermissionRequested(WebView2 view, CoreWebView2PermissionRequestedEventArgs args)
+        {
+            args.SavesInProfile = false;
+            args.State = CoreWebView2PermissionState.Deny;
+            if (args.PermissionKind != CoreWebView2PermissionKind.Microphone ||
+                microphonePromptPending || DateTime.UtcNow < microphonePromptAvailableUtc ||
+                !CanPromptForMicrophone(view)) return;
+
+            Uri requestingPage = view.Source;
+            string origin;
+            if (!BrowserMicrophonePolicy.TryGetPromptOrigin(args.Uri, requestingPage.AbsoluteUri, out origin))
+                return;
+
+            CoreWebView2Deferral deferral = args.GetDeferral();
+            microphonePromptPending = true;
+            try
+            {
+                // WebView2 callbacks must unwind before WinForms opens a modal dialog.
+                BeginInvoke(new Action(delegate
+                {
+                    try
+                    {
+                        if (!CanPromptForMicrophone(view) || !Equals(view.Source, requestingPage)) return;
+                        if (MessageBox.Show(
+                            this,
+                            origin + " wants to use your microphone. Allow this request?",
+                            "ZSEC Browser microphone access",
+                            MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Question,
+                            MessageBoxDefaultButton.Button2
+                        ) == DialogResult.Yes && CanPromptForMicrophone(view) &&
+                            Equals(view.Source, requestingPage))
+                        {
+                            args.State = CoreWebView2PermissionState.Allow;
+                        }
+                    }
+                    finally
+                    {
+                        microphonePromptPending = false;
+                        microphonePromptAvailableUtc = DateTime.UtcNow.AddSeconds(3);
+                        deferral.Complete();
+                    }
+                }));
+            }
+            catch (InvalidOperationException)
+            {
+                microphonePromptPending = false;
+                deferral.Complete();
+            }
+        }
+
+        private bool CanPromptForMicrophone(WebView2 view)
+        {
+            return !isClosing && !highRiskMode && Visible && WindowState != FormWindowState.Minimized &&
+                ActiveForm == this && view == ActiveView && view.Source != null;
+        }
+
         private void HandleNavigationStarting(
             WebView2 view,
             CoreWebView2NavigationStartingEventArgs args,
@@ -2962,10 +3082,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 }
                 else
                 {
-                    UriBuilder upgraded = new UriBuilder(uri);
-                    upgraded.Scheme = Uri.UriSchemeHttps;
-                    upgraded.Port = -1;
-                    BeginInvoke(new Action(delegate { NavigateView(view, upgraded.Uri.AbsoluteUri); }));
+                    BeginInvoke(new Action(delegate { NavigateView(view, UpgradeToHttps(uri).AbsoluteUri); }));
                 }
                 return;
             }
@@ -3148,7 +3265,7 @@ namespace TalkToAI.ZsecBrowserPreview
             }
         }
 
-        private void TryRecordHistory(WebView2 view, string title)
+        private void TryRecordHistory(WebView2 view, string title, string typedUrl)
         {
             if (!CanPersistProductData(false)) return;
             if (view == null || view.Source == null) return;
@@ -3165,8 +3282,7 @@ namespace TalkToAI.ZsecBrowserPreview
             }
             try
             {
-                bool typed = typedNavigationPending.Remove(view);
-                productStore.AddHistory(productData, title, url, typed);
+                productStore.AddHistory(productData, title, url, typedUrl);
                 RefreshAddressSuggestions();
             }
             catch (Exception exception)
@@ -3251,15 +3367,60 @@ namespace TalkToAI.ZsecBrowserPreview
 
         private void AddressKeyDown(object sender, KeyEventArgs args)
         {
-            if (args.KeyCode == Keys.Enter)
+            if (args.KeyCode == Keys.Down || args.KeyCode == Keys.Up)
+            {
+                if (!addressSuggestions.Visible) RefreshAddressSuggestions(true);
+                int count = addressSuggestions.Items.Count;
+                if (count == 0) return;
+                int index = addressSuggestions.SelectedIndex;
+                int next = args.KeyCode == Keys.Down ? index + 1 : index < 0 ? count - 1 : index - 1;
+                addressSuggestions.SelectedIndex = next < 0 ? count - 1 : next % count;
+                args.SuppressKeyPress = true;
+            }
+            else if (args.KeyCode == Keys.Escape)
+            {
+                address.Focus();
+                UpdateAddressFromActiveView();
+                address.SelectAll();
+                args.SuppressKeyPress = true;
+            }
+            else if (args.KeyCode == Keys.Enter)
             {
                 args.SuppressKeyPress = true;
-                if (ActiveView != null) typedNavigationPending.Add(ActiveView);
-                Navigate(Program.ResolveDestination(
-                    new[] { address.Text },
-                    productData.Settings.SearchEngine
-                ));
+                BrowserAddressSuggestion selected = !args.Control && addressSuggestions.Visible
+                    ? addressSuggestions.SelectedItem as BrowserAddressSuggestion
+                    : null;
+                NavigateFromAddress(selected);
             }
+        }
+
+        private void NavigateFromAddress(BrowserAddressSuggestion selected)
+        {
+            WebView2 view = ActiveView;
+            if (view == null || view.CoreWebView2 == null) return;
+            string destination = selected == null
+                ? Program.ResolveDestination(new[] { address.Text.Trim() }, productData.Settings.SearchEngine)
+                : selected.Url;
+            Uri uri;
+            if (Uri.TryCreate(destination, UriKind.Absolute, out uri))
+            {
+                if (uri.Scheme == Uri.UriSchemeHttp && !highRiskMode) uri = UpgradeToHttps(uri);
+                if (uri.Scheme == Uri.UriSchemeHttps) destination = RemoveTrackingParameters(uri);
+            }
+            addressSuggestions.Hide();
+            addressEditing = false;
+            view.Focus();
+            typedNavigationPending.Remove(view);
+            if (IsAllowedWebUri(destination, true))
+                typedNavigationPending[view] = new AddressVisit { Url = destination };
+            NavigateView(view, destination);
+        }
+
+        private static Uri UpgradeToHttps(Uri uri)
+        {
+            UriBuilder upgraded = new UriBuilder(uri) { Scheme = Uri.UriSchemeHttps };
+            if (uri.IsDefaultPort) upgraded.Port = -1;
+            return upgraded.Uri;
         }
 
         private void BrowserKeyDown(object sender, KeyEventArgs args)
@@ -3528,7 +3689,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 "Address search: " + BrowserSearchProviders.DisplayName(productData.Settings.SearchEngine) + "\r\n" +
                 "Tray: native notification-area lifecycle with explicit exit\r\n" +
                 "Profile: separate app data under LocalAppData\r\n" +
-                "Permissions: default deny\r\n" +
+                "Permissions: microphone prompts on the active HTTPS site in Standard mode\r\n" +
                 "Host objects/web messaging: disabled\r\n\r\n" +
                 "This is a hardened browser shell, not an independently maintained Chromium fork, " +
                 "not antivirus, and not a guarantee against every exploit.",
@@ -3620,25 +3781,52 @@ namespace TalkToAI.ZsecBrowserPreview
 
         private void UpdateAddressFromActiveView()
         {
-            if (ActiveView != null && ActiveView.Source != null)
+            addressSuggestions.Hide();
+            addressEditing = false;
+            updatingAddress = true;
+            try
             {
-                string source = ActiveView.Source.AbsoluteUri;
+                WebView2 view = ActiveView;
+                string source = view == null || view.Source == null ? String.Empty : view.Source.AbsoluteUri;
                 address.Text = String.Equals(source, Program.NewTabUri, StringComparison.OrdinalIgnoreCase) ||
-                    IsExpectedShieldsSettingsUri(source)
-                    ? String.Empty
-                    : source;
+                    IsExpectedShieldsSettingsUri(source) ? String.Empty : source;
             }
-            else address.Clear();
+            finally
+            {
+                updatingAddress = false;
+            }
             UpdateBookmarkButton();
         }
 
-        private void RefreshAddressSuggestions()
+        private void CheckAddressFocus()
         {
-            AutoCompleteStringCollection suggestions = new AutoCompleteStringCollection();
-            suggestions.AddRange(productStore
-                .GetAddressSuggestions(productData, String.Empty, 1200)
-                .ToArray());
-            address.AutoCompleteCustomSource = suggestions;
+            if (!IsHandleCreated || IsDisposed) return;
+            BeginInvoke(new Action(delegate
+            {
+                if (address.Focused || addressSuggestions.Focused) return;
+                addressSuggestions.Hide();
+                if (addressEditing) UpdateAddressFromActiveView();
+            }));
+        }
+
+        private void RefreshAddressSuggestions(bool open = false)
+        {
+            if (!open && !addressSuggestions.Visible) return;
+            string input = addressEditing ? address.Text : String.Empty;
+            object[] results = productStore.GetAddressSuggestions(productData, input, 7)
+                .Cast<object>().ToArray();
+            addressSuggestions.BeginUpdate();
+            try
+            {
+                addressSuggestions.Items.Clear();
+                addressSuggestions.Items.AddRange(results);
+                addressSuggestions.Height = 4 + results.Length * (addressSuggestions.ItemHeight + 2);
+                addressSuggestions.Visible = results.Length > 0;
+            }
+            finally
+            {
+                addressSuggestions.EndUpdate();
+            }
         }
 
         private static bool IsSameSite(string first, string second)

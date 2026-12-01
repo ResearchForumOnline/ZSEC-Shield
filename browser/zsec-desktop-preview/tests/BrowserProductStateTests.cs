@@ -30,6 +30,7 @@ internal static class BrowserProductStateTests
             TestSignInMigrationPolicy();
             TestHistoryPolicyAndBounds(Path.Combine(parent, "history"));
             TestAddressSuggestionsAndSearch(Path.Combine(parent, "suggestions"));
+            TestMicrophoneOrigins();
             TestNativeRequestPolicy();
             TestPasswordVault(Path.Combine(parent, "password-vault"));
             TestPasswordVaultTamperFailsClosed(Path.Combine(parent, "password-vault-tamper"));
@@ -957,15 +958,35 @@ internal static class BrowserProductStateTests
         store.AddHistory(data, "Ordinary", "https://ordinary.example/path", false);
         store.AddHistory(data, "Typed", "https://www.typed.example/article", true);
         store.AddBookmark(data, "Saved", "https://saved.example/bookmark");
-        string[] suggestions = store.GetAddressSuggestions(data, String.Empty, 20).ToArray();
-        Assert(suggestions[0] == "https://www.typed.example/article", "Typed URL was not ranked first.");
-        Assert(suggestions.Contains("typed.example/article"), "Scheme-free typed URL suggestion is absent.");
-        Assert(suggestions.Contains("saved.example/bookmark"), "Bookmark suggestion is absent.");
+        const string Entered = "https://start.example:8443/project?q=original#page";
+        const string Reached = "https://landed.example/library";
+        store.AddHistory(data, "Readable Project Title", Reached, Entered);
+        store.AddHistory(data, "Invalid", "https://user:password@bad.example/");
+        BrowserAddressSuggestion[] suggestions = store.GetAddressSuggestions(
+            store.Load(), String.Empty, 20
+        ).ToArray();
+        Assert(suggestions[0].Url == Entered, "An entered URL was lost after redirect and restart.");
+        Assert(suggestions[0].DisplayUrl == "start.example:8443/project",
+            "Suggestions lost the port or showed the URL query or fragment.");
+        Assert(suggestions.Any(item => item.Url == Reached), "Redirect destination missing from history.");
+        Assert(suggestions.All(item => !item.Url.Contains("bad.example")),
+            "A URL with credentials appeared in local suggestions.");
+        Assert(suggestions.Any(item => item.Bookmarked && item.DisplayUrl == "saved.example/bookmark"),
+            "Bookmark suggestion is absent.");
         Assert(
-            store.GetAddressSuggestions(data, "typed", 20).All(value =>
-                value.IndexOf("typed", StringComparison.OrdinalIgnoreCase) >= 0),
-            "Address suggestion filtering returned an unrelated URL."
+            store.GetAddressSuggestions(data, "typed", 20).Single().Url ==
+                "https://www.typed.example/article",
+            "A scheme-free host lookup didn't preserve the stored address."
         );
+        Assert(store.GetAddressSuggestions(data, "readable project", 1).Single().Url == Entered,
+            "Search by title lost typed-address ranking.");
+        data.Settings.RecordHistory = false;
+        Assert(store.GetAddressSuggestions(data, String.Empty, 20).All(item => item.Bookmarked),
+            "History was shown while recording was turned off.");
+        data.Settings.RecordHistory = true;
+        store.ClearHistory(data);
+        Assert(store.GetAddressSuggestions(data, String.Empty, 20).Single().Bookmarked,
+            "Suggestions survived clearing browsing history.");
         Assert(
             BrowserSearchProviders.BuildSearchUrl("duckduckgo", "free speech") ==
                 "https://duckduckgo.com/?q=free%20speech",
@@ -976,6 +997,24 @@ internal static class BrowserProductStateTests
             "Unknown search providers must fail to the reviewed default."
         );
         Assert(BrowserSearchProviders.All.Count() == 7, "Search provider catalogue drifted.");
+    }
+
+    private static void TestMicrophoneOrigins()
+    {
+        string origin;
+        const string Telegram = "https://web.telegram.org/a/#chat";
+        Assert(BrowserMicrophonePolicy.TryGetPromptOrigin("https://web.telegram.org", Telegram, out origin) &&
+            origin == "https://web.telegram.org", "A Telegram microphone request could not be prompted.");
+        Assert(!BrowserMicrophonePolicy.TryGetPromptOrigin("https://telegram.org", Telegram, out origin),
+            "Microphone permission crossed subdomains.");
+        Assert(!BrowserMicrophonePolicy.TryGetPromptOrigin("https://web.telegram.org:8443", Telegram, out origin),
+            "Microphone permission crossed ports.");
+        Assert(!BrowserMicrophonePolicy.TryGetPromptOrigin("http://web.telegram.org", Telegram, out origin),
+            "Microphone permission accepted plaintext.");
+        Assert(!BrowserMicrophonePolicy.TryGetPromptOrigin("https://newtab.zsec.local",
+            "https://newtab.zsec.local/index.html", out origin), "An internal page could prompt for microphone.");
+        Assert(!BrowserMicrophonePolicy.TryGetPromptOrigin("https://name:secret@web.telegram.org",
+            Telegram, out origin), "A credential-bearing request could prompt for microphone.");
     }
 
     private static void TestNativeRequestPolicy()
