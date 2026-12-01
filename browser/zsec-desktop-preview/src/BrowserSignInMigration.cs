@@ -27,6 +27,9 @@ namespace TalkToAI.ZsecBrowserPreview
         {
             Catalog("Google", "https://accounts.google.com"),
             Catalog("Gmail", "https://mail.google.com"),
+            Catalog("OpenAI / ChatGPT", "https://chatgpt.com"),
+            Catalog("OpenAI Platform", "https://platform.openai.com"),
+            Catalog("Claude", "https://claude.ai"),
             Catalog("Microsoft", "https://account.microsoft.com"),
             Catalog("Outlook", "https://outlook.live.com"),
             Catalog("Apple", "https://account.apple.com"),

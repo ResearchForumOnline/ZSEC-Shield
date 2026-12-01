@@ -10,7 +10,7 @@ for Chromium-family browsers, plus ZSEC Browser Community: a visible Windows
 browser shell powered by Microsoft's Evergreen WebView2 Chromium runtime. The ZSEC
 binary is not a maintained Chromium fork or publisher-signed public browser release.
 
-ZSEC Shield is a deterministic, non-AI file scanner for Python 3.11+. It hashes
+No ZSEC account or cloud service is required. ZSEC Shield is a deterministic, non-AI file scanner for Python 3.11+. It hashes
 regular files with SHA-256, applies exact byte and digest rules, verifies
 Ed25519-signed data-only rule feeds, produces structured JSON, and can move an
 explicitly selected match into recoverable encrypted quarantine. The Community
@@ -25,8 +25,11 @@ closed on protocol or digest disagreement. The child currently retains the
 invoking user's authority, so it is process separation—not a reduced-privilege
 sandbox or evidence that the hostile-parser replacement gate is complete.
 
-Windows desktop Community 0.3.23 is unsigned and is not itself a replacement
-primary antivirus. The separately distributed cross-platform CLI remains 0.3.14.
+Current source candidates are ZSEC Antivirus **0.3.39** and ZSEC Browser **0.3.30**.
+The latest Microsoft Store packages previously verified as live are Antivirus
+**0.3.38** and Browser **0.3.29**; newer candidates still need release acceptance.
+The Windows desktop app is not a replacement primary antivirus. The separately
+distributed cross-platform CLI has its own version and release record.
 A version tag or passing workflow is not artifact acceptance: use the published
 source revision, SHA-256, manifest, and installed-runtime evidence for the exact
 package. ZSEC still has no Windows minifilter/AMSI/ELAM stack, macOS Endpoint
@@ -112,14 +115,14 @@ used the `ZME1` name.
 
 ## ZSEC Browser and ZSEC Browser Shields
 
-**Browser 0.3.28 / Store package 0.3.28.0** is the current reviewed browser
-release. Partner Center confirmed on 30 September 2026 that Submission 4 was
-certified and available in the [Microsoft Store](https://apps.microsoft.com/detail/9PHBSSG3N99V).
-This release adds scoped functional login compatibility for Google, ChatGPT,
-Facebook, Microsoft, GitHub and Apple, user-clicked HTTPS sign-in popup handling,
-and bounded YouTube skip/restoration improvements. YouTube receives no general
-login-compatibility exception. Provider restrictions and complete ad suppression
-remain outside the guarantees. [Exact package and verification record](docs/releases/ZSEC_BROWSER_0.3.28.md).
+**Browser 0.3.29 / Store package 0.3.29.0** is the latest Store version verified
+as live on 30 November 2026. The current open-source source candidate is 0.3.30
+and is not yet published. It adds a user-confirmed option to open selected
+HTTPS account sites in the Windows default browser when an identity provider
+blocks embedded sign-in. Sessions remain separate. Provider restrictions and
+complete ad suppression remain outside the guarantees. See the
+[0.3.30 source notes](browser/zsec-desktop-preview/RELEASE_NOTES_0.3.30.md) and
+the [earlier 0.3.28 package record](docs/releases/ZSEC_BROWSER_0.3.28.md).
 
 The open-source extension lives in
 [`browser/zeroq-shields`](browser/zeroq-shields). It provides 39 packaged local
@@ -147,7 +150,7 @@ for the exact enforced decision points and non-claims, and the
 for the implemented-now versus release-gated protection programme.
 
 The native Windows Community desktop source lives in
-[`browser/zsec-desktop-preview`](browser/zsec-desktop-preview). Version 0.3.28
+[`browser/zsec-desktop-preview`](browser/zsec-desktop-preview). Candidate 0.3.30
 provides a modern rounded dark interface, managed tabs and popups, local
 bookmarks and bounded history, typed-address suggestions, seven selectable
 search providers, tray controls, a native settings surface and a separate

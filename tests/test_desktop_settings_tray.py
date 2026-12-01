@@ -42,6 +42,10 @@ def test_desktop_settings_round_trip_and_corrupt_recovery(tmp_path: Path) -> Non
     assert error is None
     assert loaded == expected
 
+    with pytest.raises(ValueError, match="maximum file size"):
+        save_settings(tmp_path, DesktopSettings(max_file_mebibytes=0))
+    assert load_settings(tmp_path) == (expected, None)
+
     path = tmp_path / "desktop" / "settings.json"
     path.write_text("{not json", encoding="utf-8")
     loaded, error = load_settings(tmp_path)

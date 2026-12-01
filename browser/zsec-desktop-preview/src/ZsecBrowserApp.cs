@@ -23,16 +23,16 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyCompany("TalkToAI")]
 [assembly: AssemblyProduct("ZSEC Browser")]
 [assembly: AssemblyCopyright("Copyright 2026 TalkToAI")]
-[assembly: AssemblyVersion("0.3.29.0")]
-[assembly: AssemblyFileVersion("0.3.29.0")]
-[assembly: AssemblyInformationalVersion("0.3.29-community")]
+[assembly: AssemblyVersion("0.3.30.0")]
+[assembly: AssemblyFileVersion("0.3.30.0")]
+[assembly: AssemblyInformationalVersion("0.3.30-community")]
 
 namespace TalkToAI.ZsecBrowserPreview
 {
     internal static class Program
     {
         internal const string ProductName = "ZSEC Browser";
-        internal const string ProductVersion = "0.3.29";
+        internal const string ProductVersion = "0.3.30";
         internal const string DefaultStartPage = "https://talktoai.org/zero-browser/";
         internal const string NewTabUri = "https://newtab.zsec.local/index.html";
 
@@ -775,7 +775,7 @@ namespace TalkToAI.ZsecBrowserPreview
             brandBar.Controls.Add(product);
 
             Label channel = new Label();
-            channel.Text = "COMMUNITY 0.3.29";
+            channel.Text = "COMMUNITY 0.3.30";
             channel.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
             channel.ForeColor = Muted;
             channel.AutoSize = true;
@@ -1393,7 +1393,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 ? String.Empty
                 : ActiveView.Source.AbsoluteUri;
             bool saved = productData.Bookmarks.Any(item =>
-                String.Equals(item.Url, current, StringComparison.OrdinalIgnoreCase)
+                String.Equals(item.Url, current, StringComparison.Ordinal)
             );
             bookmarkButton.Text = saved ? "★" : "☆";
             bookmarkButton.ToolTipText = saved ? "This page is bookmarked" : "Bookmark this page (Ctrl+D)";
@@ -1427,23 +1427,60 @@ namespace TalkToAI.ZsecBrowserPreview
             try
             {
                 int availableSlots = Math.Max(0, MaximumTabs - tabs.TabPages.Count);
-                if (availableSlots == 0)
-                {
-                    runtimeStatus.Text = "Sign-in sites cannot open because the 32-tab safety limit has been reached.";
-                    return;
-                }
                 IList<BrowserSignInCandidate> candidates =
                     BrowserSignInMigrationPolicy.DiscoverCandidates(productData, true);
                 using (BrowserSignInMigrationDialog dialog = new BrowserSignInMigrationDialog(
                     candidates,
-                    availableSlots
+                    BrowserSignInMigrationPolicy.MaximumBatchSize
                 ))
                 {
                     if (dialog.ShowDialog(owner ?? this) != DialogResult.OK) return;
                     List<string> requested = dialog.SelectedOrigins
-                        .Take(Math.Min(BrowserSignInMigrationPolicy.MaximumBatchSize, availableSlots))
+                        .Take(BrowserSignInMigrationPolicy.MaximumBatchSize)
                         .ToList();
                     if (requested.Count == 0) return;
+                    if (dialog.OpenInSystemBrowser)
+                    {
+                        int openedExternally = 0;
+                        int externalFailures = 0;
+                        foreach (string origin in requested)
+                        {
+                            string safeOrigin;
+                            if (!BrowserSignInMigrationPolicy.TryNormalizeHttpsOrigin(origin, out safeOrigin))
+                                continue;
+                            try
+                            {
+                                Process.Start(new ProcessStartInfo
+                                {
+                                    FileName = safeOrigin,
+                                    UseShellExecute = true
+                                });
+                                openedExternally++;
+                            }
+                            catch
+                            {
+                                externalFailures++;
+                            }
+                        }
+                        lastSignInSetupOpenedCount = openedExternally;
+                        lastSignInSetupFailedCount = externalFailures;
+                        lastSignInSetupSkippedCount = requested.Count - openedExternally - externalFailures;
+                        lastSignInSetupResult = externalFailures == 0 ? "completed" : "partial";
+                        lastTabAction = "sign_in_sites_opened_in_system_browser";
+                        runtimeStatus.Text = openedExternally.ToString() + " sign-in site(s) opened in your Windows browser, " +
+                            externalFailures.ToString() + " failed. Sessions are not shared with ZSEC.";
+                        if (environment != null)
+                            WriteRuntimeEvidence(CoreWebView2Environment.GetAvailableBrowserVersionString());
+                        return;
+                    }
+                    if (availableSlots == 0)
+                    {
+                        runtimeStatus.Text = "The ZSEC tab limit is full. Choose ‘Use Windows browser’ to continue sign-in outside ZSEC.";
+                        return;
+                    }
+                    int skippedForTabLimit = Math.Max(0, requested.Count - availableSlots);
+                    if (skippedForTabLimit > 0)
+                        requested = requested.Take(availableSlots).ToList();
                     int opened = 0;
                     int failed = 0;
                     await tabMutationGate.WaitAsync();
@@ -1475,7 +1512,7 @@ namespace TalkToAI.ZsecBrowserPreview
                     {
                         tabMutationGate.Release();
                     }
-                    int skipped = Math.Max(0, requested.Count - opened - failed);
+                    int skipped = skippedForTabLimit + Math.Max(0, requested.Count - opened - failed);
                     lastSignInSetupOpenedCount = opened;
                     lastSignInSetupFailedCount = failed;
                     lastSignInSetupSkippedCount = skipped;

@@ -524,14 +524,15 @@ namespace TalkToAI.ZsecBrowserPreview
         private readonly int maximumSelection;
         private readonly HashSet<string> selected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        internal BrowserSignInMigrationDialog(IList<BrowserSignInCandidate> available, int availableTabSlots)
+        internal BrowserSignInMigrationDialog(IList<BrowserSignInCandidate> available, int maximumSites)
         {
             candidates = available ?? new List<BrowserSignInCandidate>();
             maximumSelection = Math.Max(0, Math.Min(
                 BrowserSignInMigrationPolicy.MaximumBatchSize,
-                availableTabSlots
+                maximumSites
             ));
             SelectedOrigins = new List<string>();
+            OpenInSystemBrowser = false;
             Text = "Open sign-in sites - ZSEC Browser";
             Size = new Size(900, 620);
             MinimumSize = new Size(720, 500);
@@ -551,9 +552,8 @@ namespace TalkToAI.ZsecBrowserPreview
             title.AutoSize = true;
             Label explanation = BrowserDialogTheme.Description(
                 "Suggestions come only from ZSEC bookmarks/history and a reviewed built-in list; no source browser is scanned. " +
-                "ZSEC opens only the selected HTTPS origins. Source-browser cookies, login state, " +
-                "authentication tokens, form data and passwords are not copied. Existing ZSEC cookies " +
-                "may already sign you in; otherwise sign in once and the site can persist in your ZSEC profile."
+                "Choose ZSEC tabs or your Windows default browser. Some identity providers block sign-in inside embedded browsers. " +
+                "Sessions stay separate: ZSEC never copies cookies, login state, tokens, form data or passwords."
             );
             explanation.Width = 820;
             explanation.Height = 52;
@@ -611,21 +611,26 @@ namespace TalkToAI.ZsecBrowserPreview
 
             FlowLayoutPanel commands = new FlowLayoutPanel();
             commands.Dock = DockStyle.Bottom;
-            commands.Height = 86;
+            commands.Height = 112;
             commands.Padding = new Padding(10, 8, 10, 8);
             commands.BackColor = BrowserDialogTheme.Background;
             Button selectVisible = BrowserDialogTheme.Button("Select visible", "Select every visible account site");
             Button clear = BrowserDialogTheme.Button("Clear", "Clear all selected account sites");
             Button open = BrowserDialogTheme.Button("Review and open", "Confirm and open selected HTTPS account sites");
+            Button openExternal = BrowserDialogTheme.Button(
+                "Use Windows browser",
+                "Open only the selected HTTPS account origins in the Windows default browser"
+            );
             Button cancel = BrowserDialogTheme.Button("Cancel", "Close without opening account sites");
             status = BrowserDialogTheme.Description(String.Empty);
             status.Width = 820;
             status.Height = 26;
             selectVisible.Click += delegate { SetVisibleSelection(true); };
             clear.Click += delegate { selected.Clear(); RefreshRows(); };
-            open.Click += delegate { ConfirmSelection(); };
+            open.Click += delegate { ConfirmSelection(false); };
+            openExternal.Click += delegate { ConfirmSelection(true); };
             cancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
-            commands.Controls.AddRange(new Control[] { selectVisible, clear, open, cancel, status });
+            commands.Controls.AddRange(new Control[] { selectVisible, clear, open, openExternal, cancel, status });
 
             Controls.Add(grid);
             Controls.Add(introduction);
@@ -637,6 +642,7 @@ namespace TalkToAI.ZsecBrowserPreview
         }
 
         internal List<string> SelectedOrigins { get; private set; }
+        internal bool OpenInSystemBrowser { get; private set; }
 
         private void RefreshRows()
         {
@@ -678,7 +684,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 " maximum selected · " + grid.Rows.Count.ToString() + " visible";
         }
 
-        private void ConfirmSelection()
+        private void ConfirmSelection(bool openInSystemBrowser)
         {
             IList<BrowserSignInCandidate> validated = BrowserSignInMigrationPolicy.ValidateSelection(
                 candidates.Where(candidate => candidate != null && selected.Contains(candidate.Origin))
@@ -693,17 +699,22 @@ namespace TalkToAI.ZsecBrowserPreview
                 return;
             }
             string preview = String.Join("\r\n", safe.Select(value => "• " + value));
+            string destination = openInSystemBrowser
+                ? "your Windows default browser"
+                : "new ZSEC tabs";
+            string sessionNote = openInSystemBrowser
+                ? "The sites may allow sign-in in a full browser. Their cookies and login state stay in that browser and will not be available inside ZSEC."
+                : "Some identity providers block sign-in inside embedded browsers. ZSEC cookies and login state remain separate from other browsers.";
             DialogResult confirmed = MessageBox.Show(
-                "Open these " + safe.Count.ToString() + " HTTPS account site(s) in new ZSEC tabs?\r\n\r\n" +
-                preview + "\r\n\r\nOnly these origins will open. Source-browser cookies, login state, " +
-                "tokens, passwords and form data are not transferred. Existing ZSEC cookies may already " +
-                "sign you in; otherwise sign in once and the site can persist in your separate ZSEC profile.",
+                "Open these " + safe.Count.ToString() + " HTTPS account site(s) in " + destination + "?\r\n\r\n" +
+                preview + "\r\n\r\nOnly these origins will open. " + sessionNote,
                 "Confirm sign-in sites",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question
             );
             if (confirmed != DialogResult.Yes) return;
             SelectedOrigins = safe;
+            OpenInSystemBrowser = openInSystemBrowser;
             DialogResult = DialogResult.OK;
             Close();
         }

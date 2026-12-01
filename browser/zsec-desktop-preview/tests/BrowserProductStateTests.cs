@@ -798,6 +798,10 @@ internal static class BrowserProductStateTests
         Assert(!store.AddBookmark(data, "Updated", "https://example.com/one"), "Duplicate bookmark was added.");
         Assert(data.Bookmarks.Count == 1, "Duplicate URL should update one bookmark.");
         Assert(data.Bookmarks[0].Title == "Updated", "Duplicate bookmark title was not updated.");
+        Assert(store.AddBookmark(data, "Separate page", "https://EXAMPLE.com/One"), "Case-sensitive path was lost.");
+        Assert(store.Load().Bookmarks.Count == 2, "Distinct paths were merged on reload.");
+        Assert(store.RemoveBookmark(data, "https://EXAMPLE.com/One"), "Normalized host was not found.");
+        Assert(data.Bookmarks.Count == 1 && data.Bookmarks[0].Url.EndsWith("/one"), "Wrong bookmark removed.");
         Assert(!store.AddBookmark(data, "Unsafe", "javascript:alert(1)"), "Unsafe bookmark URL was accepted.");
 
         store.AddBookmark(data, "Privacy News", "https://updates.example.org/articles/one");

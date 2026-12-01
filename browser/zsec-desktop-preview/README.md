@@ -1,11 +1,11 @@
-# ZSEC Browser 0.3.29 desktop client
+# ZSEC Browser 0.3.30 source candidate
 
-Current source prepares package **0.3.29.0** with session-only **Reopen closed tab** (Ctrl+Shift+T). It remembers at most ten web URLs in memory, clears them when history is cleared or disabled or High-Risk mode is enabled, and restores through current protections. It does not restore form contents or tabs across restarts. The previous published package remains the last verified Store release below.
+Current source prepares package **0.3.30.0** with session-only **Reopen closed tab** (Ctrl+Shift+T), a reviewed account-site chooser, and a user-confirmed path to the Windows default browser when embedded sign-in is rejected. The local app has no ZSEC account gate. It remembers at most ten web URLs in memory, clears them when history is cleared or disabled or High-Risk mode is enabled, and restores through current protections. It does not restore form contents or tabs across restarts.
 
-The reviewed Microsoft Store package is `0.3.28.0`. On 30 September 2026,
-Partner Center confirmed that Submission 4 was certified and available in the
-Store. See the [dated release evidence](https://github.com/ResearchForumOnline/ZSEC-Shield/blob/main/docs/releases/ZSEC_BROWSER_0.3.28.md)
-for its exact package hash, source/build checks, and remaining test limits.
+The latest reviewed Microsoft Store package confirmed as live is `0.3.29.0`
+(verified 30 November 2026). The 0.3.30.0 source candidate has not been
+submitted. See the [historical 0.3.28 package record](https://github.com/ResearchForumOnline/ZSEC-Shield/blob/main/docs/releases/ZSEC_BROWSER_0.3.28.md)
+for its exact package hash and remaining test limits.
 The direct Community package remains unsigned; use the
 [Microsoft Store](https://apps.microsoft.com/detail/9PHBSSG3N99V) for the
 Store-signed distribution.
@@ -251,3 +251,12 @@ sandbox and Site Isolation evidence, browser integration tests, reputation
 services with an explicit privacy contract, crash/update infrastructure, an
 SBOM, third-party notices, and an operating security-response process. This
 Community build does not claim those gates are complete.
+# Sign-in help in the 0.3.30 source candidate
+
+ZSEC does not have or require a ZSEC account. **Open sign-in sites** is a
+user-directed shortcut for websites, not sign-in to this app. It includes Google,
+OpenAI/ChatGPT, OpenAI Platform and Claude, and can open selected HTTPS origins in ZSEC or in the
+Windows default browser. Some providers reject embedded-browser sign-in; using
+the default browser is the available fallback. Browser cookies and login state
+are intentionally not copied between profiles. This local source change is not
+a published Store update.

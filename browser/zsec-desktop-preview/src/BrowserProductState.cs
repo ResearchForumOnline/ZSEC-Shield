@@ -328,7 +328,7 @@ namespace TalkToAI.ZsecBrowserPreview
             if (!TryNormalizeWebUrl(url, out parsed)) return false;
             string normalizedUrl = parsed.AbsoluteUri;
             BrowserBookmark existing = data.Bookmarks.FirstOrDefault(item =>
-                String.Equals(item.Url, normalizedUrl, StringComparison.OrdinalIgnoreCase)
+                String.Equals(item.Url, normalizedUrl, StringComparison.Ordinal)
             );
             string safeTitle = NormalizeTitle(title, parsed.Host);
             if (existing != null)
@@ -353,8 +353,10 @@ namespace TalkToAI.ZsecBrowserPreview
 
         internal bool RemoveBookmark(BrowserProductData data, string url)
         {
+            Uri parsed;
+            if (!TryNormalizeWebUrl(url, out parsed)) return false;
             int removed = data.Bookmarks.RemoveAll(item =>
-                String.Equals(item.Url, url, StringComparison.OrdinalIgnoreCase)
+                String.Equals(item.Url, parsed.AbsoluteUri, StringComparison.Ordinal)
             );
             if (removed > 0) Save(data);
             return removed > 0;
@@ -405,7 +407,7 @@ namespace TalkToAI.ZsecBrowserPreview
             if (!TryNormalizeWebUrl(url, out parsed)) return;
             string normalizedUrl = parsed.AbsoluteUri;
             BrowserHistoryEntry existing = data.History.FirstOrDefault(item =>
-                item != null && String.Equals(item.Url, normalizedUrl, StringComparison.OrdinalIgnoreCase)
+                item != null && String.Equals(item.Url, normalizedUrl, StringComparison.Ordinal)
             );
             int typedCount = typed ? 1 : 0;
             if (existing != null)
@@ -456,7 +458,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 .Select((item, index) => Tuple.Create(item.Url, 0, index + 100000));
             return history.Concat(bookmarks)
                 .Where(item => !String.IsNullOrWhiteSpace(item.Item1))
-                .GroupBy(item => item.Item1, StringComparer.OrdinalIgnoreCase)
+                .GroupBy(item => item.Item1, StringComparer.Ordinal)
                 .Select(group => group
                     .OrderByDescending(item => item.Item2)
                     .ThenBy(item => item.Item3)
@@ -465,7 +467,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 .OrderByDescending(item => item.Item2)
                 .ThenBy(item => item.Item3)
                 .SelectMany(item => AddressSuggestionForms(item.Item1))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Distinct(StringComparer.Ordinal)
                 .Take(Math.Min(maximum, 2000))
                 .ToList();
         }
@@ -488,7 +490,7 @@ namespace TalkToAI.ZsecBrowserPreview
                     Uri parsed;
                     if (!TryNormalizeWebUrl(candidate, out parsed)) continue;
                     if (data.Bookmarks.Any(item =>
-                        String.Equals(item.Url, parsed.AbsoluteUri, StringComparison.OrdinalIgnoreCase)))
+                        String.Equals(item.Url, parsed.AbsoluteUri, StringComparison.Ordinal)))
                     {
                         continue;
                     }
@@ -587,7 +589,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 .Where(item => item != null)
                 .Select(NormalizeBookmark)
                 .Where(item => item != null)
-                .GroupBy(item => item.Url, StringComparer.OrdinalIgnoreCase)
+                .GroupBy(item => item.Url, StringComparer.Ordinal)
                 .Select(group => group.First())
                 .Take(MaximumBookmarks)
                 .ToList();

@@ -70,11 +70,12 @@ def load_settings(state_dir: Path) -> tuple[DesktopSettings, str | None]:
 
 
 def save_settings(state_dir: Path, settings: DesktopSettings) -> None:
+    payload = {"schema": SETTINGS_SCHEMA, **asdict(settings)}
+    _validate(payload)
     path = settings_path(state_dir)
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.parent.is_symlink():
         raise ValueError("desktop settings directory may not be a link")
-    payload = {"schema": SETTINGS_SCHEMA, **asdict(settings)}
     descriptor, temporary_name = tempfile.mkstemp(
         prefix=".settings-", suffix=".tmp", dir=path.parent
     )

@@ -1,12 +1,13 @@
 #requires -Version 5.1
 [CmdletBinding()]
 param(
-    [string]$OutputDirectory = ""
+    [string]$OutputDirectory = "",
+    [string]$PythonExecutable = ""
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
-$ProductVersion = "0.3.29"
+$ProductVersion = "0.3.30"
 $WebView2Version = "1.0.4129.50"
 $WebView2Uri = "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$WebView2Version/microsoft.web.webview2.$WebView2Version.nupkg"
 $WebView2Sha256 = "d3934f482d484b89fb4825df720c710664e1143a1e90f7b3a60794ef33f473d2"
@@ -217,6 +218,21 @@ $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $OutputDirectory) {
     throw "OutputDirectory must not already exist; use a fresh path for each build."
 }
+$PythonCommand = $PythonExecutable
+$PythonPrefixArguments = @()
+if ([string]::IsNullOrWhiteSpace($PythonCommand)) {
+    $PythonLauncher = Get-Command py.exe -ErrorAction SilentlyContinue
+    if ($null -ne $PythonLauncher) {
+        $PythonCommand = $PythonLauncher.Source
+        $PythonPrefixArguments = @("-3")
+    }
+    else {
+        $PythonCommand = (Get-Command python.exe -ErrorAction Stop).Source
+    }
+}
+elseif (-not (Test-Path -LiteralPath $PythonCommand -PathType Leaf)) {
+    throw "PythonExecutable does not point to a file."
+}
 $PayloadRoot = Join-Path $OutputDirectory "payload"
 $AppRoot = Join-Path $PayloadRoot "App"
 $PolicyRoot = Join-Path $AppRoot "policy"
@@ -307,11 +323,11 @@ if (-not (Test-Path -LiteralPath $CscPath -PathType Leaf)) {
 
 New-Item -ItemType Directory -Path $AppRoot -Force | Out-Null
 New-Item -ItemType Directory -Path $PolicyRoot -Force | Out-Null
-& py -3 (Join-Path $RepoRoot "packaging\make_windows_icon.py") $IconSource $IconPath
+& $PythonCommand @PythonPrefixArguments (Join-Path $RepoRoot "packaging\make_windows_icon.py") $IconSource $IconPath
 if ($LASTEXITCODE -ne 0) {
     throw "The ZSEC Browser icon build failed."
 }
-& py -3 (Join-Path $RepoRoot "packaging\compile_browser_policy.py") `
+& $PythonCommand @PythonPrefixArguments (Join-Path $RepoRoot "packaging\compile_browser_policy.py") `
     (Join-Path $RepoRoot "browser\zeroq-shields\rules") `
     (Join-Path $RepoRoot "browser\zeroq-shields\manifest.json") `
     $PolicyRoot
