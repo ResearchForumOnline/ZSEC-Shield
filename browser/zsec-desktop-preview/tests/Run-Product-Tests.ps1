@@ -13,6 +13,7 @@ $credentialWorkflowSource = Join-Path $packageRoot "src\BrowserCredentialWorkflo
 $credentialImportSource = Join-Path $packageRoot "src\BrowserCredentialImport.cs"
 $migrationSource = Join-Path $packageRoot "src\BrowserMigration.cs"
 $loginAssistantSource = Join-Path $packageRoot "src\BrowserLoginAssistant.cs"
+$installedDataSource = Join-Path $packageRoot "src\BrowserInstalledData.cs"
 $signInMigrationSource = Join-Path $packageRoot "src\BrowserSignInMigration.cs"
 $themeSource = Join-Path $packageRoot "src\BrowserTheme.cs"
 $automationSource = Join-Path $packageRoot "src\BrowserLocalAutomation.cs"
@@ -23,7 +24,7 @@ $executable = Join-Path $temporary "BrowserProductStateTests.exe"
 
 foreach ($path in @(
     $stateSource, $policySource, $vaultContractsSource, $passwordVaultSource,
-    $credentialWorkflowSource, $credentialImportSource, $migrationSource, $loginAssistantSource, $signInMigrationSource, $themeSource, $automationSource, $testSource, $compiler
+    $credentialWorkflowSource, $credentialImportSource, $migrationSource, $installedDataSource, $loginAssistantSource, $signInMigrationSource, $themeSource, $automationSource, $testSource, $compiler
 )) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
         throw "Required browser product test input is absent: $path"
@@ -50,6 +51,7 @@ try {
         $credentialWorkflowSource `
         $credentialImportSource `
         $migrationSource `
+        $installedDataSource `
         $loginAssistantSource `
         $signInMigrationSource `
         $themeSource `

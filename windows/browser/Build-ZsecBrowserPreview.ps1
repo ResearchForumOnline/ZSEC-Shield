@@ -7,7 +7,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
-$ProductVersion = "0.3.35"
+$ProductVersion = "0.3.36"
 $WebView2Version = "1.0.4129.50"
 $WebView2Uri = "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$WebView2Version/microsoft.web.webview2.$WebView2Version.nupkg"
 $WebView2Sha256 = "d3934f482d484b89fb4825df720c710664e1143a1e90f7b3a60794ef33f473d2"
@@ -247,6 +247,7 @@ $CredentialImportSource = Join-Path $RepoRoot "browser\zsec-desktop-preview\src\
 $MigrationSource = Join-Path $RepoRoot "browser\zsec-desktop-preview\src\BrowserMigration.cs"
 $VaultDialogsSource = Join-Path $RepoRoot "browser\zsec-desktop-preview\src\BrowserVaultDialogs.cs"
 $LoginAssistantSource = Join-Path $RepoRoot "browser\zsec-desktop-preview\src\BrowserLoginAssistant.cs"
+$InstalledDataSource = Join-Path $RepoRoot "browser\zsec-desktop-preview\src\BrowserInstalledData.cs"
 $SignInMigrationSource = Join-Path $RepoRoot "browser\zsec-desktop-preview\src\BrowserSignInMigration.cs"
 $LoginDialogsSource = Join-Path $RepoRoot "browser\zsec-desktop-preview\src\BrowserLoginDialogs.cs"
 $ThemeSource = Join-Path $RepoRoot "browser\zsec-desktop-preview\src\BrowserTheme.cs"
@@ -264,7 +265,7 @@ $CompilerPackagePath = Join-Path $CompilerPackageCache "microsoft.net.compilers.
 
 foreach ($path in @(
     $LauncherSource, $ProductStateSource, $ProductPolicySource, $ProductDialogsSource,
-    $VaultContractsSource, $PasswordVaultSource, $CredentialWorkflowSource, $CredentialImportSource, $MigrationSource, $VaultDialogsSource,
+    $VaultContractsSource, $PasswordVaultSource, $CredentialWorkflowSource, $CredentialImportSource, $MigrationSource, $InstalledDataSource, $VaultDialogsSource,
     $LoginAssistantSource, $SignInMigrationSource, $LoginDialogsSource, $ThemeSource, $LocalAutomationSource,
     $YoutubeProtectionSource, $IconSource, $Win32Manifest
 )) {
@@ -364,6 +365,7 @@ $compilerArguments = @(
     $CredentialWorkflowSource,
     $CredentialImportSource,
     $MigrationSource,
+    $InstalledDataSource,
     $VaultDialogsSource,
     $LoginAssistantSource,
     $SignInMigrationSource,

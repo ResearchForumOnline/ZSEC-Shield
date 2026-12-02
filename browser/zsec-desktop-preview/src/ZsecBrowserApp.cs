@@ -23,16 +23,16 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyCompany("TalkToAI")]
 [assembly: AssemblyProduct("ZSEC Browser")]
 [assembly: AssemblyCopyright("Copyright 2026 TalkToAI")]
-[assembly: AssemblyVersion("0.3.35.0")]
-[assembly: AssemblyFileVersion("0.3.35.0")]
-[assembly: AssemblyInformationalVersion("0.3.35-community")]
+[assembly: AssemblyVersion("0.3.36.0")]
+[assembly: AssemblyFileVersion("0.3.36.0")]
+[assembly: AssemblyInformationalVersion("0.3.36-community")]
 
 namespace TalkToAI.ZsecBrowserPreview
 {
     internal static class Program
     {
         internal const string ProductName = "ZSEC Browser";
-        internal const string ProductVersion = "0.3.35";
+        internal const string ProductVersion = "0.3.36";
         internal const string DefaultStartPage = "https://talktoai.org/zero-browser/";
         internal const string NewTabUri = BrowserSession.NewTabUrl;
 
@@ -596,6 +596,10 @@ namespace TalkToAI.ZsecBrowserPreview
         private readonly string youtubeProtectionSource;
         private readonly HashSet<string> trackerDomains;
         private readonly HashSet<string> trackingParameters;
+        private readonly string[] standardRequestFilters;
+        private readonly HashSet<WebView2> requestPolicyViews = new HashSet<WebView2>();
+        private readonly System.Windows.Forms.Timer blockEvidenceTimer;
+        private bool repairingGmail;
         private readonly List<WebView2> browserViews;
         private readonly Dictionary<WebView2, string> youtubeScriptRegistrations;
         private sealed class AddressVisit
@@ -768,6 +772,13 @@ namespace TalkToAI.ZsecBrowserPreview
             youtubeProtectionSha256 = ComputeSha256RegularFile(youtubeProtectionPath);
             youtubeProtectionSource = ReadBoundedRegularText(youtubeProtectionPath, 128 * 1024);
             trackerDomains = LoadRequiredLines(Path.Combine(policyRoot, "tracker-domains.txt"));
+            standardRequestFilters = BrowserRequestPolicy.StandardRequestFilters(trackerDomains);
+            blockEvidenceTimer = new System.Windows.Forms.Timer { Interval = 700 };
+            blockEvidenceTimer.Tick += delegate
+            {
+                blockEvidenceTimer.Stop();
+                if (!isClosing) WriteRuntimeEvidence(CoreWebView2Environment.GetAvailableBrowserVersionString());
+            };
             trackingParameters = LoadRequiredLines(Path.Combine(policyRoot, "tracking-parameters.txt"));
             browserViews = new List<WebView2>();
             youtubeScriptRegistrations = new Dictionary<WebView2, string>();
@@ -1265,6 +1276,14 @@ namespace TalkToAI.ZsecBrowserPreview
                 await HardReloadAsync();
             }));
 
+            var repair = MenuItem("Repair Gmail connection…", "", async delegate { await RepairGmailAsync(); });
+            menu.Items.Add(repair);
+            menu.Opening += delegate
+            {
+                repair.Visible = BrowserRequestPolicy.IsGmailInbox(ActiveView?.Source);
+                repair.Enabled = !repairingGmail;
+            };
+
             ToolStripMenuItem bookmarks = new ToolStripMenuItem("Bookmarks");
             bookmarks.DropDownItems.Add(MenuItem("Show bookmarks bar", "Ctrl+Shift+B", ToggleBookmarksBar));
             bookmarks.DropDownItems.Add(MenuItem("Bookmark manager", "Ctrl+Shift+O", delegate { ShowBookmarksManager(); }));
@@ -1272,6 +1291,7 @@ namespace TalkToAI.ZsecBrowserPreview
             bookmarks.DropDownItems.Add(MenuItem("Import bookmarks", "", delegate { ImportBookmarks(); }));
             bookmarks.DropDownItems.Add(MenuItem("Export bookmarks", "", delegate { ExportBookmarks(); }));
             menu.Items.Add(bookmarks);
+            menu.Items.Add(MenuItem("Import from another browser…", "", delegate { ShowBrowserImport(this); }));
 
             menu.Items.Add(MenuItem("History", "Ctrl+H", delegate { ShowHistory(); }));
             menu.Items.Add(MenuItem("Clear browsing history", "Ctrl+Shift+Del", delegate { ClearBrowsingHistory(); }));
@@ -1516,7 +1536,8 @@ namespace TalkToAI.ZsecBrowserPreview
             using (BookmarksDialog dialog = new BookmarksDialog(
                 productStore,
                 productData,
-                delegate(string url) { Navigate(url); }
+                delegate(string url) { Navigate(url); },
+                ShowBrowserImport
             ))
             {
                 dialog.ShowDialog(this);
@@ -1643,6 +1664,41 @@ namespace TalkToAI.ZsecBrowserPreview
             {
                 signInSetupRunning = false;
             }
+        }
+
+        private void ShowBrowserImport(IWin32Window owner)
+        {
+            if (!CanPersistProductData(true)) return;
+            using (var dialog = new BrowserMigrationDialog(productStore, productData, OpenImportedTabsAsync))
+            {
+                dialog.ShowDialog(owner);
+            }
+            RefreshBookmarksBar();
+            RefreshAddressSuggestions();
+            UpdateBookmarkButton();
+        }
+
+        private async Task<int> OpenImportedTabsAsync(IList<string> urls)
+        {
+            int opened = 0;
+            if (isClosing || environment == null) return opened;
+            await tabMutationGate.WaitAsync();
+            try
+            {
+                foreach (string url in urls)
+                {
+                    if (isClosing || tabs.TabPages.Count >= MaximumTabs) break;
+                    try
+                    {
+                        await CreateTab(url, opened == 0);
+                        opened++;
+                    }
+                    catch (Exception exception) when (exception is InvalidOperationException ||
+                        exception is COMException || exception is OperationCanceledException) { }
+                }
+            }
+            finally { tabMutationGate.Release(); }
+            return opened;
         }
 
         private void ImportBookmarks()
@@ -1848,7 +1904,7 @@ namespace TalkToAI.ZsecBrowserPreview
 
         private void ApplyProductSettings()
         {
-            highRiskMode = productData.Settings.NativeStrictMode;
+            ApplyNativeRequestMode(productData.Settings.NativeStrictMode);
             if (!CanRememberClosedTabs) closedTabs.Clear();
             LayoutNavigationToolbar();
             highRiskButton.Checked = highRiskMode;
@@ -2589,8 +2645,10 @@ namespace TalkToAI.ZsecBrowserPreview
                 HandleLoginMessage(view, args);
             };
 
+            ulong latestNavigation = 0;
             core.NavigationStarting += delegate(object sender, CoreWebView2NavigationStartingEventArgs args)
             {
+                latestNavigation = args.NavigationId;
                 string previousLoginRequest;
                 if (loginRequestIds.TryGetValue(view, out previousLoginRequest))
                     loginRequestTracker.Consume(previousLoginRequest);
@@ -2655,7 +2713,8 @@ namespace TalkToAI.ZsecBrowserPreview
                 CoreWebView2NavigationCompletedEventArgs args
             )
             {
-                bool isActiveView = view == ActiveView;
+                bool latest = args.NavigationId == latestNavigation;
+                bool isActiveView = latest && view == ActiveView;
                 if (isActiveView)
                 {
                     navigationProgress.Visible = false;
@@ -2669,9 +2728,17 @@ namespace TalkToAI.ZsecBrowserPreview
                     typedUrl = pending.Url;
                     typedNavigationPending.Remove(view);
                 }
-                if (!args.IsSuccess)
+                if (!latest) return;
+                // WebView2 reports ConnectionAborted even when a document with a successful HTTP
+                // response deliberately stops the load. A superseded navigation also ends early.
+                bool receivedPage = args.WebErrorStatus == CoreWebView2WebErrorStatus.ConnectionAborted &&
+                    args.HttpStatusCode >= 200 && args.HttpStatusCode < 300;
+                if (!args.IsSuccess && !receivedPage)
                 {
-                    if (isActiveView) runtimeStatus.Text = "Navigation failed safely · " + args.WebErrorStatus;
+                    if (isActiveView)
+                        runtimeStatus.Text = args.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled
+                            ? "Navigation cancelled"
+                            : "Page could not finish loading · " + args.WebErrorStatus;
                     lastNavigationHttps = false;
                     lastTabAction = "navigation_failed_" + args.WebErrorStatus.ToString().ToLowerInvariant();
                     WriteRuntimeEvidence(
@@ -3014,18 +3081,39 @@ namespace TalkToAI.ZsecBrowserPreview
         private void AttachRequestPolicy(WebView2 view)
         {
             CoreWebView2 core = view.CoreWebView2;
-            core.AddWebResourceRequestedFilter(
-                "*",
-                CoreWebView2WebResourceContext.All,
-                CoreWebView2WebResourceRequestSourceKinds.All
-            );
-            core.WebResourceRequested += delegate(
-                object sender,
-                CoreWebView2WebResourceRequestedEventArgs args
-            )
+            ChangeNativeRequestFilters(core, highRiskMode, true);
+            core.WebResourceRequested += delegate(object sender, CoreWebView2WebResourceRequestedEventArgs args)
             {
                 HandleWebResourceRequested(view, args);
             };
+            requestPolicyViews.Add(view);
+            view.Disposed += delegate { requestPolicyViews.Remove(view); };
+        }
+
+        private void ApplyNativeRequestMode(bool strict)
+        {
+            if (strict == highRiskMode) return;
+            foreach (WebView2 view in requestPolicyViews)
+            {
+                var core = view.CoreWebView2;
+                ChangeNativeRequestFilters(core, strict, true);
+                ChangeNativeRequestFilters(core, highRiskMode, false);
+            }
+            highRiskMode = strict;
+        }
+
+        private void ChangeNativeRequestFilters(CoreWebView2 core, bool strict, bool add)
+        {
+            IEnumerable<string> filters = strict ? new[] { "*" } : standardRequestFilters;
+            foreach (string filter in filters)
+            {
+                if (add)
+                    core.AddWebResourceRequestedFilter(filter, CoreWebView2WebResourceContext.All,
+                        CoreWebView2WebResourceRequestSourceKinds.All);
+                else
+                    core.RemoveWebResourceRequestedFilter(filter, CoreWebView2WebResourceContext.All,
+                        CoreWebView2WebResourceRequestSourceKinds.All);
+            }
         }
 
         private async Task EnsureShieldsExtensionAsync(CoreWebView2Profile profile)
@@ -3385,7 +3473,7 @@ namespace TalkToAI.ZsecBrowserPreview
             );
             blockedRequestCount++;
             blockedLabel.Text = "Native policy blocks: " + blockedRequestCount.ToString();
-            WriteRuntimeEvidence(CoreWebView2Environment.GetAvailableBrowserVersionString());
+            if (!blockEvidenceTimer.Enabled) blockEvidenceTimer.Start();
         }
 
         private bool RunNativePolicySelfTest()
@@ -3680,6 +3768,120 @@ namespace TalkToAI.ZsecBrowserPreview
             finally { tabMutationGate.Release(); }
         }
 
+        private async Task RepairGmailAsync()
+        {
+            WebView2 view = ActiveView;
+            if (repairingGmail || !BrowserRequestPolicy.IsGmailInbox(view?.Source) ||
+                view.CoreWebView2 == null) return;
+
+            repairingGmail = true;
+            var core = view.CoreWebView2;
+            var failures = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            var json = new System.Web.Script.Serialization.JavaScriptSerializer
+            {
+                MaxJsonLength = 4096,
+                RecursionLimit = 8
+            };
+            int documentStatus = 0;
+            bool workerBypassed = false;
+            bool reporting = false;
+            bool reloadSent = false;
+            CoreWebView2DevToolsProtocolEventReceiver receiver = null;
+            using (var stop = new CancellationTokenSource())
+            {
+                EventHandler<CoreWebView2DevToolsProtocolEventReceivedEventArgs> failed = delegate(object sender,
+                    CoreWebView2DevToolsProtocolEventReceivedEventArgs args)
+                {
+                    try
+                    {
+                        var details = json.Deserialize<Dictionary<string, object>>(args.ParameterObjectAsJson);
+                        object value;
+                        if (details == null || !details.TryGetValue("errorText", out value)) return;
+                        string code = value as string;
+                        if (code == null || code.Length > 64 || code == "net::ERR_ABORTED" ||
+                            !code.StartsWith("net::ERR_", StringComparison.Ordinal) ||
+                            code.Substring(9).Any(ch => !(ch >= 'A' && ch <= 'Z') && !(ch >= '0' && ch <= '9') && ch != '_'))
+                            return;
+                        int count;
+                        if (failures.TryGetValue(code, out count) || failures.Count < 12)
+                            failures[code] = count + 1;
+                    }
+                    catch (ArgumentException) { }
+                    catch (InvalidOperationException) { }
+                };
+                EventHandler<CoreWebView2NavigationStartingEventArgs> leaving = delegate(object sender,
+                    CoreWebView2NavigationStartingEventArgs args)
+                {
+                    Uri destination;
+                    if (!Uri.TryCreate(args.Uri, UriKind.Absolute, out destination) ||
+                        !BrowserRequestPolicy.IsGmailInbox(destination)) stop.Cancel();
+                };
+                EventHandler<CoreWebView2NavigationCompletedEventArgs> completed =
+                    delegate(object sender, CoreWebView2NavigationCompletedEventArgs args)
+                    {
+                        if (reloadSent) documentStatus = args.HttpStatusCode;
+                    };
+
+                core.NavigationStarting += leaving;
+                core.NavigationCompleted += completed;
+                EventHandler closed = delegate { stop.Cancel(); };
+                view.Disposed += closed;
+                runtimeStatus.Text = "Reconnecting Gmail with a fresh reload…";
+                try
+                {
+                    receiver = core.GetDevToolsProtocolEventReceiver("Network.loadingFailed");
+                    receiver.DevToolsProtocolEventReceived += failed;
+                    await core.CallDevToolsProtocolMethodAsync("Network.enable", "{}");
+                    reporting = true;
+                    if (stop.IsCancellationRequested) return;
+                    await core.CallDevToolsProtocolMethodAsync("Network.setBypassServiceWorker", "{\"bypass\":true}");
+                    workerBypassed = true;
+                    if (stop.IsCancellationRequested) return;
+                    reloadSent = true;
+                    await core.CallDevToolsProtocolMethodAsync("Page.reload", "{\"ignoreCache\":true}");
+                    await Task.Delay(TimeSpan.FromSeconds(7), stop.Token);
+                }
+                catch (OperationCanceledException) { }
+                catch (Exception error) when (error is COMException || error is InvalidOperationException ||
+                    error is NotImplementedException)
+                {
+                    if (!stop.IsCancellationRequested && !isClosing && view == ActiveView) view.Reload();
+                }
+                finally
+                {
+                    if (!view.IsDisposed)
+                    {
+                        core.NavigationStarting -= leaving;
+                        core.NavigationCompleted -= completed;
+                        view.Disposed -= closed;
+                        if (receiver != null) receiver.DevToolsProtocolEventReceived -= failed;
+                        try
+                        {
+                            if (workerBypassed)
+                                await core.CallDevToolsProtocolMethodAsync("Network.setBypassServiceWorker", "{\"bypass\":false}");
+                            if (reporting) await core.CallDevToolsProtocolMethodAsync("Network.disable", "{}");
+                        }
+                        catch (Exception error) when (error is COMException || error is InvalidOperationException ||
+                            error is NotImplementedException) { }
+                    }
+                    repairingGmail = false;
+                }
+                if (!isClosing && !stop.IsCancellationRequested && view == ActiveView &&
+                    BrowserRequestPolicy.IsGmailInbox(view.Source))
+                {
+                    string summary = documentStatus > 0 ? "Gmail document HTTP status " + documentStatus :
+                        "Gmail document status was unavailable during the check.";
+                    runtimeStatus.Text = summary;
+                    string errors = failures.Count == 0 ? "No browser network errors captured." :
+                        String.Join(Environment.NewLine, failures.Select(item => item.Key + "  ×" + item.Value));
+                    using (var dialog = new BrowserConnectionReport(summary, errors, reporting, workerBypassed))
+                    {
+                        dialog.ShowDialog(this);
+                    }
+                }
+            }
+        }
+
         private async Task HardReloadAsync()
         {
             WebView2 view = ActiveView;
@@ -3946,7 +4148,7 @@ namespace TalkToAI.ZsecBrowserPreview
             try
             {
                 productStore.Save(productData);
-                highRiskMode = requested;
+                ApplyNativeRequestMode(requested);
                 if (highRiskMode) closedTabs.Clear();
             }
             catch (Exception exception)
@@ -4342,7 +4544,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 "youtube_script_intervention_count=" + youtubeScriptInterventionCount.ToString(),
                 "youtube_ad_intervention_count=" + (youtubeRequestBlockCount + youtubeScriptInterventionCount).ToString(),
                 "host_filter_source_kinds=all",
-                "request_count_coverage=all_web_resource_source_kinds",
+                "request_count_coverage=" + (highRiskMode ? "all_web_resource_source_kinds" : "standard_policy_urls_all_source_kinds"),
                 "profile_separate=true",
                 "isolated_runtime_test=" + runtimeNewTabTest.ToString().ToLowerInvariant(),
                 "sandbox_attestation_complete=false",
@@ -4442,6 +4644,7 @@ namespace TalkToAI.ZsecBrowserPreview
             typedNavigationPending.Clear();
             loginRequestIds.Clear();
             loginRequestTracker.Clear();
+            blockEvidenceTimer.Dispose();
             tabMutationGate.Dispose();
         }
     }

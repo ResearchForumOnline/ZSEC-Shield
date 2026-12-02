@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace TalkToAI.ZsecBrowserPreview
@@ -142,6 +143,7 @@ namespace TalkToAI.ZsecBrowserPreview
         private readonly BrowserDataStore store;
         private readonly BrowserProductData data;
         private readonly Action<string> openUrl;
+        private readonly Action<IWin32Window> openMigration;
         private readonly DataGridView grid;
         private readonly TextBox search;
         private readonly Label resultCount;
@@ -149,12 +151,13 @@ namespace TalkToAI.ZsecBrowserPreview
         internal BookmarksDialog(
             BrowserDataStore browserStore,
             BrowserProductData productData,
-            Action<string> openBookmark
+            Action<string> openBookmark, Action<IWin32Window> openMigration
         )
         {
             store = browserStore;
             data = productData;
             openUrl = openBookmark;
+            this.openMigration = openMigration;
             Text = "Bookmarks - ZSEC Browser";
             Size = new Size(820, 560);
             MinimumSize = new Size(660, 420);
@@ -370,12 +373,7 @@ namespace TalkToAI.ZsecBrowserPreview
 
         private void OpenMigrationCentre()
         {
-            using (BrowserMigrationDialog dialog = new BrowserMigrationDialog(
-                store,
-                data,
-                openUrl
-            ))
-                dialog.ShowDialog(this);
+            openMigration(this);
             RefreshRows();
         }
 
@@ -408,110 +406,319 @@ namespace TalkToAI.ZsecBrowserPreview
         }
     }
 
+    internal sealed class BrowserConnectionReport : Form
+    {
+        internal BrowserConnectionReport(string documentResult, string errors, bool reporting, bool workerBypassed)
+        {
+            Text = "Gmail connection check";
+            Size = new Size(585, 330);
+            MinimumSize = new Size(480, 260);
+            BrowserDialogTheme.Apply(this);
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(14), RowCount = 3 };
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.Controls.Add(BrowserDialogTheme.Description(
+                "Check whether your inbox refreshed. This local report lists the document status and browser errors from this tab."), 0, 0);
+            var report = new TextBox
+            {
+                Multiline = true,
+                ReadOnly = true,
+                Dock = DockStyle.Fill,
+                ScrollBars = ScrollBars.Vertical,
+                AccessibleName = "Gmail connection report",
+                BackColor = BrowserDialogTheme.Background,
+                ForeColor = BrowserDialogTheme.Foreground,
+                Text = documentResult + Environment.NewLine +
+                    (workerBypassed ? "Fresh reload bypassed cached service worker responses." :
+                        "Service worker bypass unavailable on this reload.") + Environment.NewLine +
+                    (reporting ? errors : "Browser network error reporting was unavailable.")
+            };
+            layout.Controls.Add(report, 0, 1);
+            var buttons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft };
+            Button close = BrowserDialogTheme.Button("Close", "Close the connection check");
+            close.DialogResult = DialogResult.OK;
+            Button copy = BrowserDialogTheme.Button("Copy report", "Copy the connection status and error codes");
+            copy.Click += delegate
+            {
+                try { Clipboard.SetText(report.Text); }
+                catch (System.Runtime.InteropServices.ExternalException) { report.SelectAll(); report.Focus(); }
+            };
+            buttons.Controls.AddRange(new Control[] { close, copy });
+            layout.Controls.Add(buttons, 0, 2);
+            Controls.Add(layout);
+            AcceptButton = close;
+            CancelButton = close;
+        }
+    }
+
     internal sealed class BrowserMigrationDialog : Form
     {
         private readonly BrowserDataStore store;
         private readonly BrowserProductData data;
-        private readonly Action<string> openUrl;
+        private readonly Func<IList<string>, Task<int>> openTabs;
         private readonly ComboBox profiles;
         private readonly DataGridView preview;
+        private readonly TextBox search;
         private readonly Label status;
-        private List<BrowserMigrationProfile> discovered;
+        private readonly Button import;
+        private readonly Button open;
+        private readonly HashSet<BrowserMigrationItem> selected = new HashSet<BrowserMigrationItem>();
         private BrowserMigrationPlan plan;
+        private int previewGeneration;
+        private bool changingRows;
+        private bool openingTabs;
 
-        internal BrowserMigrationDialog(
-            BrowserDataStore browserStore,
-            BrowserProductData productData,
-            Action<string> opener)
+        internal BrowserMigrationDialog(BrowserDataStore store, BrowserProductData data,
+            Func<IList<string>, Task<int>> openTabs)
         {
-            store = browserStore; data = productData; openUrl = opener;
-            Text = "Migration centre - ZSEC Browser";
-            Size = new Size(860, 590); MinimumSize = new Size(700, 460);
+            this.store = store;
+            this.data = data;
+            this.openTabs = openTabs;
+            Text = "Import from another browser";
+            Size = new Size(900, 600);
+            MinimumSize = new Size(740, 480);
             BrowserDialogTheme.Apply(this);
-            FlowLayoutPanel top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 120, Padding = new Padding(10), BackColor = BrowserDialogTheme.Background };
-            profiles = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 280, AccessibleName = "Source browser profile" };
-            profiles.SelectedIndexChanged += delegate { Preview(); };
-            Button scan = BrowserDialogTheme.Button("Scan profiles", "Discover installed browser profiles");
-            Button inspect = BrowserDialogTheme.Button("Preview", "Preview safe migration items");
-            Button history = BrowserDialogTheme.Button("History JSON", "Choose an explicitly exported browser history JSON file");
-            scan.Click += delegate { Discover(); }; inspect.Click += delegate { Preview(); };
-            history.Click += delegate { ChooseHistoryExport(); };
-            status = BrowserDialogTheme.Description("Select a discovered Brave, Chrome, Edge or Firefox profile. Reading is local and read-only.");
-            top.Controls.AddRange(new Control[] { profiles, scan, inspect, history, status });
-            preview = BrowserDialogTheme.Grid(); preview.AccessibleName = "Migration preview";
-            preview.Columns.Add("Kind", "Kind"); preview.Columns.Add("Title", "Name"); preview.Columns.Add("Url", "Address");
-            preview.Columns[0].FillWeight = 12; preview.Columns[1].FillWeight = 30; preview.Columns[2].FillWeight = 58;
-            FlowLayoutPanel bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 58, Padding = new Padding(8), BackColor = BrowserDialogTheme.Background };
-            Button import = BrowserDialogTheme.Button("Import safe data", "Import all previewed bookmarks and portable history");
-            Button tabs = BrowserDialogTheme.Button("Open safe tabs", "Open previewed URL-only tabs");
-            Button passwords = BrowserDialogTheme.Button("Passwords: export CSV", "Explain password migration boundary");
-            Button close = BrowserDialogTheme.Button("Close", "Close migration centre");
-            import.Click += delegate { Import(); }; tabs.Click += delegate { OpenTabs(); };
-            passwords.Click += delegate { MessageBox.Show("For passwords, export a CSV explicitly from Brave, Chrome, Edge or Firefox, then open ZSEC Passwords and choose Import CSV. ZSEC never decrypts another browser's password database. Delete the plaintext export after a verified import.", "Password migration", MessageBoxButtons.OK, MessageBoxIcon.Information); };
-            close.Click += delegate { Close(); };
-            bottom.Controls.AddRange(new Control[] { import, tabs, passwords, close });
-            Controls.Add(preview); Controls.Add(top); Controls.Add(bottom);
-            CancelButton = close; Discover();
+
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(15), ColumnCount = 1, RowCount = 5 };
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            profiles = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList, Width = 260, AccessibleName = "Source browser profile",
+                Margin = new Padding(3, 6, 6, 3)
+            };
+            profiles.SelectedIndexChanged += async delegate
+            {
+                var profile = profiles.SelectedItem as BrowserMigrationProfile;
+                if (profile != null) await PreviewAsync(profile);
+                else ResetPreview();
+            };
+            Button scan = BrowserDialogTheme.Button("Rescan", "Rescan installed browser profiles");
+            scan.Click += delegate { Discover(); };
+            Button choose = BrowserDialogTheme.Button("Choose export…", "Choose bookmarks HTML or history JSON");
+            choose.Click += async delegate { await ChooseExportAsync(); };
+            layout.Controls.Add(CommandRow(profiles, scan, choose), 0, 0);
+
+            var searchLabel = new Label
+            {
+                Text = "Find items", AutoSize = true, ForeColor = BrowserDialogTheme.Muted,
+                Margin = new Padding(3, 8, 3, 3)
+            };
+            search = new TextBox
+            {
+                Width = 250, AccessibleName = "Find items by type, name or address", Margin = new Padding(3, 5, 6, 3)
+            };
+            search.TextChanged += delegate { RefreshRows(); };
+            Button selectVisible = BrowserDialogTheme.Button("Select visible", "Select items matching the search");
+            Button clear = BrowserDialogTheme.Button("Clear selection", "Uncheck all import items");
+            selectVisible.Click += delegate
+            {
+                foreach (DataGridViewRow row in preview.Rows) selected.Add((BrowserMigrationItem)row.Tag);
+                RefreshRows();
+            };
+            clear.Click += delegate { selected.Clear(); RefreshRows(); };
+            layout.Controls.Add(CommandRow(searchLabel, search, selectVisible, clear), 0, 1);
+
+            preview = BrowserDialogTheme.Grid();
+            preview.AccessibleName = "Browser import preview";
+            preview.ReadOnly = false;
+            preview.Columns.Add(new DataGridViewCheckBoxColumn
+            {
+                Name = "Selected", HeaderText = "Include", AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells
+            });
+            preview.Columns.Add("Kind", "Type");
+            preview.Columns.Add("Title", "Name");
+            preview.Columns.Add("Url", "Address");
+            for (int i = 1; i < preview.Columns.Count; i++) preview.Columns[i].ReadOnly = true;
+            preview.Columns[1].FillWeight = 15;
+            preview.Columns[2].FillWeight = 30;
+            preview.Columns[3].FillWeight = 55;
+            preview.CurrentCellDirtyStateChanged += delegate
+            {
+                if (preview.IsCurrentCellDirty && preview.CurrentCell is DataGridViewCheckBoxCell)
+                    preview.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            };
+            preview.CellValueChanged += delegate(object sender, DataGridViewCellEventArgs args)
+            {
+                if (changingRows || args.RowIndex < 0 || args.ColumnIndex != 0) return;
+                var row = preview.Rows[args.RowIndex];
+                var item = row.Tag as BrowserMigrationItem;
+                if (item == null) return;
+                if (Equals(row.Cells[0].Value, true)) selected.Add(item);
+                else selected.Remove(item);
+                UpdateActions();
+            };
+            layout.Controls.Add(preview, 0, 2);
+
+            status = BrowserDialogTheme.Description("");
+            status.AutoSize = true;
+            status.MaximumSize = new Size(660, 0);
+            status.Margin = new Padding(3, 8, 3, 5);
+            layout.Controls.Add(status, 0, 3);
+            Button close = BrowserDialogTheme.Button("Close", "Close browser import");
+            close.DialogResult = DialogResult.Cancel;
+            import = BrowserDialogTheme.Button("Import selected", "Add checked bookmarks and history to ZSEC");
+            open = BrowserDialogTheme.Button("Open as tabs", "Open checked bookmarks or tab addresses in new ZSEC tabs");
+            import.Click += delegate { Import(); };
+            open.Click += async delegate { await OpenTabsAsync(); };
+            var commands = CommandRow(close, import, open);
+            commands.FlowDirection = FlowDirection.RightToLeft;
+            layout.Controls.Add(commands, 0, 4);
+            Controls.Add(layout);
+            CancelButton = close;
+            Discover();
+        }
+
+        private static FlowLayoutPanel CommandRow(params Control[] controls)
+        {
+            var row = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
+            row.Controls.AddRange(controls);
+            return row;
+        }
+
+        private void ResetPreview()
+        {
+            previewGeneration++;
+            plan = null;
+            selected.Clear();
+            RefreshRows();
         }
 
         private void Discover()
         {
-            discovered = BrowserMigrationPolicy.DiscoverInstalledProfiles();
-            profiles.Items.Clear(); foreach (BrowserMigrationProfile profile in discovered) profiles.Items.Add(profile.DisplayName);
-            if (profiles.Items.Count > 0) profiles.SelectedIndex = 0;
-            else status.Text = "No readable supported profiles were found.";
-        }
-
-        private void Preview()
-        {
-            if (profiles.SelectedIndex < 0 || discovered == null) return;
+            ResetPreview();
+            profiles.Items.Clear();
+            profiles.Items.Add("Choose a browser profile");
             try
             {
-                plan = BrowserMigrationPolicy.Preview(discovered[profiles.SelectedIndex], data.Bookmarks);
-                preview.Rows.Clear(); foreach (BrowserMigrationItem item in plan.Items) preview.Rows.Add(item.Kind, item.Title, item.Url);
-                status.Text = plan.BookmarkCount + " bookmark(s), " + plan.HistoryCount +
-                    " history item(s), " + plan.TabCount + " restorable tab(s); " +
-                    plan.DuplicateCount + " duplicate(s) skipped. " + plan.HistoryBoundary + " " +
-                    plan.SessionBoundary + " " + plan.PasswordBoundary;
+                foreach (var profile in BrowserMigrationPolicy.DiscoverInstalledProfiles())
+                    profiles.Items.Add(profile);
+                status.Text = profiles.Items.Count == 1 ? "No supported profiles found. Choose an export file." :
+                    "Choose a profile or a bookmarks HTML or history JSON export.";
             }
-            catch (Exception exception) { MessageBox.Show("The profile could not be previewed.\r\n\r\n" + exception.Message, "Migration centre", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
+            {
+                status.Text = "The installed profiles could not be listed. You can still choose an export.";
+            }
+            profiles.SelectedIndex = 0;
         }
 
-        private void ChooseHistoryExport()
+        private async Task ChooseExportAsync()
         {
-            if (profiles.SelectedIndex < 0 || discovered == null) return;
-            using (OpenFileDialog picker = new OpenFileDialog())
+            using (var picker = new OpenFileDialog
             {
-                picker.Title = "Choose an exported browser history JSON file";
-                picker.Filter = "JSON history export (*.json)|*.json";
-                picker.CheckFileExists = true;
-                picker.Multiselect = false;
+                Title = "Choose a browser data export",
+                Filter = "Supported exports (*.html;*.htm;*.json)|*.html;*.htm;*.json",
+                CheckFileExists = true
+            })
+            {
                 if (picker.ShowDialog(this) != DialogResult.OK) return;
-                discovered[profiles.SelectedIndex].HistoryPath = picker.FileName;
-                discovered[profiles.SelectedIndex].HistoryBoundary =
-                    "History is being read from the selected regular JSON export; the live browser database remains untouched.";
-                Preview();
+                var source = new BrowserMigrationProfile { Browser = "File", Name = Path.GetFileName(picker.FileName) };
+                if (String.Equals(Path.GetExtension(picker.FileName), ".json", StringComparison.OrdinalIgnoreCase))
+                    source.HistoryPath = picker.FileName;
+                else
+                    source.BookmarkPath = picker.FileName;
+                profiles.SelectedIndex = 0;
+                await PreviewAsync(source);
             }
+        }
+
+        private async Task PreviewAsync(BrowserMigrationProfile profile)
+        {
+            ResetPreview();
+            int generation = previewGeneration;
+            status.Text = "Reading " + profile.DisplayName + "…";
+            var existingBookmarks = data.Bookmarks.ToList();
+            var existingHistory = data.History.ToList();
+            bool historyEnabled = data.Settings.RecordHistory && !data.Settings.NativeStrictMode;
+            var result = await Task.Run(() =>
+                BrowserMigrationPolicy.Preview(profile, existingBookmarks, existingHistory, historyEnabled));
+            if (IsDisposed || generation != previewGeneration) return;
+            plan = result;
+            foreach (var item in plan.Items.Where(item => item.Kind == "bookmark")) selected.Add(item);
+            status.Text = plan.BookmarkCount + " bookmarks · " + plan.HistoryCount + " history · " +
+                plan.TabCount + " tabs · " + plan.DuplicateCount + " duplicates skipped";
+            if (!historyEnabled) status.Text += ". History import is off in your current privacy settings.";
+            if (plan.Warnings.Count > 0) status.Text += ". " + String.Join(" ", plan.Warnings);
+            if (selected.Count == 0 && historyEnabled && plan.HistoryCount > 0)
+                status.Text += ". Check entries to include them.";
+            RefreshRows();
+        }
+
+        private void RefreshRows()
+        {
+            changingRows = true;
+            try
+            {
+                preview.Rows.Clear();
+                if (plan != null)
+                {
+                    string query = search.Text.Trim();
+                    foreach (var item in plan.Items.Where(item => Matches(item, query)))
+                    {
+                        int index = preview.Rows.Add(selected.Contains(item), item.Kind, item.Title, item.Url);
+                        preview.Rows[index].Tag = item;
+                    }
+                }
+            }
+            finally { changingRows = false; }
+            UpdateActions();
+        }
+
+        private static bool Matches(BrowserMigrationItem item, string query)
+        {
+            return query.Length == 0 || item.Title.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                item.Url.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                item.Kind.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private void UpdateActions()
+        {
+            int count = selected.Count(item => item.Kind == "bookmark" || item.Kind == "history");
+            import.Enabled = count > 0;
+            import.Text = count > 0 ? "Import selected (" + count + ")" : "Import selected";
+            open.Enabled = !openingTabs && selected.Any(item => item.Kind == "bookmark" || item.Kind == "tab");
         }
 
         private void Import()
         {
             if (plan == null) return;
-            int bookmarks = BrowserMigrationPolicy.ImportBookmarks(store, data, plan);
-            int history = BrowserMigrationPolicy.ImportHistory(store, data, plan);
-            status.Text = bookmarks + " bookmark(s) and " + history +
-                " history item(s) imported; existing same-address records were left unchanged. " +
-                plan.SessionBoundary + " " + plan.PasswordBoundary;
+            try
+            {
+                var result = store.ImportMigrationData(data, plan.Items.Where(selected.Contains));
+                status.Text = "Imported " + result.Bookmarks + " bookmarks and " + result.History + " history entries.";
+            }
+            catch (Exception exception) when (exception is IOException ||
+                exception is UnauthorizedAccessException || exception is InvalidOperationException)
+            {
+                status.Text = "The selected data could not be saved. Your selection is still available.";
+            }
         }
 
-        private void OpenTabs()
+        private async Task OpenTabsAsync()
         {
-            if (plan == null) return;
-            List<BrowserMigrationItem> tabs = plan.Items.Where(item => item.Kind == "tab").Take(50).ToList();
-            if (tabs.Count == 0) { MessageBox.Show(plan.SessionBoundary, "Open-tab migration", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-            if (MessageBox.Show("Open " + tabs.Count + " URL-only tab(s)? No cookies, login state, form data or authentication tokens will be copied.", "Open safe tabs", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-            foreach (BrowserMigrationItem tab in tabs) openUrl(tab.Url);
-            status.Text = tabs.Count + " URL-only tab(s) opened without session credentials.";
+            if (plan == null || openingTabs) return;
+            var urls = plan.Items.Where(item => selected.Contains(item) &&
+                (item.Kind == "bookmark" || item.Kind == "tab")).Select(item => item.Url).Distinct().ToList();
+            if (urls.Count == 0) return;
+            openingTabs = true;
+            UpdateActions();
+            try
+            {
+                int opened = await openTabs(urls);
+                if (!IsDisposed)
+                    status.Text = "Opened " + opened + " of " + urls.Count + " selected addresses in new tabs.";
+            }
+            finally
+            {
+                openingTabs = false;
+                if (!IsDisposed) UpdateActions();
+            }
         }
     }
 

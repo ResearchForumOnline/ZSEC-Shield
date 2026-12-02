@@ -967,6 +967,17 @@ internal static class BrowserProductStateTests
             "One-click bookmark migration count is wrong.");
         Assert(data.Bookmarks.Count == 2, "One-click migration did not preserve existing bookmarks.");
 
+        string busyDatabase = Path.Combine(root, "History");
+        using (var writer = new FileStream(busyDatabase, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite))
+        {
+            writer.WriteByte(0);
+            writer.Flush();
+            profile.HistoryPath = busyDatabase;
+            var partialPreview = BrowserMigrationPolicy.Preview(profile, new List<BrowserBookmark>());
+            Assert(partialPreview.BookmarkCount == 2 && partialPreview.HistoryCount == 0 &&
+                partialPreview.Warnings.Count == 1, "A busy history database removed the available bookmark preview.");
+        }
+
         string session = Path.Combine(root, "sessionstore.json");
         File.WriteAllText(session,
             "{\"cookies\":[{\"host\":\"mail.example\",\"value\":\"secret-token\"}]," +

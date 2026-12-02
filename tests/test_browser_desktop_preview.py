@@ -39,9 +39,9 @@ def test_desktop_preview_is_a_truthful_webview2_shell() -> None:
     assert "signed_zsec_binary = $false" in installer
     assert "not" in readme.lower() and "chromium fork" in readme.lower()
     assert "unsigned" in readme.lower() and "Community" in readme
-    assert 'internal const string ProductVersion = "0.3.35"' in app
-    assert '$ProductVersion = "0.3.35"' in build
-    assert '$ProductVersion = "0.3.35"' in installer
+    assert 'internal const string ProductVersion = "0.3.36"' in app
+    assert '$ProductVersion = "0.3.36"' in build
+    assert '$ProductVersion = "0.3.36"' in installer
 
 
 def test_desktop_preview_preserves_browser_security_controls() -> None:

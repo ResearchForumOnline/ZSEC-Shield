@@ -1,8 +1,12 @@
-# ZSEC Browser 0.3.35 source candidate
+# ZSEC Browser 0.3.36 source candidate
 
-Current source prepares package **0.3.35.0** with scoped compatibility for Gmail and ChatGPT, **Hard reload this page** (Ctrl+Shift+R), **Search open tabs** (Ctrl+Shift+A) and **Duplicate this tab**. Address suggestions open below the bar and leave the page size stable. The browser also includes separate camera and microphone prompts for the active HTTPS site in Standard mode and a local address suggestion list. Use Ctrl+L to see recent addresses, type part of a site or title, and choose a result with the arrow keys or mouse. The browser remembers a typed address across redirects and restarts when history is enabled. ZSEC Browser has no ZSEC account gate.
+Choose **Import from another browser** in the menu to preview and select bookmarks or recent history from Brave, Chrome, Edge or Firefox. Close the source browser if its database is busy. The import screen also accepts bookmarks HTML and history JSON. Use **Open as tabs** to open the selected bookmark or tab addresses in new tabs. Password CSV import lives in **Passwords**.
 
-The Store-signed 0.3.31.0 package was verified on Windows on 2 December 2026. See the [historical 0.3.28 package record](https://github.com/ResearchForumOnline/ZSEC-Shield/blob/main/docs/releases/ZSEC_BROWSER_0.3.28.md)
+On an open Gmail inbox, choose **Repair Gmail connection** from the browser menu to reload it from the network with a temporary service worker bypass. The local report shows the document HTTP status and browser network error codes. It contains no inbox contents or account details.
+
+Current source prepares package **0.3.36.0** with scoped compatibility for Gmail and ChatGPT, **Hard reload this page** (Ctrl+Shift+R), **Search open tabs** (Ctrl+Shift+A) and **Duplicate this tab**. Address suggestions open below the bar and leave the page size stable. The browser also includes separate camera and microphone prompts for the active HTTPS site in Standard mode and a local address suggestion list. Use Ctrl+L to see recent addresses, type part of a site or title, and choose a result with the arrow keys or mouse. The browser remembers a typed address across redirects and restarts when history is enabled. ZSEC Browser has no ZSEC account gate.
+
+The Store-signed 0.3.35.0 package was verified on Windows on 2 December 2026. See the [historical 0.3.28 package record](https://github.com/ResearchForumOnline/ZSEC-Shield/blob/main/docs/releases/ZSEC_BROWSER_0.3.28.md)
 for its exact package hash and remaining test limits.
 The direct Community package remains unsigned; use the
 [Microsoft Store](https://apps.microsoft.com/detail/9PHBSSG3N99V) for the
@@ -46,9 +50,7 @@ Store installer.
   link-cleaning rules and a bounded YouTube UI assist. Acceptable Ads is not
   bundled. The native shell independently removes 21 selected tracking parameters.
 - Microsoft Balanced tracking prevention is explicitly enabled and read back.
-- The native request hook covers all WebView2 resource-source kinds. Reviewed
-  third-party tracker domains are blocked for subresources instead of merely
-  being counted, and the runtime test exercises an actual script subrequest.
+- Standard mode intercepts only requests that can match native tracker or YouTube rules. High-Risk mode intercepts all URLs. Both modes cover every WebView2 resource-source kind, and the runtime test exercises an actual script subrequest.
 - Optional High-Risk mode blocks cross-site active resource classes. A
   Journalist high-risk preset also disables new local history, requests clear
   on clean exit, enables YouTube protection, and retains a labelled standard-
@@ -73,20 +75,9 @@ Store installer.
   PowerShell, antivirus or application bridge.
 - A visible New tab control, Ctrl+T, tab close controls, true WebView2 popup
   binding, transactional failure cleanup and a 32-tab resource bound.
-- A Brave-style native main menu, bookmark star, local bookmarks bar and
-  bookmark manager. Import and export use standard Netscape bookmark HTML;
-  the bookmark manager also includes a local Migration centre that discovers
-  readable Brave, Chrome, Edge and Firefox profiles, automatically previews safe web URLs,
-  deduplicates them, and imports bookmarks directly without requiring an export.
-  Password migration remains an explicit browser-exported CSV workflow: ZSEC
-  does not decrypt another browser's credential database. Firefox plain recovery
-  plain-JSON bookmark backups and recovery sessions may be previewed; recovery
-  tabs are URL-only. Compressed Firefox `.jsonlz4` files and `places.sqlite` are
-  not read by this build. Cookies, login state, form data,
-  passkeys and authentication tokens are never copied. Chromium sessions are not
-  parsed; use the source browser's **Bookmark all tabs** command, then migrate
-  those bookmarks.
-  only bounded HTTP/HTTPS entries are accepted.
+- Native main menu, bookmark star, local bookmarks bar and bookmark manager.
+  **Import from another browser** previews selectable bookmarks and recent
+  history from Brave, Chrome, Edge and Firefox. See the [import guide](../../docs/BROWSER_MIGRATION.md).
 - Local per-user browsing history with a history window, explicit clear,
   optional recording and optional clear-on-clean-exit. ZSEC adds no cloud
   history or bookmark sync. Repeat visits are consolidated, explicitly typed
@@ -126,7 +117,7 @@ Store installer.
 The Sign-in Setup Assistant builds a searchable review list from a bounded
 catalog of common account destinations and HTTPS origins already present in the
 local ZSEC bookmark and history stores. It does not scan or use the source
-profile selected in Migration Centre. It strips paths, queries and fragments,
+profile selected in the bookmark migration flow. It strips paths, queries and fragments,
 rejects credential-bearing, non-HTTPS and obvious local-address forms,
 deduplicates exact origins, and opens only an explicitly confirmed selection.
 A confirmed batch is limited to 20 and also remains subject to the browser's

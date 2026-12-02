@@ -1,25 +1,9 @@
-# Browser migration safety contract
+# Import from another browser
 
-ZSEC Browser's **Bookmarks > Bookmark manager > Migration centre** discovers
-local Brave, Chrome, Edge and Firefox profiles and automatically previews changes before any
-write. Bookmark URLs must be HTTP or HTTPS, are normalized, deduplicated against
-existing ZSEC bookmarks, bounded in count and read only from regular bounded
-files. Existing bookmarks are not overwritten. Firefox direct import currently
-requires a readable plain-JSON bookmark backup; compressed `.jsonlz4` backups
-and `places.sqlite` are deliberately reported as unavailable rather than parsed
-or decrypted.
+Open **Import from another browser** in the ZSEC menu and choose a local Brave, Chrome, Edge or Firefox profile. Search and check the bookmarks or history entries you want. **Import selected** adds them to your ZSEC profile and skips addresses already present.
 
-Passwords are deliberately not one-click database imports. The user explicitly
-exports a password CSV in the source browser, opens **ZSEC Passwords > Import
-CSV**, reviews the preview, and imports without overwriting an existing exact
-site/username identity. ZSEC never decrypts or copies another browser's login
-database. The CSV is plaintext and should be deleted after the import is
-verified.
+Chromium bookmarks can be previewed while the source browser is open. Close the source browser to preview up to 600 recent history entries or to read Firefox bookmarks from its Places database. ZSEC opens those databases read-only after acquiring a Windows file handle that excludes writers. If the database is busy, bookmarks from a readable file can still be previewed. You can also choose bookmarks HTML or history JSON exports.
 
-Session migration means URLs only. When a readable Firefox plain recovery JSON
-is present, the preview can open up to 50 filtered web URLs after confirmation.
-It does not carry cookies, authentication tokens, form state, storage, history,
-passkeys, extensions or source-profile settings. Chromium session files are not
-parsed because safely separating URLs from other opaque session state is not
-reliable in this shell. In Brave, Chrome or Edge, use **Bookmark all tabs**, then
-run bookmark migration.
+Use **Open as tabs** to open checked web addresses in new tabs. In Brave, Chrome or Edge, use **Bookmark all tabs** first if you want to move a group of open pages. A Firefox plain-JSON recovery file can also provide tab addresses. These transfers carry web addresses only.
+
+To move passwords, export a password CSV from the source browser, then review and import it from **Passwords → Import CSV**. Use a secure location for that plaintext file and remove it after verifying the import.

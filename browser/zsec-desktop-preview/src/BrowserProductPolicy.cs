@@ -213,6 +213,23 @@ namespace TalkToAI.ZsecBrowserPreview
             "/pagead/conversion"
         };
 
+        internal static string[] StandardRequestFilters(IEnumerable<string> trackerDomains)
+        {
+            // WebView2 matches the entire URI. Broad host substrings cover subdomains,
+            // explicit ports and trailing dots. The handler still verifies the URI host.
+            return trackerDomains.Concat(YoutubeAdHosts)
+                .Concat(new[] { "youtube.com", "youtube-nocookie.com", "native-policy-probe.invalid" })
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Select(host => "*://*" + host + "*").ToArray();
+        }
+
+        internal static bool IsGmailInbox(Uri uri)
+        {
+            return uri != null && uri.Scheme == Uri.UriSchemeHttps && uri.IsDefaultPort &&
+                String.IsNullOrEmpty(uri.UserInfo) && uri.IdnHost == "mail.google.com" &&
+                uri.AbsolutePath.StartsWith("/mail/", StringComparison.Ordinal);
+        }
+
         internal static bool IsYoutubeSite(string host)
         {
             return HostMatchesDomain(host, "youtube.com") ||

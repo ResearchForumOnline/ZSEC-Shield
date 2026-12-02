@@ -174,7 +174,7 @@ Desktop `PNG`, minimum `1366x768`, maximum `50 MB`; plan: `5` screenshots.
 
 ## ZSEC Browser
 
-Source version: `0.3.35`
+Source version: `0.3.36`
 Listing language: `en-US`
 Suggested category: `Productivity`
 
@@ -194,7 +194,7 @@ A user-operated local encrypted password vault supports explicit add, edit, impo
 
 ZSEC adds no account, advertising, analytics, browsing-history upload, vault sync, crash-upload, or remote-control endpoint. Browsing still sends normal requests to Microsoft WebView2 services and the third-party websites the user chooses, subject to those providers' privacy terms.
 
-Version 0.3.35 sends the browser window to the notification area when you close it. Continue where you left off restores open tab addresses and the selected tab after a full exit. Gmail compatibility covers more of Google's documented connection hosts.
+Version 0.3.36 adds a searchable browser import preview for bookmarks and recent history, plus an option to open selected addresses as tabs. Standard mode reduces native request interception. From a Gmail inbox, Repair Gmail connection reloads it from the network and shows a local connection report.
 
 ### Product features
 
@@ -206,7 +206,7 @@ Version 0.3.35 sends the browser window to the notification area when you close 
 - User-clicked sign-in popups for reviewed HTTPS services; other popups require exact-site permission
 - Local encrypted password vault with timed reveal and explicit HTTPS-origin fill
 - Password save prompts and autofill are separate opt-in settings and begin off
-- Review-first bookmark, history-export, and password-export migration workflows
+- Selectable bookmark and recent-history import from Brave, Chrome, Edge and Firefox
 - No ZSEC account, advertising, analytics, browsing-history upload, or vault sync
 
 ### URLs and license
@@ -236,7 +236,7 @@ Additional system requirements (enter as separate items):
 
 ### Restricted capability: runFullTrust
 
-ZSEC Browser is an existing Win32 Windows Forms application using Microsoft WebView2. runFullTrust is required to launch the packaged classic desktop executable at medium integrity; create and use its isolated per-user profile under LocalAppData; load the packaged Browser Shields files; interact with the installed Microsoft WebView2 runtime; provide standard desktop file dialogs and notification-area controls; and read or write user-selected bookmark, history-export, password-export, and download files. The user-opened Migration center may read supported local browser bookmark files for local preview. The app does not run a service, inject into another browser, read another browser's cookies, sessions, tokens, passkeys, or encrypted credential store, request broadFileSystemAccess or device capabilities, or silently change the Windows default browser.
+ZSEC Browser is an existing Win32 Windows Forms application using Microsoft WebView2. runFullTrust is required to launch the packaged classic desktop executable at medium integrity; create and use its isolated per-user profile under LocalAppData; load the packaged Browser Shields files; interact with the installed Microsoft WebView2 runtime; provide standard desktop file dialogs and notification-area controls; and read or write user-selected bookmark, history-export, password-export, and download files. The user-opened import dialog can read selected browser bookmarks and query recent URL and title records from a closed source browser in read-only mode. The app does not run a service, inject into another browser, read another browser's cookies, sessions, tokens, passkeys, or encrypted credential store, request broadFileSystemAccess or device capabilities, or silently change the Windows default browser.
 
 ### Additional Testing Information
 
@@ -244,7 +244,7 @@ No credentials required for core review. Launch and test public HTTPS navigation
 
 ### Supporting internal certification detail
 
-Version 0.3.35 sends the browser window to the notification area when you close it. Continue where you left off restores open tab addresses and the selected tab after a full exit. Gmail compatibility covers more of Google's documented connection hosts.
+Version 0.3.36 adds a searchable browser import preview for bookmarks and recent history, plus an option to open selected addresses as tabs. Standard mode reduces native request interception. From a Gmail inbox, Repair Gmail connection reloads it from the network and shows a local connection report.
 
 Test account required: **No**
 
@@ -266,6 +266,8 @@ Test account required: **No**
 14. Open Passwords and verify the vault begins locked or empty. If vault UI testing is required, use only synthetic example credentials, verify timed reveal and lock, then remove them before capture.
 15. On a controlled benign page that requests an unsolicited popup, confirm the request is blocked by default while ordinary user-entered and user-clicked HTTPS navigation remains available. Any site permission must require an explicit exact-HTTPS choice and be revocable in Settings.
 16. Close and relaunch the app to verify local settings, then uninstall it. Confirm no other browser profile, credentials, default-app choice, or security product was changed.
+17. From the browser menu, open Import from another browser. Preview a synthetic bookmarks HTML file or a test browser profile. Uncheck one entry, import the other and check the bookmark manager. Open selected addresses in new tabs. Confirm an open source database gives a usable message while the preview retains available bookmarks.
+18. Open a Gmail inbox with a reviewer account and choose Repair Gmail connection. Confirm the page reloads, the session remains signed in and the connection report shows HTTP status or browser error codes.
 
 ### Age and content notes
 

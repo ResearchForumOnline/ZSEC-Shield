@@ -549,7 +549,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 : null;
         }
 
-        private static bool TryNormalizeAddress(string url, out Uri uri)
+        internal static bool TryNormalizeAddress(string url, out Uri uri)
         {
             return TryNormalizeWebUrl(url, out uri) && String.IsNullOrEmpty(uri.UserInfo) &&
                 !BrowserRequestPolicy.HostMatchesDomain(uri.Host, "zsec.local");
@@ -557,54 +557,79 @@ namespace TalkToAI.ZsecBrowserPreview
 
         internal int ImportBookmarksHtml(BrowserProductData data, string path)
         {
+            return ImportMigrationData(data, ReadBookmarkHtml(path)).Bookmarks;
+        }
+
+        internal static List<BrowserMigrationItem> ReadBookmarkHtml(string path)
+        {
             FileInfo file = GetRegularBoundedFile(path, MaximumImportBytes);
-            string html = File.ReadAllText(file.FullName, Encoding.UTF8);
-            int added = 0;
-            int originalCount = data.Bookmarks.Count;
+            var items = new List<BrowserMigrationItem>();
             try
             {
+                string html = File.ReadAllText(file.FullName, Encoding.UTF8);
                 foreach (Match match in BookmarkAnchor.Matches(html))
                 {
-                    if (data.Bookmarks.Count >= MaximumBookmarks) break;
                     string candidate = match.Groups["double"].Success
-                        ? match.Groups["double"].Value
-                        : match.Groups["single"].Value;
-                    candidate = HttpUtility.HtmlDecode(candidate);
-                    Uri parsed;
-                    if (!TryNormalizeWebUrl(candidate, out parsed)) continue;
-                    if (data.Bookmarks.Any(item =>
-                        String.Equals(item.Url, parsed.AbsoluteUri, StringComparison.Ordinal)))
+                        ? match.Groups["double"].Value : match.Groups["single"].Value;
+                    items.Add(new BrowserMigrationItem
                     {
-                        continue;
-                    }
-                    string title = HttpUtility.HtmlDecode(
-                        HtmlTag.Replace(match.Groups["title"].Value, String.Empty)
-                    );
-                    data.Bookmarks.Add(new BrowserBookmark
-                    {
-                        Title = NormalizeTitle(title, parsed.Host),
-                        Url = parsed.AbsoluteUri,
-                        CreatedAtUtc = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+                        Kind = "bookmark",
+                        Url = HttpUtility.HtmlDecode(candidate),
+                        Title = HttpUtility.HtmlDecode(HtmlTag.Replace(match.Groups["title"].Value, String.Empty))
                     });
-                    added++;
+                    if (items.Count >= BrowserMigrationPolicy.MaximumCandidates) break;
                 }
             }
             catch (RegexMatchTimeoutException exception)
             {
-                if (data.Bookmarks.Count > originalCount)
-                {
-                    data.Bookmarks.RemoveRange(
-                        originalCount,
-                        data.Bookmarks.Count - originalCount
-                    );
-                }
-                throw new InvalidDataException(
-                    "The bookmark HTML took too long to parse safely.",
-                    exception
-                );
+                throw new InvalidDataException("The bookmark HTML took too long to parse safely.", exception);
             }
-            if (added > 0) Save(data);
-            return added;
+            return items;
+        }
+
+        internal BrowserMigrationResult ImportMigrationData(BrowserProductData data,
+            IEnumerable<BrowserMigrationItem> items)
+        {
+            var oldBookmarks = data.Bookmarks;
+            var oldHistory = data.History;
+            var bookmarks = new List<BrowserBookmark>(oldBookmarks);
+            var history = new List<BrowserHistoryEntry>(oldHistory);
+            var bookmarkUrls = new HashSet<string>(bookmarks.Select(item => item.Url), StringComparer.Ordinal);
+            var historyUrls = new HashSet<string>(history.Select(item => item.Url), StringComparer.Ordinal);
+            foreach (BrowserMigrationItem item in items)
+            {
+                Uri uri;
+                if (!TryNormalizeAddress(item.Url, out uri)) continue;
+                string title = NormalizeTitle(item.Title, uri.Host);
+                if (item.Kind == "bookmark" && bookmarks.Count < MaximumBookmarks && bookmarkUrls.Add(uri.AbsoluteUri))
+                {
+                    bookmarks.Add(new BrowserBookmark
+                    {
+                        Title = title, Url = uri.AbsoluteUri, CreatedAtUtc = NormalizeTimestamp(item.TimestampUtc)
+                    });
+                }
+                else if (item.Kind == "history" && data.Settings.RecordHistory && !data.Settings.NativeStrictMode &&
+                    history.Count < MaximumHistoryEntries && historyUrls.Add(uri.AbsoluteUri))
+                {
+                    history.Add(new BrowserHistoryEntry
+                    {
+                        Title = title, Url = uri.AbsoluteUri, VisitedAtUtc = NormalizeTimestamp(item.TimestampUtc)
+                    });
+                }
+            }
+            int addedBookmarks = bookmarks.Count - oldBookmarks.Count;
+            int addedHistory = history.Count - oldHistory.Count;
+            if (addedBookmarks == 0 && addedHistory == 0) return new BrowserMigrationResult(0, 0);
+            data.Bookmarks = bookmarks;
+            data.History = history.OrderByDescending(item => item.VisitedAtUtc, StringComparer.Ordinal).ToList();
+            try { Save(data); }
+            catch
+            {
+                data.Bookmarks = oldBookmarks;
+                data.History = oldHistory;
+                throw;
+            }
+            return new BrowserMigrationResult(addedBookmarks, addedHistory);
         }
 
         internal void ExportBookmarksHtml(BrowserProductData data, string path)

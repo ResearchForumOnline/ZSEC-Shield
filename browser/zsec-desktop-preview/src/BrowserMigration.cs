@@ -13,11 +13,13 @@ namespace TalkToAI.ZsecBrowserPreview
         public string Name { get; set; }
         public string Root { get; set; }
         public string BookmarkPath { get; set; }
+        public string FirefoxPlacesPath { get; set; }
         public string HistoryPath { get; set; }
         public string SessionPath { get; set; }
         public string HistoryBoundary { get; set; }
         public string PasswordBoundary { get; set; }
         public string DisplayName { get { return Browser + " - " + Name; } }
+        public override string ToString() { return DisplayName; }
     }
 
     internal sealed class BrowserMigrationItem
@@ -25,6 +27,7 @@ namespace TalkToAI.ZsecBrowserPreview
         public string Kind { get; set; }
         public string Title { get; set; }
         public string Url { get; set; }
+        public string TimestampUtc { get; set; }
     }
 
     internal sealed class BrowserMigrationPlan
@@ -32,12 +35,25 @@ namespace TalkToAI.ZsecBrowserPreview
         public BrowserMigrationProfile Profile { get; set; }
         public List<BrowserMigrationItem> Items { get; set; }
         public int DuplicateCount { get; set; }
+        public List<string> Warnings { get; set; }
         public string SessionBoundary { get; set; }
         public string HistoryBoundary { get; set; }
         public string PasswordBoundary { get; set; }
         public int BookmarkCount { get { return Items.Count(item => item.Kind == "bookmark"); } }
         public int HistoryCount { get { return Items.Count(item => item.Kind == "history"); } }
         public int TabCount { get { return Items.Count(item => item.Kind == "tab"); } }
+    }
+
+    internal sealed class BrowserMigrationResult
+    {
+        internal int Bookmarks { get; private set; }
+        internal int History { get; private set; }
+
+        internal BrowserMigrationResult(int bookmarks, int history)
+        {
+            Bookmarks = bookmarks;
+            History = history;
+        }
     }
 
     internal static class BrowserMigrationPolicy
@@ -58,39 +74,52 @@ namespace TalkToAI.ZsecBrowserPreview
         }
 
         internal static BrowserMigrationPlan Preview(
-            BrowserMigrationProfile profile, IEnumerable<BrowserBookmark> existing)
+            BrowserMigrationProfile profile, IEnumerable<BrowserBookmark> existing,
+            IEnumerable<BrowserHistoryEntry> existingHistory = null, bool includeHistory = true)
         {
             if (profile == null) throw new ArgumentNullException("profile");
             Dictionary<string, HashSet<string>> seen = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal)
             {
-                { "bookmark", new HashSet<string>(StringComparer.OrdinalIgnoreCase) },
-                { "history", new HashSet<string>(StringComparer.OrdinalIgnoreCase) },
-                { "tab", new HashSet<string>(StringComparer.OrdinalIgnoreCase) }
+                { "bookmark", new HashSet<string>(StringComparer.Ordinal) },
+                { "history", new HashSet<string>(StringComparer.Ordinal) },
+                { "tab", new HashSet<string>(StringComparer.Ordinal) }
             };
             foreach (BrowserBookmark bookmark in existing ?? new List<BrowserBookmark>())
                 if (bookmark != null && !String.IsNullOrWhiteSpace(bookmark.Url)) seen["bookmark"].Add(bookmark.Url);
+            foreach (BrowserHistoryEntry history in existingHistory ?? Enumerable.Empty<BrowserHistoryEntry>())
+                if (history != null && !String.IsNullOrWhiteSpace(history.Url)) seen["history"].Add(history.Url);
             BrowserMigrationPlan plan = new BrowserMigrationPlan
             {
                 Profile = profile,
                 Items = new List<BrowserMigrationItem>(),
+                Warnings = new List<string>(),
                 HistoryBoundary = profile.HistoryBoundary ??
                     "History is not available from this profile through a reviewed, read-only format.",
                 PasswordBoundary = profile.PasswordBoundary ??
                     "Passwords require an explicit CSV export from the source browser; encrypted browser databases are never decrypted or copied.",
                 SessionBoundary = profile.Browser == "Firefox"
                     ? "Only web URLs from a readable recovery session are offered; cookies, form data and authentication tokens are never copied."
-                    : "Open-tab import is unavailable for this Chromium profile because its session format cannot be read here without unsafe state handling. Use the source browser's Bookmark all tabs command, then import bookmarks."
+                    : "To bring tabs from a Chromium browser, use Bookmark all tabs in the source browser, then open the imported bookmarks as tabs."
             };
-            foreach (BrowserMigrationItem candidate in ReadBookmarks(profile)
-                .Concat(ReadPortableHistory(profile))
-                .Concat(ReadSafeSessionUrls(profile)))
+            var bookmarks = ReadSource(plan, "Bookmarks", () => ReadBookmarks(profile));
+            var historyItems = includeHistory ? ReadSource(plan, "History", () => ReadHistory(profile)) :
+                Enumerable.Empty<BrowserMigrationItem>();
+            var tabs = ReadSource(plan, "Tabs", () => ReadSafeSessionUrls(profile));
+            var counts = new Dictionary<string, int>(StringComparer.Ordinal)
+            {
+                { "bookmark", 0 }, { "history", 0 }, { "tab", 0 }
+            };
+            foreach (BrowserMigrationItem candidate in bookmarks.Concat(historyItems).Concat(tabs))
             {
                 Uri parsed;
-                if (!BrowserDataStore.TryNormalizeWebUrl(candidate.Url, out parsed)) continue;
+                if (!BrowserDataStore.TryNormalizeAddress(candidate.Url, out parsed)) continue;
                 string normalized = parsed.AbsoluteUri;
                 HashSet<string> kindSeen;
                 if (!seen.TryGetValue(candidate.Kind ?? String.Empty, out kindSeen)) continue;
+                int limit = candidate.Kind == "tab" ? BrowserSession.MaximumTabs : BrowserDataStore.MaximumBookmarks;
+                if (counts[candidate.Kind] >= limit) continue;
                 if (!kindSeen.Add(normalized)) { plan.DuplicateCount++; continue; }
+                counts[candidate.Kind]++;
                 candidate.Url = normalized;
                 if (String.IsNullOrWhiteSpace(candidate.Title)) candidate.Title = parsed.Host;
                 plan.Items.Add(candidate);
@@ -99,35 +128,28 @@ namespace TalkToAI.ZsecBrowserPreview
             return plan;
         }
 
+        private static IEnumerable<BrowserMigrationItem> ReadSource(BrowserMigrationPlan plan, string label,
+            Func<IEnumerable<BrowserMigrationItem>> read)
+        {
+            try { return read().ToList(); }
+            catch (Exception error)
+            {
+                if (!(error is IOException || error is UnauthorizedAccessException ||
+                    error is ArgumentException || error is InvalidDataException || error is InvalidOperationException ||
+                    error is DllNotFoundException || error is EntryPointNotFoundException)) throw;
+                plan.Warnings.Add(label + " unavailable. Close the source browser or choose an export file.");
+                return Enumerable.Empty<BrowserMigrationItem>();
+            }
+        }
+
         internal static int ImportBookmarks(BrowserDataStore store, BrowserProductData data, BrowserMigrationPlan plan)
         {
-            if (store == null || data == null || plan == null) throw new ArgumentNullException("plan");
-            int added = 0;
-            foreach (BrowserMigrationItem item in plan.Items.Where(item => item.Kind == "bookmark"))
-            {
-                if (data.Bookmarks.Count >= BrowserDataStore.MaximumBookmarks) break;
-                if (store.AddBookmark(data, item.Title, item.Url)) added++;
-            }
-            return added;
+            return store.ImportMigrationData(data, plan.Items.Where(item => item.Kind == "bookmark")).Bookmarks;
         }
 
         internal static int ImportHistory(BrowserDataStore store, BrowserProductData data, BrowserMigrationPlan plan)
         {
-            if (store == null || data == null || plan == null) throw new ArgumentNullException("plan");
-            if (!data.Settings.RecordHistory) return 0;
-            HashSet<string> existing = new HashSet<string>(
-                data.History.Where(item => item != null).Select(item => item.Url),
-                StringComparer.OrdinalIgnoreCase
-            );
-            int added = 0;
-            foreach (BrowserMigrationItem item in plan.Items.Where(item => item.Kind == "history"))
-            {
-                if (data.History.Count >= BrowserDataStore.MaximumHistoryEntries) break;
-                if (!existing.Add(item.Url)) continue;
-                store.AddHistory(data, item.Title, item.Url, false);
-                added++;
-            }
-            return added;
+            return store.ImportMigrationData(data, plan.Items.Where(item => item.Kind == "history")).History;
         }
 
         private static void AddChromiumProfiles(List<BrowserMigrationProfile> result, string browser, string userData)
@@ -150,7 +172,7 @@ namespace TalkToAI.ZsecBrowserPreview
                     BookmarkPath = File.Exists(bookmarks) && !IsReparse(bookmarks) ? bookmarks : null,
                     HistoryPath = File.Exists(history) && !IsReparse(history) ? history : null,
                     SessionPath = Directory.Exists(sessions) && !IsReparse(sessions) ? sessions : null,
-                    HistoryBoundary = "This profile stores history in a live Chromium SQLite database. ZSEC does not copy or query the live database; export history to a reviewed JSON file first.",
+                    HistoryBoundary = "Close the source browser to preview its recent history, or choose a history JSON export.",
                     PasswordBoundary = "Use the source browser's password manager to export CSV, then import it in ZSEC Passwords. The encrypted Login Data database is never decrypted or copied."
                 });
             }
@@ -175,8 +197,9 @@ namespace TalkToAI.ZsecBrowserPreview
                 {
                     Browser = "Firefox", Name = Path.GetFileName(root), Root = root,
                     BookmarkPath = bookmark, SessionPath = session,
+                    FirefoxPlacesPath = File.Exists(places) && !IsReparse(places) ? places : null,
                     HistoryPath = File.Exists(places) && !IsReparse(places) ? places : null,
-                    HistoryBoundary = "This profile stores history in a live Firefox places.sqlite database. ZSEC does not copy or query the live database; export history to a reviewed JSON file first.",
+                    HistoryBoundary = "Close Firefox to preview recent history and bookmarks from its profile.",
                     PasswordBoundary = "Use Firefox Passwords to export CSV, then import it in ZSEC Passwords. logins.json and key4.db are never decrypted or copied."
                 });
             }
@@ -184,7 +207,13 @@ namespace TalkToAI.ZsecBrowserPreview
 
         private static IEnumerable<BrowserMigrationItem> ReadBookmarks(BrowserMigrationProfile profile)
         {
-            if (String.IsNullOrWhiteSpace(profile.BookmarkPath)) return new List<BrowserMigrationItem>();
+            if (String.IsNullOrWhiteSpace(profile.BookmarkPath))
+                return String.IsNullOrEmpty(profile.FirefoxPlacesPath) ? Enumerable.Empty<BrowserMigrationItem>() :
+                    BrowserInstalledData.Read(profile.FirefoxPlacesPath, true, true);
+            string extension = Path.GetExtension(profile.BookmarkPath);
+            if (String.Equals(extension, ".html", StringComparison.OrdinalIgnoreCase) ||
+                String.Equals(extension, ".htm", StringComparison.OrdinalIgnoreCase))
+                return BrowserDataStore.ReadBookmarkHtml(profile.BookmarkPath);
             object root = ReadJson(profile.BookmarkPath);
             List<BrowserMigrationItem> items = new List<BrowserMigrationItem>();
             Walk(root, items, "bookmark", profile.Browser == "Firefox");
@@ -233,27 +262,30 @@ namespace TalkToAI.ZsecBrowserPreview
             return items;
         }
 
-        private static IEnumerable<BrowserMigrationItem> ReadPortableHistory(BrowserMigrationProfile profile)
+        private static IEnumerable<BrowserMigrationItem> ReadHistory(BrowserMigrationProfile profile)
         {
-            // Live Chromium/Firefox history stores are SQLite databases which may be
-            // locked and contain more state than URLs. Only an explicitly assigned,
-            // regular JSON export is accepted by this policy layer.
-            if (String.IsNullOrWhiteSpace(profile.HistoryPath) ||
-                !String.Equals(Path.GetExtension(profile.HistoryPath), ".json", StringComparison.OrdinalIgnoreCase))
-                return new List<BrowserMigrationItem>();
+            if (String.IsNullOrWhiteSpace(profile.HistoryPath)) return Enumerable.Empty<BrowserMigrationItem>();
+            if (!String.Equals(Path.GetExtension(profile.HistoryPath), ".json", StringComparison.OrdinalIgnoreCase))
+                return BrowserInstalledData.Read(profile.HistoryPath, profile.Browser == "Firefox", false);
             object root = ReadJson(profile.HistoryPath);
-            List<BrowserMigrationItem> items = new List<BrowserMigrationItem>();
+            var items = new List<BrowserMigrationItem>();
             Walk(root, items, "history", false);
             return items;
         }
 
         private static object ReadJson(string path)
         {
-            FileInfo file = new FileInfo(Path.GetFullPath(path));
-            if (!file.Exists || IsReparse(file.FullName) || file.Length <= 0 || file.Length > MaximumSourceBytes)
-                throw new InvalidDataException("Migration source is absent, linked or outside the size limit.");
-            JavaScriptSerializer serializer = new JavaScriptSerializer { MaxJsonLength = MaximumSourceBytes, RecursionLimit = 256 };
-            return serializer.DeserializeObject(File.ReadAllText(file.FullName, Encoding.UTF8));
+            var file = new FileInfo(Path.GetFullPath(path));
+            if (!file.Exists || IsReparse(file.FullName))
+                throw new InvalidDataException("The migration source is absent or linked.");
+            using (var handle = new FileStream(file.FullName, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+            using (var reader = new StreamReader(handle, Encoding.UTF8))
+            {
+                if (handle.Length <= 0 || handle.Length > MaximumSourceBytes)
+                    throw new InvalidDataException("The migration source is outside the size limit.");
+                var serializer = new JavaScriptSerializer { MaxJsonLength = MaximumSourceBytes, RecursionLimit = 256 };
+                return serializer.DeserializeObject(reader.ReadToEnd());
+            }
         }
 
         private static void Walk(object node, List<BrowserMigrationItem> items, string kind, bool firefox)
