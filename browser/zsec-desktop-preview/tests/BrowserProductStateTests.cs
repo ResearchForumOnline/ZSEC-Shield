@@ -1028,17 +1028,17 @@ internal static class BrowserProductStateTests
     {
         string origin;
         const string Telegram = "https://web.telegram.org/a/#chat";
-        Assert(BrowserMicrophonePolicy.TryGetPromptOrigin("https://web.telegram.org", Telegram, out origin) &&
+        Assert(BrowserMediaPolicy.TryGetPromptOrigin("https://web.telegram.org", Telegram, out origin) &&
             origin == "https://web.telegram.org", "A Telegram microphone request could not be prompted.");
-        Assert(!BrowserMicrophonePolicy.TryGetPromptOrigin("https://telegram.org", Telegram, out origin),
+        Assert(!BrowserMediaPolicy.TryGetPromptOrigin("https://telegram.org", Telegram, out origin),
             "Microphone permission crossed subdomains.");
-        Assert(!BrowserMicrophonePolicy.TryGetPromptOrigin("https://web.telegram.org:8443", Telegram, out origin),
+        Assert(!BrowserMediaPolicy.TryGetPromptOrigin("https://web.telegram.org:8443", Telegram, out origin),
             "Microphone permission crossed ports.");
-        Assert(!BrowserMicrophonePolicy.TryGetPromptOrigin("http://web.telegram.org", Telegram, out origin),
+        Assert(!BrowserMediaPolicy.TryGetPromptOrigin("http://web.telegram.org", Telegram, out origin),
             "Microphone permission accepted plaintext.");
-        Assert(!BrowserMicrophonePolicy.TryGetPromptOrigin("https://newtab.zsec.local",
+        Assert(!BrowserMediaPolicy.TryGetPromptOrigin("https://newtab.zsec.local",
             "https://newtab.zsec.local/index.html", out origin), "An internal page could prompt for microphone.");
-        Assert(!BrowserMicrophonePolicy.TryGetPromptOrigin("https://name:secret@web.telegram.org",
+        Assert(!BrowserMediaPolicy.TryGetPromptOrigin("https://name:secret@web.telegram.org",
             Telegram, out origin), "A credential-bearing request could prompt for microphone.");
     }
 

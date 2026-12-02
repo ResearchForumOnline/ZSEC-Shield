@@ -1,6 +1,6 @@
-# ZSEC Browser 0.3.33 source candidate
+# ZSEC Browser 0.3.34 source candidate
 
-Current source prepares package **0.3.33.0** with scoped compatibility for Gmail and ChatGPT, **Hard reload this page** (Ctrl+Shift+R), **Search open tabs** (Ctrl+Shift+A) and **Duplicate this tab**. Address suggestions open below the bar and leave the page size stable. The browser also includes a microphone prompt for the active HTTPS site in Standard mode and a local address suggestion list. Use Ctrl+L to see recent addresses, type part of a site or title, and choose a result with the arrow keys or mouse. The browser remembers a typed address across redirects and restarts when history is enabled. ZSEC Browser has no ZSEC account gate.
+Current source prepares package **0.3.34.0** with scoped compatibility for Gmail and ChatGPT, **Hard reload this page** (Ctrl+Shift+R), **Search open tabs** (Ctrl+Shift+A) and **Duplicate this tab**. Address suggestions open below the bar and leave the page size stable. The browser also includes separate camera and microphone prompts for the active HTTPS site in Standard mode and a local address suggestion list. Use Ctrl+L to see recent addresses, type part of a site or title, and choose a result with the arrow keys or mouse. The browser remembers a typed address across redirects and restarts when history is enabled. ZSEC Browser has no ZSEC account gate.
 
 The Store-signed 0.3.31.0 package was verified on Windows on 2 December 2026. See the [historical 0.3.28 package record](https://github.com/ResearchForumOnline/ZSEC-Shield/blob/main/docs/releases/ZSEC_BROWSER_0.3.28.md)
 for its exact package hash and remaining test limits.
@@ -13,6 +13,8 @@ its own executable, modern rounded interface, managed tabs, address and search
 bar, Desktop shortcut, Start-menu entry, protection controls, and separate app
 profile. It is powered by Microsoft's
 automatically serviced Evergreen WebView2 Chromium runtime.
+
+Right-click a tab and choose **Mute tab** or **Unmute tab**. This changes playback for that tab. Use the call controls to mute your outgoing microphone. A steady red indicator at the top right shows which devices have been approved for open pages in the window. It stays visible across tab switches and fullscreen until those pages reload, navigate to a new document or close.
 
 ## Exact architecture boundary
 
@@ -49,9 +51,9 @@ Store installer.
   Journalist high-risk preset also disables new local history, requests clear
   on clean exit, enables YouTube protection, and retains a labelled standard-
   compatibility escape hatch.
-- In Standard mode the active HTTPS site can ask to use the microphone for
+- In Standard mode the active HTTPS site can ask to use the camera and microphone for
   the current request. The browser names the site and asks for approval.
-  High-Risk mode blocks microphone requests. Camera, location, notification,
+  High-Risk mode blocks both devices. Location, notification,
   clipboard and other site permission requests are denied.
 - Certificate errors are cancelled; there is no bypass path in the UI.
 - Downloads require a confirmation and destination choice and are never opened

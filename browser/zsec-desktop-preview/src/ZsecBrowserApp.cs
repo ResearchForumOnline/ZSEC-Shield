@@ -23,16 +23,16 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyCompany("TalkToAI")]
 [assembly: AssemblyProduct("ZSEC Browser")]
 [assembly: AssemblyCopyright("Copyright 2026 TalkToAI")]
-[assembly: AssemblyVersion("0.3.33.0")]
-[assembly: AssemblyFileVersion("0.3.33.0")]
-[assembly: AssemblyInformationalVersion("0.3.33-community")]
+[assembly: AssemblyVersion("0.3.34.0")]
+[assembly: AssemblyFileVersion("0.3.34.0")]
+[assembly: AssemblyInformationalVersion("0.3.34-community")]
 
 namespace TalkToAI.ZsecBrowserPreview
 {
     internal static class Program
     {
         internal const string ProductName = "ZSEC Browser";
-        internal const string ProductVersion = "0.3.33";
+        internal const string ProductVersion = "0.3.34";
         internal const string DefaultStartPage = "https://talktoai.org/zero-browser/";
         internal const string NewTabUri = "https://newtab.zsec.local/index.html";
 
@@ -616,9 +616,15 @@ namespace TalkToAI.ZsecBrowserPreview
         private int addressSuggestionHeight;
         private bool updatingAddress;
         private bool addressEditing;
-        private bool microphonePromptPending;
-        private DateTime microphonePromptAvailableUtc;
+        private readonly SemaphoreSlim mediaPromptGate = new SemaphoreSlim(1, 1);
+        private readonly HashSet<CoreWebView2PermissionKind> pendingDevices = new HashSet<CoreWebView2PermissionKind>();
+        private readonly Dictionary<CoreWebView2PermissionKind, DateTime> nextDevicePrompt =
+            new Dictionary<CoreWebView2PermissionKind, DateTime>();
         private readonly ToolStripControlHost addressHost;
+        [Flags]
+        private enum MediaAccess { None = 0, Microphone = 1, Camera = 2 }
+        private readonly Dictionary<WebView2, MediaAccess> mediaAccess = new Dictionary<WebView2, MediaAccess>();
+        private readonly Label mediaBadge;
         private readonly Label shieldStatus;
         private readonly Label runtimeStatus;
         private readonly ProtectionPulse protectionPulse;
@@ -1054,6 +1060,20 @@ namespace TalkToAI.ZsecBrowserPreview
             Controls.Add(bookmarksBar);
             Controls.Add(navigation);
             Controls.Add(brandBar);
+            mediaBadge = new Label();
+            mediaBadge.AutoSize = true;
+            mediaBadge.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
+            mediaBadge.Padding = new Padding(9, 5, 9, 5);
+            mediaBadge.BackColor = Color.FromArgb(145, 27, 44);
+            mediaBadge.ForeColor = Color.White;
+            mediaBadge.AccessibleRole = AccessibleRole.Indicator;
+            mediaBadge.AccessibleDescription = "Camera or microphone permission granted in this window";
+            mediaBadge.Visible = false;
+            Controls.Add(mediaBadge);
+            mediaBadge.BringToFront();
+            Resize += delegate { PositionMediaBadge(); };
+            shieldStatus.LocationChanged += delegate { PositionMediaBadge(); };
+            shieldStatus.SizeChanged += delegate { PositionMediaBadge(); };
 
             Load += InitializeBrowserAsync;
             Resize += BrowserWindowResize;
@@ -1226,6 +1246,9 @@ namespace TalkToAI.ZsecBrowserPreview
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(MenuItem("New tab", "Ctrl+T", async delegate { await CreateNewTabCommandAsync("main_menu"); }));
             menu.Items.Add(MenuItem("Search open tabs", "Ctrl+Shift+A", delegate { SearchOpenTabs(); }));
+            var mute = MenuItem("Mute tab", "", delegate { ToggleTabAudio(ActiveView); });
+            menu.Items.Add(mute);
+            menu.Opening += delegate { SetMuteMenuState(mute, ActiveView); };
             menu.Items.Add(MenuItem("Duplicate this tab", "", async delegate { await DuplicateActiveTabAsync(); }));
             menu.Items.Add(MenuItem("Reopen closed tab", "Ctrl+Shift+T", async delegate { await ReopenClosedTabAsync(); }));
             menu.Items.Add(MenuItem("Bookmark this page", "Ctrl+D", AddActiveBookmark));
@@ -1982,7 +2005,7 @@ namespace TalkToAI.ZsecBrowserPreview
             );
             TextRenderer.DrawText(
                 args.Graphics,
-                tabs.TabPages[args.Index].Text,
+                (String.IsNullOrEmpty(tabs.TabPages[args.Index].Tag as string) ? "" : tabs.TabPages[args.Index].Tag + " | ") + tabs.TabPages[args.Index].Text,
                 tabs.Font,
                 textBounds,
                 foreground,
@@ -2006,11 +2029,42 @@ namespace TalkToAI.ZsecBrowserPreview
             return new Rectangle(tabBounds.Right - 28, tabBounds.Top + 6, 20, Math.Max(18, tabBounds.Height - 12));
         }
 
+        private static void SetMuteMenuState(ToolStripMenuItem item, WebView2 view)
+        {
+            var core = view == null || view.IsDisposed ? null : view.CoreWebView2;
+            item.Enabled = core != null;
+            item.Text = core != null && core.IsMuted ? "Unmute tab" : "Mute tab";
+        }
+
+        private static void ToggleTabAudio(WebView2 view)
+        {
+            if (view != null && !view.IsDisposed && view.CoreWebView2 != null)
+                view.CoreWebView2.IsMuted = !view.CoreWebView2.IsMuted;
+        }
+
+        private void ShowTabAudioMenu(TabPage page, Point location)
+        {
+            var view = page.Controls.OfType<WebView2>().FirstOrDefault();
+            var menu = new ContextMenuStrip();
+            ApplyMenuTheme(menu);
+            var item = MenuItem("Mute tab", "", delegate { ToggleTabAudio(view); });
+            SetMuteMenuState(item, view);
+            menu.Items.Add(item);
+            // ToolStrip finishes dispatching the click after Closed returns.
+            menu.Closed += delegate { BeginInvoke(new Action(menu.Dispose)); };
+            menu.Show(tabs, location);
+        }
+
         private void BrowserTabMouseDown(object sender, MouseEventArgs args)
         {
             for (int index = 0; index < tabs.TabPages.Count; index++)
             {
                 Rectangle bounds = tabs.GetTabRect(index);
+                if (args.Button == MouseButtons.Right && bounds.Contains(args.Location))
+                {
+                    ShowTabAudioMenu(tabs.TabPages[index], args.Location);
+                    return;
+                }
                 bool closeClick = args.Button == MouseButtons.Left && GetTabCloseBounds(bounds).Contains(args.Location);
                 bool middleClick = args.Button == MouseButtons.Middle && bounds.Contains(args.Location);
                 if (!closeClick && !middleClick) continue;
@@ -2430,6 +2484,17 @@ namespace TalkToAI.ZsecBrowserPreview
         )
         {
             CoreWebView2 core = view.CoreWebView2;
+            EventHandler<object> updateAudio = delegate
+            {
+                if (page.IsDisposed || view.IsDisposed) return;
+                string state = core.IsMuted ? "Muted" : core.IsDocumentPlayingAudio ? "Playing audio" : "";
+                if (Equals(page.Tag, state)) return;
+                page.Tag = state;
+                int index = tabs.TabPages.IndexOf(page);
+                if (index >= 0) tabs.Invalidate(tabs.GetTabRect(index));
+            };
+            core.IsMutedChanged += updateAudio;
+            core.IsDocumentPlayingAudioChanged += updateAudio;
             core.SetVirtualHostNameToFolderMapping(
                 "newtab.zsec.local",
                 newTabRoot,
@@ -2504,6 +2569,10 @@ namespace TalkToAI.ZsecBrowserPreview
                     args.Cancel = true;
                 }
             };
+            // ContentLoading belongs to a new document; a cancelled navigation or a
+            // same-document route change must not erase the existing device warning.
+            core.ContentLoading += delegate { ClearMediaAccess(view); };
+            view.Disposed += delegate { ClearMediaAccess(view); };
             core.SourceChanged += delegate
             {
                 if (view == ActiveView)
@@ -3027,61 +3096,106 @@ namespace TalkToAI.ZsecBrowserPreview
         {
         }
 
+        private void PositionMediaBadge()
+        {
+            if (mediaBadge == null || !mediaBadge.Visible) return;
+            int right = isFullScreen ? ClientSize.Width - 12 : shieldStatus.Left - 12;
+            mediaBadge.Location = new Point(Math.Max(0, right - mediaBadge.Width), isFullScreen ? 10 : shieldStatus.Top);
+        }
+
+        private void RefreshMediaBadge()
+        {
+            MediaAccess devices = MediaAccess.None;
+            foreach (var grant in mediaAccess.Values) devices |= grant;
+            if (devices == MediaAccess.None)
+            {
+                mediaBadge.Visible = false;
+                return;
+            }
+            string label = devices == MediaAccess.Camera ? "CAMERA ACCESS" :
+                devices == MediaAccess.Microphone ? "MIC ACCESS" : "CAMERA + MIC ACCESS";
+            mediaBadge.Text = "\u25CF  " + label;
+            mediaBadge.AccessibleName = label;
+            mediaBadge.Visible = true;
+            PositionMediaBadge();
+            mediaBadge.BringToFront();
+        }
+
+        private void ClearMediaAccess(WebView2 view)
+        {
+            if (mediaAccess.Remove(view)) RefreshMediaBadge();
+        }
+
         private void HandlePermissionRequested(WebView2 view, CoreWebView2PermissionRequestedEventArgs args)
         {
             args.SavesInProfile = false;
             args.State = CoreWebView2PermissionState.Deny;
-            if (args.PermissionKind != CoreWebView2PermissionKind.Microphone ||
-                microphonePromptPending || DateTime.UtcNow < microphonePromptAvailableUtc ||
-                !CanPromptForMicrophone(view)) return;
-
+            var kind = args.PermissionKind;
+            bool camera = kind == CoreWebView2PermissionKind.Camera;
+            if (!camera && kind != CoreWebView2PermissionKind.Microphone) return;
+            if (!IsActiveMediaView(view) || (ActiveForm != this && pendingDevices.Count == 0)) return;
             Uri requestingPage = view.Source;
             string origin;
-            if (!BrowserMicrophonePolicy.TryGetPromptOrigin(args.Uri, requestingPage.AbsoluteUri, out origin))
-                return;
+            DateTime available;
+            if (!BrowserMediaPolicy.TryGetPromptOrigin(args.Uri, requestingPage.AbsoluteUri, out origin) ||
+                (nextDevicePrompt.TryGetValue(kind, out available) && DateTime.UtcNow < available) ||
+                !pendingDevices.Add(kind)) return;
 
-            CoreWebView2Deferral deferral = args.GetDeferral();
-            microphonePromptPending = true;
-            try
+            var core = view.CoreWebView2;
+            var deferral = args.GetDeferral();
+            bool navigated = false;
+            EventHandler<CoreWebView2NavigationStartingEventArgs> cancelOnNavigation =
+                delegate { navigated = true; };
+            core.NavigationStarting += cancelOnNavigation;
+            string device = camera ? "camera" : "microphone";
+            // Chromium can request both devices together. Finish each prompt independently.
+            Action prompt = async delegate
             {
-                // WebView2 callbacks must unwind before WinForms opens a modal dialog.
-                BeginInvoke(new Action(delegate
+                await mediaPromptGate.WaitAsync();
+                try
+                {
+                    if (navigated || !IsActiveMediaView(view) || ActiveForm != this ||
+                        !Equals(view.Source, requestingPage)) return;
+                    if (MessageBox.Show(this, origin + " wants to use your " + device + ". Allow this request?",
+                        "ZSEC Browser " + device + " access", MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes &&
+                        !navigated && IsActiveMediaView(view) && ActiveForm == this && Equals(view.Source, requestingPage))
+                    {
+                        args.State = CoreWebView2PermissionState.Allow;
+                        MediaAccess existing;
+                        mediaAccess.TryGetValue(view, out existing);
+                        mediaAccess[view] = existing | (camera ? MediaAccess.Camera : MediaAccess.Microphone);
+                        RefreshMediaBadge();
+                    }
+                }
+                finally
                 {
                     try
                     {
-                        if (!CanPromptForMicrophone(view) || !Equals(view.Source, requestingPage)) return;
-                        if (MessageBox.Show(
-                            this,
-                            origin + " wants to use your microphone. Allow this request?",
-                            "ZSEC Browser microphone access",
-                            MessageBoxButtons.YesNo,
-                            MessageBoxIcon.Question,
-                            MessageBoxDefaultButton.Button2
-                        ) == DialogResult.Yes && CanPromptForMicrophone(view) &&
-                            Equals(view.Source, requestingPage))
-                        {
-                            args.State = CoreWebView2PermissionState.Allow;
-                        }
+                        if (!view.IsDisposed) core.NavigationStarting -= cancelOnNavigation;
+                        deferral.Complete();
                     }
                     finally
                     {
-                        microphonePromptPending = false;
-                        microphonePromptAvailableUtc = DateTime.UtcNow.AddSeconds(3);
-                        deferral.Complete();
+                        pendingDevices.Remove(kind);
+                        nextDevicePrompt[kind] = DateTime.UtcNow.AddSeconds(3);
+                        mediaPromptGate.Release();
                     }
-                }));
-            }
+                }
+            };
+            try { BeginInvoke(prompt); }
             catch (InvalidOperationException)
             {
-                microphonePromptPending = false;
+                pendingDevices.Remove(kind);
+                if (!view.IsDisposed) core.NavigationStarting -= cancelOnNavigation;
                 deferral.Complete();
             }
         }
 
-        private bool CanPromptForMicrophone(WebView2 view)
+        private bool IsActiveMediaView(WebView2 view)
         {
             return !isClosing && !highRiskMode && Visible && WindowState != FormWindowState.Minimized &&
-                ActiveForm == this && view == ActiveView && view.Source != null;
+                !view.IsDisposed && view == ActiveView && view.Source != null;
         }
 
         private void HandleNavigationStarting(
@@ -3708,7 +3822,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 fullScreenControlVisibility.Clear();
                 foreach (Control control in Controls)
                 {
-                    if (control == tabHost) continue;
+                    if (control == tabHost || control == mediaBadge) continue;
                     fullScreenControlVisibility[control] = control.Visible;
                     control.Visible = false;
                 }
@@ -3719,6 +3833,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 WindowState = FormWindowState.Maximized;
                 tabs.ItemSize = new Size(tabs.ItemSize.Width, 1);
                 newTabButton.Visible = false;
+                PositionMediaBadge();
                 runtimeStatus.Text = "Fullscreen media · F11 or Esc to exit";
                 return;
             }
@@ -3732,6 +3847,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 entry.Key.Visible = entry.Value;
             }
             fullScreenControlVisibility.Clear();
+            PositionMediaBadge();
             PositionNewTabButton();
             runtimeStatus.Text = "Runtime ready · Microsoft Chromium " +
                 CoreWebView2Environment.GetAvailableBrowserVersionString();
@@ -3812,7 +3928,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 "Address search: " + BrowserSearchProviders.DisplayName(productData.Settings.SearchEngine) + "\r\n" +
                 "Tray: native notification-area lifecycle with explicit exit\r\n" +
                 "Profile: separate app data under LocalAppData\r\n" +
-                "Permissions: microphone prompts on the active HTTPS site in Standard mode\r\n" +
+                "Permissions: camera and microphone prompts on the active HTTPS site in Standard mode\r\n" +
                 "Host objects/web messaging: disabled\r\n\r\n" +
                 "This is a hardened browser shell, not an independently maintained Chromium fork, " +
                 "not antivirus, and not a guarantee against every exploit.",

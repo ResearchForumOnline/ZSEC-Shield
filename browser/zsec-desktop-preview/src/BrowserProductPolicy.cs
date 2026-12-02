@@ -31,7 +31,7 @@ namespace TalkToAI.ZsecBrowserPreview
         }
     }
 
-    internal static class BrowserMicrophonePolicy
+    internal static class BrowserMediaPolicy
     {
         internal static bool TryGetPromptOrigin(string requestedUri, string topLevelUri, out string origin)
         {

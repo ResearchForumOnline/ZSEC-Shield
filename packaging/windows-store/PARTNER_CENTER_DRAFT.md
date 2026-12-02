@@ -174,7 +174,7 @@ Desktop `PNG`, minimum `1366x768`, maximum `50 MB`; plan: `5` screenshots.
 
 ## ZSEC Browser
 
-Source version: `0.3.33`
+Source version: `0.3.34`
 Listing language: `en-US`
 Suggested category: `Productivity`
 
@@ -194,7 +194,7 @@ A user-operated local encrypted password vault supports explicit add, edit, impo
 
 ZSEC adds no account, advertising, analytics, browsing-history upload, vault sync, crash-upload, or remote-control endpoint. Browsing still sends normal requests to Microsoft WebView2 services and the third-party websites the user chooses, subject to those providers' privacy terms.
 
-Version 0.3.33 improves compatibility for Gmail and ChatGPT with site-specific rules for reviewed service endpoints, preserves sign-in URLs for these sites, and adds Hard reload from the main menu or Ctrl+Shift+R. Hard reload fetches fresh page resources while keeping saved site data. Search open tabs by page title or site with Ctrl+Shift+A, or duplicate the active tab from the main menu. Address suggestions stay anchored to the address bar while the page keeps its size.
+Version 0.3.34 adds per-tab playback muting and separate camera and microphone prompts for the active HTTPS site in Standard mode. Right-click a tab to mute or unmute it. Use the calling site's own controls to mute your outgoing microphone. A red indicator shows approved device access across tabs and fullscreen.
 
 ### Product features
 
@@ -202,7 +202,7 @@ Version 0.3.33 improves compatibility for Gmail and ChatGPT with site-specific r
 - Managed tabs, bookmarks, bounded history, search, fullscreen, downloads, and tray controls
 - Reopen up to ten recently closed web tabs within this session; privacy controls erase the recovery list
 - Reviewed Browser Shields request rules and native tracking-link cleanup
-- Microsoft Balanced tracking prevention and microphone prompts scoped to the active HTTPS site
+- Microsoft Balanced tracking prevention and camera and microphone prompts scoped to the active HTTPS site
 - User-clicked sign-in popups for reviewed HTTPS services; other popups require exact-site permission
 - Local encrypted password vault with timed reveal and explicit HTTPS-origin fill
 - Password save prompts and autofill are separate opt-in settings and begin off
@@ -244,7 +244,7 @@ No credentials required for core review. Launch and test public HTTPS navigation
 
 ### Supporting internal certification detail
 
-ZSEC Browser 0.3.33 updates the packaged Shields extension with scoped rules for Gmail and ChatGPT service traffic. Standard mode preserves the original sign-in URLs for those sites. Hard reload is available from the main menu or Ctrl+Shift+R. No ZSEC account or test credentials required. Address suggestions now open in an anchored pop-up and the tab strip uses one buffered draw pass.
+Version 0.3.34 adds per-tab playback muting and separate camera and microphone prompts for the active HTTPS site in Standard mode. Right-click a tab to mute or unmute it. Use the calling site's own controls to mute your outgoing microphone. A red indicator shows approved device access across tabs and fullscreen.
 
 Test account required: **No**
 
@@ -257,7 +257,7 @@ Test account required: **No**
 5. With two tabs open, type an address and select a history suggestion. Confirm the page and tabs keep their size while the suggestions open and close.
 6. Open two tabs, use Ctrl+Shift+A to find one by title or site and switch to it, then choose Duplicate this tab from the menu.
 7. Open the Gmail sign-in or help page and ChatGPT public entry page. Use Hard reload from the main menu and Ctrl+Shift+R. Verify the active page refreshes and the browser remains usable.
-8. Use a controlled HTTPS page to request microphone access in Standard mode. Verify that the prompt names the site, defaults to No, and does not grant future requests automatically. Verify that background tabs and High-Risk mode do not prompt.
+8. Use a controlled HTTPS calling page in Standard mode to request camera and microphone together. Check both site-labelled prompts and deny and approve cases. Right-click the tab to mute and unmute playback with the call running. Check that High-Risk mode blocks both devices.
 9. Type an address that redirects, wait for it to load, and restart. Use Ctrl+L, type part of the first address, and select the original suggestion with the arrow keys and Enter. Clear history and verify that only saved bookmarks remain in suggestions.
 10. Open ZSEC Shields from the toolbar. If the optional extension API is available, confirm the exact extension is loaded. If it is unavailable, confirm native request protection remains active and the optional extension is reported unavailable without closing the browser.
 11. Open Settings and verify history and appearance controls persist after restart. Check that password save prompts and autofill begin off.

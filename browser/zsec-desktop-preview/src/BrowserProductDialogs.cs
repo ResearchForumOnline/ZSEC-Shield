@@ -1088,7 +1088,7 @@ namespace TalkToAI.ZsecBrowserPreview
         {
             FlowLayoutPanel panel = BrowserDialogTheme.PagePanel();
             panel.Controls.Add(BrowserDialogTheme.Description(
-                "Microphone access asks for your approval on the active HTTPS site in Standard mode. Each approval is for the current request. Camera, location, notifications and other site permission requests stay blocked."
+                "Camera and microphone access ask for your approval on the active HTTPS site in Standard mode. Each approval is for the current request. Location, notifications and other site permission requests stay blocked."
             ));
             Label defaultPolicy = BrowserDialogTheme.Description(
                 "Popup default: block unsolicited windows. User-clicked login popups for reviewed HTTPS services are allowed in normal mode. Other sites need an exact HTTPS permission from the main menu."
