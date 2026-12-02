@@ -23,16 +23,16 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyCompany("TalkToAI")]
 [assembly: AssemblyProduct("ZSEC Browser")]
 [assembly: AssemblyCopyright("Copyright 2026 TalkToAI")]
-[assembly: AssemblyVersion("0.3.31.0")]
-[assembly: AssemblyFileVersion("0.3.31.0")]
-[assembly: AssemblyInformationalVersion("0.3.31-community")]
+[assembly: AssemblyVersion("0.3.32.0")]
+[assembly: AssemblyFileVersion("0.3.32.0")]
+[assembly: AssemblyInformationalVersion("0.3.32-community")]
 
 namespace TalkToAI.ZsecBrowserPreview
 {
     internal static class Program
     {
         internal const string ProductName = "ZSEC Browser";
-        internal const string ProductVersion = "0.3.31";
+        internal const string ProductVersion = "0.3.32";
         internal const string DefaultStartPage = "https://talktoai.org/zero-browser/";
         internal const string NewTabUri = "https://newtab.zsec.local/index.html";
 
@@ -1201,8 +1201,14 @@ namespace TalkToAI.ZsecBrowserPreview
             menu.Items.Add(status);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(MenuItem("New tab", "Ctrl+T", async delegate { await CreateNewTabCommandAsync("main_menu"); }));
+            menu.Items.Add(MenuItem("Search open tabs", "Ctrl+Shift+A", delegate { SearchOpenTabs(); }));
+            menu.Items.Add(MenuItem("Duplicate this tab", "", async delegate { await DuplicateActiveTabAsync(); }));
             menu.Items.Add(MenuItem("Reopen closed tab", "Ctrl+Shift+T", async delegate { await ReopenClosedTabAsync(); }));
             menu.Items.Add(MenuItem("Bookmark this page", "Ctrl+D", AddActiveBookmark));
+            menu.Items.Add(MenuItem("Hard reload this page", "Ctrl+Shift+R", async delegate
+            {
+                await HardReloadAsync();
+            }));
 
             ToolStripMenuItem bookmarks = new ToolStripMenuItem("Bookmarks");
             bookmarks.DropDownItems.Add(MenuItem("Show bookmarks bar", "Ctrl+Shift+B", ToggleBookmarksBar));
@@ -3155,7 +3161,7 @@ namespace TalkToAI.ZsecBrowserPreview
             if (highRiskMode && ActiveHighRiskContexts.Contains(args.ResourceContext.ToString()))
             {
                 Uri topLevel;
-                if (Uri.TryCreate(view.Source.ToString(), UriKind.Absolute, out topLevel) &&
+                if (Uri.TryCreate(topLevelUrl, UriKind.Absolute, out topLevel) &&
                     !IsSameSite(topLevel.Host, requestUri.Host))
                 {
                     BlockRequest(args);
@@ -3423,6 +3429,66 @@ namespace TalkToAI.ZsecBrowserPreview
             return upgraded.Uri;
         }
 
+        private void SearchOpenTabs()
+        {
+            if (tabs.TabPages.Count == 0) return;
+            TabSearchDialog.Entry[] entries = tabs.TabPages.Cast<TabPage>().Select(page =>
+            {
+                WebView2 view = page.Controls.Count == 0 ? null : page.Controls[0] as WebView2;
+                Uri source = view == null ? null : view.Source;
+                string title = view == null || view.CoreWebView2 == null ? null : view.CoreWebView2.DocumentTitle;
+                string host = source != null && IsAllowedWebUri(source.AbsoluteUri, true) &&
+                    !BrowserRequestPolicy.HostMatchesDomain(source.Host, "zsec.local") ? source.IdnHost : String.Empty;
+                return new TabSearchDialog.Entry(page, String.IsNullOrWhiteSpace(title) ? page.Text : title, host);
+            }).ToArray();
+
+            using (TabSearchDialog dialog = new TabSearchDialog(entries, tabs.SelectedTab))
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                TabPage selected = dialog.SelectedPage;
+                if (selected != null && tabs.TabPages.Contains(selected)) tabs.SelectedTab = selected;
+            }
+            if (ActiveView != null) ActiveView.Focus();
+        }
+
+        private async Task DuplicateActiveTabAsync()
+        {
+            WebView2 view = ActiveView;
+            Uri source = view == null ? null : view.Source;
+            if (source == null || !IsAllowedWebUri(source.AbsoluteUri, true))
+            {
+                ShowBlockedNotice("Only web pages can be duplicated.");
+                return;
+            }
+
+            await tabMutationGate.WaitAsync();
+            try
+            {
+                if (!isClosing) await CreateTab(source.AbsoluteUri, true);
+            }
+            catch (Exception exception)
+            {
+                if (!isClosing) ShowBlockedNotice("Couldn't duplicate this tab. " + Truncate(exception.Message, 85));
+            }
+            finally { tabMutationGate.Release(); }
+        }
+
+        private async Task HardReloadAsync()
+        {
+            WebView2 view = ActiveView;
+            if (view == null || view.CoreWebView2 == null) return;
+            try
+            {
+                await view.CoreWebView2.CallDevToolsProtocolMethodAsync("Page.reload", "{\"ignoreCache\":true}");
+            }
+            catch (Exception exception) when (exception is COMException ||
+                exception is InvalidOperationException || exception is NotImplementedException)
+            {
+                if (view.IsDisposed || view.CoreWebView2 == null) return;
+                view.Reload();
+            }
+        }
+
         private void BrowserKeyDown(object sender, KeyEventArgs args)
         {
             if (args.Control && args.KeyCode == Keys.L)
@@ -3430,6 +3496,12 @@ namespace TalkToAI.ZsecBrowserPreview
                 args.SuppressKeyPress = true;
                 args.Handled = true;
                 BeginInvoke(new Action(delegate { address.Focus(); address.SelectAll(); }));
+            }
+            else if (args.Control && args.Shift && args.KeyCode == Keys.A)
+            {
+                args.SuppressKeyPress = true;
+                args.Handled = true;
+                BeginInvoke(new Action(SearchOpenTabs));
             }
             else if (args.Control && args.Shift && args.KeyCode == Keys.T)
             {
@@ -3442,6 +3514,12 @@ namespace TalkToAI.ZsecBrowserPreview
                 args.SuppressKeyPress = true;
                 args.Handled = true;
                 BeginInvoke(new Action(delegate { CreateTabFromKeyboardAsync(); }));
+            }
+            else if (args.Control && args.Shift && args.KeyCode == Keys.R)
+            {
+                args.SuppressKeyPress = true;
+                args.Handled = true;
+                BeginInvoke(new Action(async delegate { await HardReloadAsync(); }));
             }
             else if (args.Control && args.KeyCode == Keys.R)
             {
@@ -3471,6 +3549,16 @@ namespace TalkToAI.ZsecBrowserPreview
 
         protected override bool ProcessCmdKey(ref Message message, Keys keyData)
         {
+            if (keyData == (Keys.Control | Keys.Shift | Keys.A))
+            {
+                BeginInvoke(new Action(SearchOpenTabs));
+                return true;
+            }
+            if (keyData == (Keys.Control | Keys.Shift | Keys.R))
+            {
+                BeginInvoke(new Action(async delegate { await HardReloadAsync(); }));
+                return true;
+            }
             if (keyData == Keys.F11)
             {
                 SetFullScreen(!isFullScreen);
@@ -3879,7 +3967,9 @@ namespace TalkToAI.ZsecBrowserPreview
 
         private string RemoveTrackingParameters(Uri uri)
         {
-            if (String.IsNullOrEmpty(uri.Query)) return uri.AbsoluteUri;
+            if (String.IsNullOrEmpty(uri.Query) ||
+                BrowserLoginCompatibility.PreservesNavigationQuery(uri.AbsoluteUri))
+                return uri.AbsoluteUri;
             System.Collections.Specialized.NameValueCollection query = HttpUtility.ParseQueryString(uri.Query);
             bool changed = false;
             foreach (string parameter in trackingParameters)

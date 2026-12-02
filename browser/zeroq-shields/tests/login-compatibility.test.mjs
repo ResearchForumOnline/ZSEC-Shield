@@ -42,6 +42,32 @@ test("popular functional login and CDN requests receive scoped compatibility", (
   }
 });
 
+test("Gmail network exceptions apply to owned service hosts only", () => {
+  const inbox = "https://mail.google.com/mail/";
+  for (const host of ["mail-pa.googleapis.com", "clients6.google.com", "mail-attachment.googleusercontent.com"]) {
+    assert.equal(allowed("https://" + host + "/fixture", inbox, "xmlhttprequest"), true);
+    assert.equal(allowed("https://" + host + "/fixture", "https://news.example/", "xmlhttprequest"), false);
+    assert.equal(allowed("https://" + host + ".evil.example/fixture", inbox, "xmlhttprequest"), false);
+  }
+  assert.equal(allowed("https://imasdk.googleapis.com/ads", inbox, "script"), false);
+  assert.equal(allowed("https://doubleclick.net/tracker", inbox, "xmlhttprequest"), false);
+});
+
+test("secure ChatGPT WebSockets and identity assets stay scoped", () => {
+  const chat = "https://chatgpt.com/";
+  for (const host of ["chatgpt.com", "ws.chatgpt.com"]) {
+    const url = "wss://" + host + "/ws";
+    assert.equal(allowed(url, chat, "websocket"), true);
+    assert.equal(allowed(url, "https://other.example/", "websocket"), false);
+    assert.equal(allowed(url, chat, "script"), false);
+    assert.equal(allowed(url.replace("wss:", "ws:"), chat, "websocket"), false);
+    assert.equal(allowed("wss://" + host + ":8443/ws", chat, "websocket"), false);
+    assert.equal(allowed("wss://" + host + ".evil.example/ws", chat, "websocket"), false);
+  }
+  assert.equal(allowed("https://cdn.workos.com/auth.js", chat, "script"), true);
+  assert.equal(allowed("https://cdn.workos.com/auth.js", "https://unrelated.example/", "script"), false);
+});
+
 test("navigation to exact first-party authentication hosts survives ad-list false positives", () => {
   for (const host of ["accounts.google.com", "auth.openai.com", "www.facebook.com", "login.microsoftonline.com", "github.com", "appleid.apple.com"]) {
     assert.equal(allowed(`https://${host}/login?state=kept`, "https://unrelated.example/", "main_frame"), true);

@@ -39,9 +39,9 @@ def test_desktop_preview_is_a_truthful_webview2_shell() -> None:
     assert "signed_zsec_binary = $false" in installer
     assert "not" in readme.lower() and "chromium fork" in readme.lower()
     assert "unsigned" in readme.lower() and "Community" in readme
-    assert 'internal const string ProductVersion = "0.3.31"' in app
-    assert '$ProductVersion = "0.3.31"' in build
-    assert '$ProductVersion = "0.3.31"' in installer
+    assert 'internal const string ProductVersion = "0.3.32"' in app
+    assert '$ProductVersion = "0.3.32"' in build
+    assert '$ProductVersion = "0.3.32"' in installer
 
 
 def test_desktop_preview_preserves_browser_security_controls() -> None:
@@ -380,7 +380,7 @@ def test_compiled_policy_is_deterministic_and_has_source_provenance(tmp_path: Pa
 
     assert provenance["schema"] == "zsec.browser.desktop-policy.v1"
     assert provenance["source_extension"]["name"] == "ZSEC Browser Shields"
-    assert provenance["source_extension"]["version"] == "0.5.3"
+    assert provenance["source_extension"]["version"] == "0.5.4"
     assert provenance["inputs"]["compiled_rule_files"] == [
         "link-cleaning.json",
         "privacy.json",
@@ -527,7 +527,7 @@ def test_bundled_extension_has_stable_identity_and_bounded_youtube_assist() -> N
         encoding="utf-8"
     )
 
-    assert manifest["version"] == "0.5.3"
+    assert manifest["version"] == "0.5.4"
     assert extension_id == "ddjbjhnlhapggenanpmcidieimaomiif"
     for required_desktop_asset in (
         '"easylist.lock.json"',
@@ -588,7 +588,7 @@ def test_community_release_is_deterministic_and_publishes_provenance(
         "webview2_nuget_sha512_base64": "catalog-hash",
         "tracker_domain_count": 81,
         "tracking_parameter_count": 21,
-        "source_extension_version": "0.5.3",
+        "source_extension_version": "0.5.4",
         "source_extension_id": "ddjbjhnlhapggenanpmcidieimaomiif",
         "files": [
             {
@@ -683,7 +683,7 @@ def test_community_release_rejects_machine_specific_manifest_paths(
         "webview2_nuget_sha512_base64": "catalog-hash",
         "tracker_domain_count": 81,
         "tracking_parameter_count": 21,
-        "source_extension_version": "0.5.3",
+        "source_extension_version": "0.5.4",
         "source_extension_id": "ddjbjhnlhapggenanpmcidieimaomiif",
         "files": [
             {

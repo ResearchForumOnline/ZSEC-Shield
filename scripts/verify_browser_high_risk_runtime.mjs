@@ -220,7 +220,7 @@ async function main() {
     const compatibilityIds = compatibilityRules.map((rule) => rule.id).sort((a, b) => a - b);
     const compatibilityIdSet = new Set(compatibilityIds);
     const actualVersion = await evaluate(controller, "chrome.runtime.getManifest().version");
-    assert.equal(actualVersion, "0.5.3");
+    assert.equal(actualVersion, "0.5.4");
     const statusOff = await setHighRisk(false);
     assert.equal(statusOff.ok, true);
     assert.deepEqual(
@@ -242,6 +242,14 @@ async function main() {
     const someCompatibility = (matched) => matched.some((rule) => compatibilityIdSet.has(rule.ruleId));
     const noCompatibility = (matched) => assert.equal(someCompatibility(matched), false);
     await probe("chatgpt_openai_auth", { url: "https://auth.openai.com/login", initiator: "https://chatgpt.com/", type: "xmlhttprequest" }, (matched) => assert.ok(someCompatibility(matched)));
+    await probe("gmail_mail_attachments", { url: "https://mail-attachment.googleusercontent.com/fixture", initiator: "https://mail.google.com/", type: "xmlhttprequest" }, (matched) => assert.ok(someCompatibility(matched)));
+    await probe("gmail_service_api", { url: "https://mail-pa.googleapis.com/fixture", initiator: "https://mail.google.com/", type: "xmlhttprequest" }, (matched) => assert.ok(someCompatibility(matched)));
+    await probe("gmail_ad_api_unaffected", { url: "https://imasdk.googleapis.com/fixture.js", initiator: "https://mail.google.com/", type: "script" }, (matched) => {
+      noCompatibility(matched);
+      assert.ok(matched.some((rule) => rule.rulesetId === "easylist_ads" && rule.ruleId === 715078));
+    });
+    await probe("chatgpt_secure_websocket", { url: "wss://ws.chatgpt.com/fixture", initiator: "https://chatgpt.com/", type: "websocket" }, (matched) => assert.ok(someCompatibility(matched)));
+    await probe("unrelated_websocket", { url: "wss://ws.chatgpt.com/fixture", initiator: "https://unrelated.example/", type: "websocket" }, noCompatibility);
     await probe("google_signin_assets", { url: "https://www.gstatic.com/signin/script.js", initiator: "https://accounts.google.com/", type: "script" }, (matched) => assert.ok(someCompatibility(matched)));
     await probe("facebook_login_assets", { url: "https://connect.facebook.net/en_US/sdk.js", initiator: "https://www.facebook.com/", type: "script" }, (matched) => assert.ok(someCompatibility(matched)));
     await probe("auth_suffix_spoof", { url: "https://auth.openai.com.evil.example/login", initiator: "https://chatgpt.com/", type: "xmlhttprequest" }, noCompatibility);

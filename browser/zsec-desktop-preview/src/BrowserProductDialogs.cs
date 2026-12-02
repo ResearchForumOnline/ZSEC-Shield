@@ -720,6 +720,153 @@ namespace TalkToAI.ZsecBrowserPreview
         }
     }
 
+    internal sealed class TabSearchDialog : Form
+    {
+        internal sealed class Entry
+        {
+            internal TabPage Page { get; private set; }
+            private readonly string title;
+            private readonly string host;
+
+            internal Entry(TabPage page, string title, string host)
+            {
+                Page = page;
+                this.title = title;
+                this.host = host;
+            }
+
+            internal bool Matches(string term)
+            {
+                return title.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    host.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
+            }
+
+            public override string ToString()
+            {
+                return host.Length == 0 ? title : title + "  \u2014  " + host;
+            }
+        }
+
+        private readonly Entry[] entries;
+        private readonly TextBox query;
+        private readonly ListBox matches;
+        private readonly Label status;
+        private readonly Button switchTab;
+
+        internal TabPage SelectedPage
+        {
+            get
+            {
+                Entry entry = matches.SelectedItem as Entry;
+                return entry == null ? null : entry.Page;
+            }
+        }
+
+        internal TabSearchDialog(Entry[] entries, TabPage activePage)
+        {
+            this.entries = entries;
+            Text = "Search open tabs";
+            BrowserDialogTheme.Apply(this);
+            ShowInTaskbar = false;
+            MaximizeBox = false;
+            ClientSize = new Size(570, 335);
+            MinimumSize = new Size(405, 275);
+
+            TableLayoutPanel layout = new TableLayoutPanel
+            {
+                ColumnCount = 1, RowCount = 4, Dock = DockStyle.Fill, Padding = new Padding(16)
+            };
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            Label prompt = new Label
+            {
+                Text = "Search by page title or site",
+                AutoSize = true,
+                Margin = new Padding(3, 0, 3, 7)
+            };
+            query = new TextBox
+            {
+                Dock = DockStyle.Top,
+                AccessibleName = prompt.Text,
+                BackColor = BrowserDialogTheme.Surface,
+                ForeColor = BrowserDialogTheme.Foreground,
+                Margin = new Padding(3, 0, 3, 10)
+            };
+            matches = new ListBox
+            {
+                Dock = DockStyle.Fill,
+                BackColor = BrowserDialogTheme.Surface,
+                ForeColor = BrowserDialogTheme.Foreground,
+                AccessibleName = "Matching open tabs",
+                HorizontalScrollbar = true,
+                IntegralHeight = false
+            };
+            FlowLayoutPanel footer = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, AutoSize = true, WrapContents = false,
+                FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(0, 6, 0, 0)
+            };
+            Button close = BrowserDialogTheme.Button("Cancel", "Close tab search");
+            close.DialogResult = DialogResult.Cancel;
+            switchTab = BrowserDialogTheme.Button("Switch tab", "Switch to the selected tab");
+            switchTab.DialogResult = DialogResult.OK;
+            status = new Label
+            {
+                AutoSize = true, ForeColor = BrowserDialogTheme.Muted, Margin = new Padding(10, 12, 0, 0)
+            };
+            footer.Controls.Add(switchTab);
+            footer.Controls.Add(close);
+            footer.Controls.Add(status);
+            layout.Controls.Add(prompt, 0, 0);
+            layout.Controls.Add(query, 0, 1);
+            layout.Controls.Add(matches, 0, 2);
+            layout.Controls.Add(footer, 0, 3);
+            Controls.Add(layout);
+
+            AcceptButton = switchTab;
+            CancelButton = close;
+            query.TextChanged += delegate { RefreshMatches(null); };
+            query.KeyDown += delegate(object sender, KeyEventArgs args)
+            {
+                if (args.KeyCode != Keys.Down && args.KeyCode != Keys.Up) return;
+                if (matches.Items.Count == 0) return;
+                int delta = args.KeyCode == Keys.Down ? 1 : -1;
+                matches.SelectedIndex = (matches.SelectedIndex + delta + matches.Items.Count) % matches.Items.Count;
+                args.SuppressKeyPress = true;
+            };
+            matches.MouseDoubleClick += delegate(object sender, MouseEventArgs args)
+            {
+                if (matches.IndexFromPoint(args.Location) >= 0) DialogResult = DialogResult.OK;
+            };
+            Shown += delegate { query.Focus(); };
+            RefreshMatches(activePage);
+        }
+
+        private void RefreshMatches(TabPage preferred)
+        {
+            string[] terms = query.Text.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+            Entry[] filtered = entries.Where(entry => terms.All(entry.Matches)).ToArray();
+            matches.BeginUpdate();
+            try
+            {
+                matches.Items.Clear();
+                matches.Items.AddRange(filtered);
+                if (filtered.Length > 0)
+                {
+                    int preferredIndex = Array.FindIndex(filtered, entry => entry.Page == preferred);
+                    matches.SelectedIndex = Math.Max(0, preferredIndex);
+                }
+            }
+            finally { matches.EndUpdate(); }
+            switchTab.Enabled = filtered.Length > 0;
+            status.Text = filtered.Length == 0 ? "No matching tabs" :
+                filtered.Length == 1 ? "1 matching tab" : filtered.Length + " matching tabs";
+        }
+    }
+
     internal sealed class HistoryDialog : Form
     {
         private readonly BrowserDataStore store;

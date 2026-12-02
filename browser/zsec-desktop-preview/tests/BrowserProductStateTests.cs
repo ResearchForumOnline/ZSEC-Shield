@@ -264,6 +264,31 @@ internal static class BrowserProductStateTests
         Assert(BrowserRequestPolicy.IsReviewedThirdPartyTracker("https://news.example/", "https://connect.facebook.net/sdk.js", new[] { "facebook.net" }), "Unknown site received login compatibility.");
         Assert(!BrowserLoginCompatibility.IsFunctionalResource("https://chatgpt.com/", "https://cdn.oaistatic.com.evil.test/app.js"), "CDN suffix spoof accepted.");
         Assert(!BrowserLoginCompatibility.IsFunctionalResource("https://chatgpt.com/", "https://cdn.oaistatic.com:444/app.js"), "Nonstandard CDN port accepted.");
+
+        const string Gmail = "https://mail.google.com/mail/";
+        foreach (string host in new[] { "mail-pa.googleapis.com", "clients6.google.com",
+            "mail-attachment.googleusercontent.com" })
+        {
+            string resource = "https://" + host + "/fixture";
+            Assert(BrowserLoginCompatibility.IsFunctionalResource(Gmail, resource),
+                "Gmail service host was omitted: " + host);
+            Assert(!BrowserLoginCompatibility.IsFunctionalResource("https://unrelated.example/", resource),
+                "Gmail exception leaked across sites: " + host);
+        }
+        Assert(BrowserRequestPolicy.IsReviewedThirdPartyTracker(Gmail,
+            "https://google-analytics.com/collect", new[] { "google-analytics.com" }),
+            "Gmail gained a blanket tracker exception.");
+        Assert(BrowserLoginCompatibility.IsFunctionalResource("https://chatgpt.com/",
+            "https://cdn.workos.com/fixture.js"), "ChatGPT login asset was omitted.");
+        Assert(BrowserLoginCompatibility.PreservesNavigationQuery(
+            "https://accounts.google.com/o/oauth2/v2/auth?state=opaque&utm_source=fixture"),
+            "Google login parameters could be rewritten.");
+        Assert(BrowserLoginCompatibility.PreservesNavigationQuery(
+            "https://setup.auth.openai.com/?state=opaque&utm_source=fixture"),
+            "ChatGPT login parameters could be rewritten.");
+        Assert(!BrowserLoginCompatibility.PreservesNavigationQuery(
+            "https://mail.google.com.evil.example/?utm_source=fixture"),
+            "An unrelated site bypassed tracking cleanup.");
         List<string> normalized = BrowserPopupPolicy.NormalizeAllowedOrigins(new[]
         {
             "https://NEWS.example/path", "https://news.example", "http://news.example",

@@ -1,8 +1,8 @@
-# ZSEC Browser 0.3.31 source candidate
+# ZSEC Browser 0.3.32 source candidate
 
-Current source prepares package **0.3.31.0** with a microphone prompt for the active HTTPS site in Standard mode and a local address suggestion list. Use Ctrl+L to see recent addresses, type part of a site or title, and choose a result with the arrow keys or mouse. The browser remembers a typed address across redirects and restarts when history is enabled. ZSEC Browser has no ZSEC account gate.
+Current source prepares package **0.3.32.0** with scoped compatibility for Gmail and ChatGPT, **Hard reload this page** (Ctrl+Shift+R), **Search open tabs** (Ctrl+Shift+A) and **Duplicate this tab**. The browser also includes a microphone prompt for the active HTTPS site in Standard mode and a local address suggestion list. Use Ctrl+L to see recent addresses, type part of a site or title, and choose a result with the arrow keys or mouse. The browser remembers a typed address across redirects and restarts when history is enabled. ZSEC Browser has no ZSEC account gate.
 
-Store package 0.3.30.0 entered certification on 1 December 2026. See the [historical 0.3.28 package record](https://github.com/ResearchForumOnline/ZSEC-Shield/blob/main/docs/releases/ZSEC_BROWSER_0.3.28.md)
+The Store-signed 0.3.31.0 package was verified on Windows on 2 December 2026. See the [historical 0.3.28 package record](https://github.com/ResearchForumOnline/ZSEC-Shield/blob/main/docs/releases/ZSEC_BROWSER_0.3.28.md)
 for its exact package hash and remaining test limits.
 The direct Community package remains unsigned; use the
 [Microsoft Store](https://apps.microsoft.com/detail/9PHBSSG3N99V) for the
@@ -37,7 +37,7 @@ Store installer.
 
 - Separate profile under `%LOCALAPPDATA%\TalkToAI\ZSEC Browser\User Data`.
 - HTTPS upgrades for plaintext addresses; High-Risk mode blocks plaintext HTTP.
-- Automatically loaded, exact-ID ZSEC Browser Shields 0.5.3 MV3 engine with
+- Automatically loaded, exact-ID ZSEC Browser Shields 0.5.4 MV3 engine with
   49,464 pinned EasyList network rules, 39 focused privacy blockers, two
   link-cleaning rules and a bounded YouTube UI assist. Acceptable Ads is not
   bundled. The native shell independently removes 21 selected tracking parameters.

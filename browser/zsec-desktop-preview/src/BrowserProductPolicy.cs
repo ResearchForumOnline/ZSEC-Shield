@@ -125,12 +125,28 @@ namespace TalkToAI.ZsecBrowserPreview
         private static readonly Group[] Groups =
         {
             new Group(new[] { "google.com" }, new[] { "google.com", "www.google.com", "accounts.google.com", "mail.google.com", "drive.google.com", "docs.google.com", "gemini.google.com", "myaccount.google.com", "apis.google.com", "www.googleapis.com", "oauth2.googleapis.com", "accounts.gstatic.com", "www.gstatic.com", "ssl.gstatic.com", "fonts.gstatic.com", "fonts.googleapis.com", "lh3.googleusercontent.com" }, new string[0]),
-            new Group(new[] { "chatgpt.com", "openai.com", "chat.openai.com" }, new[] { "chatgpt.com", "www.chatgpt.com", "chat.openai.com", "openai.com", "www.openai.com", "auth.openai.com", "auth0.openai.com", "platform.openai.com", "cdn.oaistatic.com", "challenges.cloudflare.com", "accounts.google.com", "appleid.apple.com", "login.live.com", "login.microsoftonline.com" }, new[] { "oaistatic.com", "oaiusercontent.com" }),
+            new Group(new[] { "mail.google.com", "gmail.com" }, new[] { "mail.google.com", "gmail.com", "www.gmail.com", "accounts.google.com", "chat.google.com", "drive.google.com", "docs.google.com", "clients6.google.com", "accounts.gstatic.com", "www.gstatic.com", "ssl.gstatic.com", "fonts.gstatic.com", "fonts.googleapis.com", "www.googleapis.com", "mail-pa.googleapis.com", "chat-pa.googleapis.com", "notifications-pa.googleapis.com", "mail-attachment.googleusercontent.com", "lh3.googleusercontent.com" }, new string[0]),
+            new Group(new[] { "chatgpt.com", "openai.com", "chat.openai.com" }, new[] { "chatgpt.com", "www.chatgpt.com", "chat.openai.com", "openai.com", "www.openai.com", "auth.openai.com", "auth0.openai.com", "platform.openai.com", "cdn.oaistatic.com", "challenges.cloudflare.com", "accounts.google.com", "appleid.apple.com", "login.live.com", "login.microsoftonline.com", "api.openai.com", "setup.auth.openai.com", "cdn.openaimerge.com", "cdn.workos.com", "forwarder.workos.com", "images.workoscdn.com", "setup.workos.com" }, new[] { "oaistatic.com", "oaiusercontent.com" }),
             new Group(new[] { "facebook.com", "instagram.com", "messenger.com" }, new[] { "facebook.com", "www.facebook.com", "m.facebook.com", "web.facebook.com", "www.messenger.com", "messenger.com", "instagram.com", "www.instagram.com", "graph.facebook.com", "connect.facebook.net" }, new[] { "fbcdn.net", "cdninstagram.com" }),
             new Group(new[] { "microsoft.com", "live.com", "office.com", "outlook.com", "microsoftonline.com" }, new[] { "www.microsoft.com", "account.microsoft.com", "login.microsoftonline.com", "login.live.com", "account.live.com", "outlook.live.com", "outlook.office.com", "www.office.com", "office.com", "aadcdn.msauth.net", "aadcdn.msftauth.net", "logincdn.msauth.net" }, new string[0]),
             new Group(new[] { "github.com" }, new[] { "github.com", "www.github.com", "api.github.com", "github.githubassets.com", "avatars.githubusercontent.com", "challenges.cloudflare.com" }, new string[0]),
             new Group(new[] { "apple.com", "icloud.com" }, new[] { "appleid.apple.com", "account.apple.com", "www.apple.com", "www.icloud.com", "icloud.com", "idmsa.apple.com", "appleid.cdn-apple.com" }, new string[0])
         };
+        private static readonly string[] PreserveNavigationHosts =
+        {
+            "mail.google.com", "gmail.com", "www.gmail.com", "accounts.google.com",
+            "chatgpt.com", "www.chatgpt.com", "chat.openai.com", "openai.com",
+            "www.openai.com", "auth.openai.com", "auth0.openai.com",
+            "setup.auth.openai.com", "platform.openai.com"
+        };
+
+        internal static bool PreservesNavigationQuery(string url)
+        {
+            Uri uri;
+            return TrySecureUri(url, out uri) &&
+                PreserveNavigationHosts.Contains(uri.Host, StringComparer.OrdinalIgnoreCase);
+        }
+
         private static readonly string[] AuthHosts =
         {
             "accounts.google.com", "auth.openai.com", "auth0.openai.com",

@@ -1,7 +1,8 @@
 # ZSEC Browser Shields
 
 ZSEC Browser Shields is the open-source Manifest V3 protection engine for ZSEC
-Browser. Version 0.5.3 adds default scoped login compatibility for Google,
+Browser. Version 0.5.4 extends compatibility for Gmail and ChatGPT, including
+secure ChatGPT WebSockets. Scoped service rules also cover Google,
 ChatGPT/OpenAI, Facebook/Instagram/Messenger, Microsoft, GitHub and Apple.
 It retains structured runtime health, transactional settings
 rollback, and 49,464 pinned EasyList network rules compiled by

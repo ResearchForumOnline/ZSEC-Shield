@@ -8,6 +8,8 @@ const RESOURCE_TYPES = Object.freeze([
   "websocket", "sub_frame", "media", "other"
 ]);
 const EXCLUDED_INITIATORS = Object.freeze(["youtube.com", "youtube-nocookie.com"]);
+const CHATGPT_SITES = Object.freeze(["chatgpt.com", "openai.com"]);
+const CHATGPT_SOCKET_HOSTS = Object.freeze(["ws.chatgpt.com", "chatgpt.com"]);
 
 export const LOGIN_COMPATIBILITY_GROUPS = Object.freeze([
   Object.freeze({
@@ -17,9 +19,15 @@ export const LOGIN_COMPATIBILITY_GROUPS = Object.freeze([
     cdnDomains: []
   }),
   Object.freeze({
+    name: "Gmail",
+    sites: ["mail.google.com", "gmail.com"],
+    hosts: ["mail.google.com", "gmail.com", "www.gmail.com", "accounts.google.com", "chat.google.com", "drive.google.com", "docs.google.com", "clients6.google.com", "accounts.gstatic.com", "www.gstatic.com", "ssl.gstatic.com", "fonts.gstatic.com", "fonts.googleapis.com", "www.googleapis.com", "mail-pa.googleapis.com", "chat-pa.googleapis.com", "notifications-pa.googleapis.com", "mail-attachment.googleusercontent.com", "lh3.googleusercontent.com"],
+    cdnDomains: []
+  }),
+  Object.freeze({
     name: "ChatGPT / OpenAI",
-    sites: ["chatgpt.com", "openai.com", "chat.openai.com"],
-    hosts: ["chatgpt.com", "www.chatgpt.com", "chat.openai.com", "openai.com", "www.openai.com", "auth.openai.com", "auth0.openai.com", "platform.openai.com", "cdn.oaistatic.com", "challenges.cloudflare.com", "accounts.google.com", "appleid.apple.com", "login.live.com", "login.microsoftonline.com"],
+    sites: CHATGPT_SITES,
+    hosts: ["chatgpt.com", "www.chatgpt.com", "chat.openai.com", "openai.com", "www.openai.com", "auth.openai.com", "auth0.openai.com", "platform.openai.com", "cdn.oaistatic.com", "challenges.cloudflare.com", "accounts.google.com", "appleid.apple.com", "login.live.com", "login.microsoftonline.com", "api.openai.com", "setup.auth.openai.com", "cdn.openaimerge.com", "cdn.workos.com", "forwarder.workos.com", "images.workoscdn.com", "setup.workos.com"],
     cdnDomains: ["oaistatic.com", "oaiusercontent.com"]
   }),
   Object.freeze({
@@ -51,7 +59,11 @@ export const LOGIN_COMPATIBILITY_GROUPS = Object.freeze([
 // Host boundary is exact, HTTPS only, and cannot match suffix spoofs, credentials
 // in a URL or a similarly named advertising host. The pattern is RE2-compatible.
 export function exactHttpsHostPattern(host) {
-  return "^https:\\/\\/" + host.replaceAll(".", "\\.") + "(?::443)?\\/";
+  return exactSecureHostPattern("https", host);
+}
+
+function exactSecureHostPattern(scheme, host) {
+  return "^" + scheme + ":\\/\\/" + host.replaceAll(".", "\\.") + "(?::443)?\\/";
 }
 
 export function secureCdnHostPattern(domains) {
@@ -95,6 +107,13 @@ export function buildLoginCompatibilityRules(enabled = true) {
         resourceTypes: [...RESOURCE_TYPES]
       });
     }
+  }
+  for (const host of CHATGPT_SOCKET_HOSTS) {
+    add({
+      regexFilter: exactSecureHostPattern("wss", host),
+      initiatorDomains: [...CHATGPT_SITES],
+      resourceTypes: ["websocket"]
+    });
   }
   return rules;
 }
