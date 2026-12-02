@@ -1,6 +1,6 @@
-# ZSEC Browser 0.3.32 source candidate
+# ZSEC Browser 0.3.33 source candidate
 
-Current source prepares package **0.3.32.0** with scoped compatibility for Gmail and ChatGPT, **Hard reload this page** (Ctrl+Shift+R), **Search open tabs** (Ctrl+Shift+A) and **Duplicate this tab**. The browser also includes a microphone prompt for the active HTTPS site in Standard mode and a local address suggestion list. Use Ctrl+L to see recent addresses, type part of a site or title, and choose a result with the arrow keys or mouse. The browser remembers a typed address across redirects and restarts when history is enabled. ZSEC Browser has no ZSEC account gate.
+Current source prepares package **0.3.33.0** with scoped compatibility for Gmail and ChatGPT, **Hard reload this page** (Ctrl+Shift+R), **Search open tabs** (Ctrl+Shift+A) and **Duplicate this tab**. Address suggestions open below the bar and leave the page size stable. The browser also includes a microphone prompt for the active HTTPS site in Standard mode and a local address suggestion list. Use Ctrl+L to see recent addresses, type part of a site or title, and choose a result with the arrow keys or mouse. The browser remembers a typed address across redirects and restarts when history is enabled. ZSEC Browser has no ZSEC account gate.
 
 The Store-signed 0.3.31.0 package was verified on Windows on 2 December 2026. See the [historical 0.3.28 package record](https://github.com/ResearchForumOnline/ZSEC-Shield/blob/main/docs/releases/ZSEC_BROWSER_0.3.28.md)
 for its exact package hash and remaining test limits.

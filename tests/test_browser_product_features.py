@@ -123,6 +123,9 @@ def test_bookmarks_history_and_main_menu_are_wired() -> None:
     assert "NavigateFromAddress(selected)" in app
     assert "IndexFromPoint(args.Location)" in app
     assert "RefreshAddressSuggestions" in app
+    assert "AddressSuggestionsPopup : Form" in app
+    assert "ShowWithoutActivation" in app
+    assert "Controls.Add(addressSuggestions)" not in app
 
 
 def test_settings_surface_is_complete_and_truthful() -> None:

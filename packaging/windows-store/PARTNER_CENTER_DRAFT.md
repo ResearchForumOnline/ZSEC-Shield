@@ -174,7 +174,7 @@ Desktop `PNG`, minimum `1366x768`, maximum `50 MB`; plan: `5` screenshots.
 
 ## ZSEC Browser
 
-Source version: `0.3.32`
+Source version: `0.3.33`
 Listing language: `en-US`
 Suggested category: `Productivity`
 
@@ -194,7 +194,7 @@ A user-operated local encrypted password vault supports explicit add, edit, impo
 
 ZSEC adds no account, advertising, analytics, browsing-history upload, vault sync, crash-upload, or remote-control endpoint. Browsing still sends normal requests to Microsoft WebView2 services and the third-party websites the user chooses, subject to those providers' privacy terms.
 
-Version 0.3.32 improves compatibility for Gmail and ChatGPT with site-specific rules for reviewed service endpoints, preserves sign-in URLs for these sites, and adds Hard reload from the main menu or Ctrl+Shift+R. Hard reload fetches fresh page resources while keeping saved site data. Search open tabs by page title or site with Ctrl+Shift+A, or duplicate the active tab from the main menu.
+Version 0.3.33 improves compatibility for Gmail and ChatGPT with site-specific rules for reviewed service endpoints, preserves sign-in URLs for these sites, and adds Hard reload from the main menu or Ctrl+Shift+R. Hard reload fetches fresh page resources while keeping saved site data. Search open tabs by page title or site with Ctrl+Shift+A, or duplicate the active tab from the main menu. Address suggestions stay anchored to the address bar while the page keeps its size.
 
 ### Product features
 
@@ -244,7 +244,7 @@ No credentials required for core review. Launch and test public HTTPS navigation
 
 ### Supporting internal certification detail
 
-ZSEC Browser 0.3.32 updates the packaged Shields extension with scoped rules for Gmail and ChatGPT service traffic. Standard mode preserves the original sign-in URLs for those sites. Hard reload is available from the main menu or Ctrl+Shift+R. No ZSEC account or test credentials required.
+ZSEC Browser 0.3.33 updates the packaged Shields extension with scoped rules for Gmail and ChatGPT service traffic. Standard mode preserves the original sign-in URLs for those sites. Hard reload is available from the main menu or Ctrl+Shift+R. No ZSEC account or test credentials required. Address suggestions now open in an anchored pop-up and the tab strip uses one buffered draw pass.
 
 Test account required: **No**
 
@@ -254,16 +254,17 @@ Test account required: **No**
 2. Confirm the local new-tab page loads, the protection status becomes evidence-led, and a normal public HTTPS address can be opened without any ZSEC sign-in.
 3. Open two additional tabs, switch among them, close one, and verify back, forward, reload, address search, and fullscreen controls.
 4. Close a normal HTTPS tab, then choose Reopen closed tab or Ctrl+Shift+T. Verify the URL reopens through current protections. Clear history, disable history or enable High-Risk mode and confirm closed-tab recovery is unavailable. Restart and confirm this session-only list is empty.
-5. Open two tabs, use Ctrl+Shift+A to find one by title or site and switch to it, then choose Duplicate this tab from the menu.
-6. Open the Gmail sign-in or help page and ChatGPT public entry page. Use Hard reload from the main menu and Ctrl+Shift+R. Verify the active page refreshes and the browser remains usable.
-7. Use a controlled HTTPS page to request microphone access in Standard mode. Verify that the prompt names the site, defaults to No, and does not grant future requests automatically. Verify that background tabs and High-Risk mode do not prompt.
-8. Type an address that redirects, wait for it to load, and restart. Use Ctrl+L, type part of the first address, and select the original suggestion with the arrow keys and Enter. Clear history and verify that only saved bookmarks remain in suggestions.
-9. Open ZSEC Shields from the toolbar. If the optional extension API is available, confirm the exact extension is loaded. If it is unavailable, confirm native request protection remains active and the optional extension is reported unavailable without closing the browser.
-10. Open Settings and verify history and appearance controls persist after restart. Check that password save prompts and autofill begin off.
-11. Use a synthetic HTTPS bookmark, open the bookmark manager, export it to a tester-selected file, remove it, and import it again. Do not use a real browser profile or account.
-12. Open Passwords and verify the vault begins locked or empty. If vault UI testing is required, use only synthetic example credentials, verify timed reveal and lock, then remove them before capture.
-13. On a controlled benign page that requests an unsolicited popup, confirm the request is blocked by default while ordinary user-entered and user-clicked HTTPS navigation remains available. Any site permission must require an explicit exact-HTTPS choice and be revocable in Settings.
-14. Close and relaunch the app to verify local settings, then uninstall it. Confirm no other browser profile, credentials, default-app choice, or security product was changed.
+5. With two tabs open, type an address and select a history suggestion. Confirm the page and tabs keep their size while the suggestions open and close.
+6. Open two tabs, use Ctrl+Shift+A to find one by title or site and switch to it, then choose Duplicate this tab from the menu.
+7. Open the Gmail sign-in or help page and ChatGPT public entry page. Use Hard reload from the main menu and Ctrl+Shift+R. Verify the active page refreshes and the browser remains usable.
+8. Use a controlled HTTPS page to request microphone access in Standard mode. Verify that the prompt names the site, defaults to No, and does not grant future requests automatically. Verify that background tabs and High-Risk mode do not prompt.
+9. Type an address that redirects, wait for it to load, and restart. Use Ctrl+L, type part of the first address, and select the original suggestion with the arrow keys and Enter. Clear history and verify that only saved bookmarks remain in suggestions.
+10. Open ZSEC Shields from the toolbar. If the optional extension API is available, confirm the exact extension is loaded. If it is unavailable, confirm native request protection remains active and the optional extension is reported unavailable without closing the browser.
+11. Open Settings and verify history and appearance controls persist after restart. Check that password save prompts and autofill begin off.
+12. Use a synthetic HTTPS bookmark, open the bookmark manager, export it to a tester-selected file, remove it, and import it again. Do not use a real browser profile or account.
+13. Open Passwords and verify the vault begins locked or empty. If vault UI testing is required, use only synthetic example credentials, verify timed reveal and lock, then remove them before capture.
+14. On a controlled benign page that requests an unsolicited popup, confirm the request is blocked by default while ordinary user-entered and user-clicked HTTPS navigation remains available. Any site permission must require an explicit exact-HTTPS choice and be revocable in Settings.
+15. Close and relaunch the app to verify local settings, then uninstall it. Confirm no other browser profile, credentials, default-app choice, or security product was changed.
 
 ### Age and content notes
 

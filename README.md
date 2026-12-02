@@ -25,7 +25,7 @@ closed on protocol or digest disagreement. The child currently retains the
 invoking user's authority, so it is process separation—not a reduced-privilege
 sandbox or evidence that the hostile-parser replacement gate is complete.
 
-Current source candidates are ZSEC Antivirus **0.3.39** and ZSEC Browser **0.3.32**.
+Current source candidates are ZSEC Antivirus **0.3.39** and ZSEC Browser **0.3.33**.
 The Store-signed Browser package **0.3.31.0** was verified on Windows on
 2 December 2026. Antivirus **0.3.39.0** entered Store certification on
 1 December 2026.
@@ -117,9 +117,9 @@ used the `ZME1` name.
 ## ZSEC Browser and ZSEC Browser Shields
 
 **Browser 0.3.31 / Store package 0.3.31.0** was verified on Windows on
-2 December 2026. The 0.3.32 source improves Gmail and ChatGPT compatibility
+2 December 2026. The 0.3.33 source improves Gmail and ChatGPT compatibility, stabilizes address entry and tabs,
 and adds hard reload, tab search and tab duplication. See the
-[0.3.32 source notes](browser/zsec-desktop-preview/RELEASE_NOTES_0.3.32.md),
+[0.3.33 source notes](browser/zsec-desktop-preview/RELEASE_NOTES_0.3.33.md),
 [0.3.31 source notes](browser/zsec-desktop-preview/RELEASE_NOTES_0.3.31.md),
 [0.3.30 source notes](browser/zsec-desktop-preview/RELEASE_NOTES_0.3.30.md) and
 the [earlier 0.3.28 package record](docs/releases/ZSEC_BROWSER_0.3.28.md).
@@ -150,7 +150,7 @@ for the exact enforced decision points and non-claims, and the
 for the implemented-now versus release-gated protection programme.
 
 The native Windows Community desktop source lives in
-[`browser/zsec-desktop-preview`](browser/zsec-desktop-preview). Candidate 0.3.32
+[`browser/zsec-desktop-preview`](browser/zsec-desktop-preview). Candidate 0.3.33
 provides a modern rounded dark interface, managed tabs and popups, local
 bookmarks and bounded history, local address suggestions by site or title,
 seven search providers, tray controls, native settings and a separate

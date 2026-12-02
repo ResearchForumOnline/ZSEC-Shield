@@ -9,7 +9,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 $ProductName = "ZSEC Browser"
-$ProductVersion = "0.3.32"
+$ProductVersion = "0.3.33"
 
 function Get-NormalizedPath {
     param([Parameter(Mandatory = $true)][string]$Path)
