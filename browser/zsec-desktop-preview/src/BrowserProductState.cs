@@ -74,13 +74,13 @@ namespace TalkToAI.ZsecBrowserPreview
         {
             return new BrowserSettings
             {
-                StartupMode = "home",
+                StartupMode = "restore",
                 CustomStartupUrl = "https://talktoai.org/zero-browser/",
                 RecordHistory = true,
                 ClearHistoryOnExit = false,
                 ShowBookmarksBar = true,
                 MinimizeToTray = true,
-                CloseToTray = false,
+                CloseToTray = true,
                 AskDownloadLocation = true,
                 DownloadDirectory = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
@@ -246,18 +246,52 @@ namespace TalkToAI.ZsecBrowserPreview
         }
     }
 
+    internal sealed class BrowserSession
+    {
+        internal const int MaximumTabs = 32;
+        internal const string NewTabUrl = "https://newtab.zsec.local/index.html";
+
+        public List<string> Tabs { get; set; }
+        public int SelectedIndex { get; set; }
+
+        internal static bool CanSave(BrowserSettings settings)
+        {
+            return settings.StartupMode == "restore" && settings.RecordHistory &&
+                !settings.ClearHistoryOnExit && !settings.NativeStrictMode;
+        }
+
+        internal static BrowserSession Normalize(BrowserSession session)
+        {
+            if (session == null || session.Tabs == null) return null;
+            var valid = new List<string>();
+            int selected = 0;
+            for (int i = 0; i < session.Tabs.Count && valid.Count < MaximumTabs; i++)
+            {
+                Uri uri;
+                if (!BrowserDataStore.TryNormalizeWebUrl(session.Tabs[i], out uri) ||
+                    !String.IsNullOrEmpty(uri.UserInfo)) continue;
+                if (BrowserRequestPolicy.HostMatchesDomain(uri.Host, "zsec.local") &&
+                    uri.AbsoluteUri != NewTabUrl) continue;
+                if (i <= session.SelectedIndex) selected = valid.Count;
+                valid.Add(uri.AbsoluteUri);
+            }
+            return valid.Count == 0 ? null : new BrowserSession { Tabs = valid, SelectedIndex = selected };
+        }
+    }
+
     internal sealed class BrowserProductData
     {
         public int SchemaVersion { get; set; }
         public List<BrowserBookmark> Bookmarks { get; set; }
         public List<BrowserHistoryEntry> History { get; set; }
         public BrowserSettings Settings { get; set; }
+        public BrowserSession LastSession { get; set; }
 
         internal static BrowserProductData CreateDefault()
         {
             return new BrowserProductData
             {
-                SchemaVersion = 3,
+                SchemaVersion = 4,
                 Bookmarks = new List<BrowserBookmark>(),
                 History = new List<BrowserHistoryEntry>(),
                 Settings = BrowserSettings.CreateDefault()
@@ -471,6 +505,7 @@ namespace TalkToAI.ZsecBrowserPreview
         internal void ClearHistory(BrowserProductData data)
         {
             data.History.Clear();
+            data.LastSession = null;
             Save(data);
         }
 
@@ -626,10 +661,17 @@ namespace TalkToAI.ZsecBrowserPreview
         {
             if (data == null) data = BrowserProductData.CreateDefault();
             bool legacySchema = data.SchemaVersion < 2;
-            data.SchemaVersion = 3;
+            bool upgradeSessionDefaults = data.SchemaVersion < 4;
+            data.SchemaVersion = 4;
             if (data.Settings == null) data.Settings = BrowserSettings.CreateDefault();
             else if (legacySchema) data.Settings.BlockYoutubeAds = true;
+            if (upgradeSessionDefaults)
+            {
+                data.Settings.CloseToTray = true;
+                if (data.Settings.StartupMode == "home") data.Settings.StartupMode = "restore";
+            }
             NormalizeSettings(data.Settings);
+            data.LastSession = BrowserSession.CanSave(data.Settings) ? BrowserSession.Normalize(data.LastSession) : null;
             if (data.Bookmarks == null) data.Bookmarks = new List<BrowserBookmark>();
             if (data.History == null) data.History = new List<BrowserHistoryEntry>();
 
@@ -678,7 +720,7 @@ namespace TalkToAI.ZsecBrowserPreview
         private static void NormalizeSettings(BrowserSettings settings)
         {
             string mode = (settings.StartupMode ?? String.Empty).Trim().ToLowerInvariant();
-            if (mode != "home" && mode != "new_tab" && mode != "custom") mode = "home";
+            if (mode != "home" && mode != "new_tab" && mode != "custom" && mode != "restore") mode = "restore";
             settings.StartupMode = mode;
             Uri custom;
             if (!TryNormalizeWebUrl(settings.CustomStartupUrl, out custom) ||

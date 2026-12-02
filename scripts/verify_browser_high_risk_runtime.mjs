@@ -220,7 +220,7 @@ async function main() {
     const compatibilityIds = compatibilityRules.map((rule) => rule.id).sort((a, b) => a - b);
     const compatibilityIdSet = new Set(compatibilityIds);
     const actualVersion = await evaluate(controller, "chrome.runtime.getManifest().version");
-    assert.equal(actualVersion, "0.5.4");
+    assert.equal(actualVersion, "0.5.5");
     const statusOff = await setHighRisk(false);
     assert.equal(statusOff.ok, true);
     assert.deepEqual(
@@ -244,6 +244,10 @@ async function main() {
     await probe("chatgpt_openai_auth", { url: "https://auth.openai.com/login", initiator: "https://chatgpt.com/", type: "xmlhttprequest" }, (matched) => assert.ok(someCompatibility(matched)));
     await probe("gmail_mail_attachments", { url: "https://mail-attachment.googleusercontent.com/fixture", initiator: "https://mail.google.com/", type: "xmlhttprequest" }, (matched) => assert.ok(someCompatibility(matched)));
     await probe("gmail_service_api", { url: "https://mail-pa.googleapis.com/fixture", initiator: "https://mail.google.com/", type: "xmlhttprequest" }, (matched) => assert.ok(someCompatibility(matched)));
+    await probe("gmail_client_fallback", { url: "https://clients4.google.com/fixture", initiator: "https://mail.google.com/", type: "xmlhttprequest" }, (matched) => assert.ok(someCompatibility(matched)));
+    await probe("gmail_push_channel", { url: "wss://4.client-channel.google.com/fixture", initiator: "https://mail.google.com/", type: "websocket" }, (matched) => assert.ok(someCompatibility(matched)));
+    await probe("gmail_client_suffix_spoof", { url: "https://clients4.google.com.example/fixture", initiator: "https://mail.google.com/", type: "xmlhttprequest" }, noCompatibility);
+    await probe("unrelated_gmail_push_channel", { url: "wss://4.client-channel.google.com/fixture", initiator: "https://unrelated.example/", type: "websocket" }, noCompatibility);
     await probe("gmail_ad_api_unaffected", { url: "https://imasdk.googleapis.com/fixture.js", initiator: "https://mail.google.com/", type: "script" }, (matched) => {
       noCompatibility(matched);
       assert.ok(matched.some((rule) => rule.rulesetId === "easylist_ads" && rule.ruleId === 715078));

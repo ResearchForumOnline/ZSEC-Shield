@@ -8,6 +8,8 @@ const RESOURCE_TYPES = Object.freeze([
   "websocket", "sub_frame", "media", "other"
 ]);
 const EXCLUDED_INITIATORS = Object.freeze(["youtube.com", "youtube-nocookie.com"]);
+const GMAIL_SITES = Object.freeze(["mail.google.com", "gmail.com"]);
+const GMAIL_CONNECTION_HOSTS = "(?:clients[0-9]*|[0-9]+\\.client-channel)\\.google\\.com";
 const CHATGPT_SITES = Object.freeze(["chatgpt.com", "openai.com"]);
 const CHATGPT_SOCKET_HOSTS = Object.freeze(["ws.chatgpt.com", "chatgpt.com"]);
 
@@ -20,8 +22,8 @@ export const LOGIN_COMPATIBILITY_GROUPS = Object.freeze([
   }),
   Object.freeze({
     name: "Gmail",
-    sites: ["mail.google.com", "gmail.com"],
-    hosts: ["mail.google.com", "gmail.com", "www.gmail.com", "accounts.google.com", "chat.google.com", "drive.google.com", "docs.google.com", "clients6.google.com", "accounts.gstatic.com", "www.gstatic.com", "ssl.gstatic.com", "fonts.gstatic.com", "fonts.googleapis.com", "www.googleapis.com", "mail-pa.googleapis.com", "chat-pa.googleapis.com", "notifications-pa.googleapis.com", "mail-attachment.googleusercontent.com", "lh3.googleusercontent.com"],
+    sites: GMAIL_SITES,
+    hosts: ["mail.google.com", "gmail.com", "www.gmail.com", "accounts.google.com", "chat.google.com", "drive.google.com", "docs.google.com", "apis.google.com", "contacts.google.com", "mail-attachment.google.com", "ogs.google.com", "play.google.com", "www.google.com", "accounts.gstatic.com", "www.gstatic.com", "ssl.gstatic.com", "fonts.gstatic.com", "fonts.googleapis.com", "www.googleapis.com", "mail-pa.googleapis.com", "chat-pa.googleapis.com", "notifications-pa.googleapis.com", "mail-attachment.googleusercontent.com", "lh3.googleusercontent.com"],
     cdnDomains: []
   }),
   Object.freeze({
@@ -107,6 +109,15 @@ export function buildLoginCompatibilityRules(enabled = true) {
         resourceTypes: [...RESOURCE_TYPES]
       });
     }
+  }
+  // Google's Gmail firewall list includes numbered client and push-channel hosts.
+  // Match their service families without allowing other google.com subdomains.
+  for (const [scheme, types] of [["https", RESOURCE_TYPES], ["wss", ["websocket"]]]) {
+    add({
+      regexFilter: "^" + scheme + ":\\/\\/" + GMAIL_CONNECTION_HOSTS + "(?::443)?\\/",
+      initiatorDomains: [...GMAIL_SITES],
+      resourceTypes: [...types]
+    });
   }
   for (const host of CHATGPT_SOCKET_HOSTS) {
     add({

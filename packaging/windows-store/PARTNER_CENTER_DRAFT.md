@@ -174,7 +174,7 @@ Desktop `PNG`, minimum `1366x768`, maximum `50 MB`; plan: `5` screenshots.
 
 ## ZSEC Browser
 
-Source version: `0.3.34`
+Source version: `0.3.35`
 Listing language: `en-US`
 Suggested category: `Productivity`
 
@@ -194,7 +194,7 @@ A user-operated local encrypted password vault supports explicit add, edit, impo
 
 ZSEC adds no account, advertising, analytics, browsing-history upload, vault sync, crash-upload, or remote-control endpoint. Browsing still sends normal requests to Microsoft WebView2 services and the third-party websites the user chooses, subject to those providers' privacy terms.
 
-Version 0.3.34 adds per-tab playback muting and separate camera and microphone prompts for the active HTTPS site in Standard mode. Right-click a tab to mute or unmute it. Use the calling site's own controls to mute your outgoing microphone. A red indicator shows approved device access across tabs and fullscreen.
+Version 0.3.35 sends the browser window to the notification area when you close it. Continue where you left off restores open tab addresses and the selected tab after a full exit. Gmail compatibility covers more of Google's documented connection hosts.
 
 ### Product features
 
@@ -244,7 +244,7 @@ No credentials required for core review. Launch and test public HTTPS navigation
 
 ### Supporting internal certification detail
 
-Version 0.3.34 adds per-tab playback muting and separate camera and microphone prompts for the active HTTPS site in Standard mode. Right-click a tab to mute or unmute it. Use the calling site's own controls to mute your outgoing microphone. A red indicator shows approved device access across tabs and fullscreen.
+Version 0.3.35 sends the browser window to the notification area when you close it. Continue where you left off restores open tab addresses and the selected tab after a full exit. Gmail compatibility covers more of Google's documented connection hosts.
 
 Test account required: **No**
 
@@ -253,18 +253,19 @@ Test account required: **No**
 1. Install the Store-signed candidate on a clean supported Windows 10 or Windows 11 x64 VM with the Microsoft Evergreen WebView2 runtime available, then launch ZSEC Browser from Start.
 2. Confirm the local new-tab page loads, the protection status becomes evidence-led, and a normal public HTTPS address can be opened without any ZSEC sign-in.
 3. Open two additional tabs, switch among them, close one, and verify back, forward, reload, address search, and fullscreen controls.
-4. Close a normal HTTPS tab, then choose Reopen closed tab or Ctrl+Shift+T. Verify the URL reopens through current protections. Clear history, disable history or enable High-Risk mode and confirm closed-tab recovery is unavailable. Restart and confirm this session-only list is empty.
-5. With two tabs open, type an address and select a history suggestion. Confirm the page and tabs keep their size while the suggestions open and close.
-6. Open two tabs, use Ctrl+Shift+A to find one by title or site and switch to it, then choose Duplicate this tab from the menu.
-7. Open the Gmail sign-in or help page and ChatGPT public entry page. Use Hard reload from the main menu and Ctrl+Shift+R. Verify the active page refreshes and the browser remains usable.
-8. Use a controlled HTTPS calling page in Standard mode to request camera and microphone together. Check both site-labelled prompts and deny and approve cases. Right-click the tab to mute and unmute playback with the call running. Check that High-Risk mode blocks both devices.
-9. Type an address that redirects, wait for it to load, and restart. Use Ctrl+L, type part of the first address, and select the original suggestion with the arrow keys and Enter. Clear history and verify that only saved bookmarks remain in suggestions.
-10. Open ZSEC Shields from the toolbar. If the optional extension API is available, confirm the exact extension is loaded. If it is unavailable, confirm native request protection remains active and the optional extension is reported unavailable without closing the browser.
-11. Open Settings and verify history and appearance controls persist after restart. Check that password save prompts and autofill begin off.
-12. Use a synthetic HTTPS bookmark, open the bookmark manager, export it to a tester-selected file, remove it, and import it again. Do not use a real browser profile or account.
-13. Open Passwords and verify the vault begins locked or empty. If vault UI testing is required, use only synthetic example credentials, verify timed reveal and lock, then remove them before capture.
-14. On a controlled benign page that requests an unsolicited popup, confirm the request is blocked by default while ordinary user-entered and user-clicked HTTPS navigation remains available. Any site permission must require an explicit exact-HTTPS choice and be revocable in Settings.
-15. Close and relaunch the app to verify local settings, then uninstall it. Confirm no other browser profile, credentials, default-app choice, or security product was changed.
+4. Open two tabs and select the second. Close the window and restore it from the notification area. Choose Exit ZSEC Browser, launch again, and verify both tab addresses and the selection return.
+5. Close a normal HTTPS tab, then choose Reopen closed tab or Ctrl+Shift+T. Verify the URL reopens through current protections. Clear history, disable history or enable High-Risk mode and confirm closed-tab recovery is unavailable. Restart and confirm this session-only list is empty.
+6. With two tabs open, type an address and select a history suggestion. Confirm the page and tabs keep their size while the suggestions open and close.
+7. Open two tabs, use Ctrl+Shift+A to find one by title or site and switch to it, then choose Duplicate this tab from the menu.
+8. Open the Gmail sign-in or help page and ChatGPT public entry page. Use Hard reload from the main menu and Ctrl+Shift+R. Verify the active page refreshes and the browser remains usable.
+9. Use a controlled HTTPS calling page in Standard mode to request camera and microphone together. Check both site-labelled prompts and deny and approve cases. Right-click the tab to mute and unmute playback with the call running. Check that High-Risk mode blocks both devices.
+10. Type an address that redirects, wait for it to load, and restart. Use Ctrl+L, type part of the first address, and select the original suggestion with the arrow keys and Enter. Clear history and verify that only saved bookmarks remain in suggestions.
+11. Open ZSEC Shields from the toolbar. If the optional extension API is available, confirm the exact extension is loaded. If it is unavailable, confirm native request protection remains active and the optional extension is reported unavailable without closing the browser.
+12. Open Settings and verify history and appearance controls persist after restart. Check that password save prompts and autofill begin off.
+13. Use a synthetic HTTPS bookmark, open the bookmark manager, export it to a tester-selected file, remove it, and import it again. Do not use a real browser profile or account.
+14. Open Passwords and verify the vault begins locked or empty. If vault UI testing is required, use only synthetic example credentials, verify timed reveal and lock, then remove them before capture.
+15. On a controlled benign page that requests an unsolicited popup, confirm the request is blocked by default while ordinary user-entered and user-clicked HTTPS navigation remains available. Any site permission must require an explicit exact-HTTPS choice and be revocable in Settings.
+16. Close and relaunch the app to verify local settings, then uninstall it. Confirm no other browser profile, credentials, default-app choice, or security product was changed.
 
 ### Age and content notes
 

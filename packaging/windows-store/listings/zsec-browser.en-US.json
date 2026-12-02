@@ -3,7 +3,7 @@
   "product_key": "browser",
   "language": "en-US",
   "product_name": "ZSEC Browser",
-  "source_version": "0.3.34",
+  "source_version": "0.3.35",
   "category": {
     "primary": "Productivity",
     "selection_note": "Select the closest currently available browser or productivity category in Partner Center; do not present the app as a maintained Chromium distribution."
@@ -15,7 +15,7 @@
       "The app provides managed tabs, address and search controls, bookmarks, bounded local history, popup protections, default-deny site permissions, HTTPS-focused navigation controls, Microsoft Balanced tracking prevention, and an exact-identity Browser Shields package with reviewed network and tracking-link rules. Controls can reduce selected advertising and tracking requests but do not guarantee that a site is safe or stop every browser, operating-system, extension, or spyware exploit.",
       "A user-operated local encrypted password vault supports explicit add, edit, import, generated passwords, timed reveal, and exact-origin HTTPS fill. Save prompts and fill are separate opt-in settings and begin off. ZSEC never silently submits a login or copies another browser's cookies, sessions, tokens, passkeys, or profile.",
       "ZSEC adds no account, advertising, analytics, browsing-history upload, vault sync, crash-upload, or remote-control endpoint. Browsing still sends normal requests to Microsoft WebView2 services and the third-party websites the user chooses, subject to those providers' privacy terms.",
-      "Version 0.3.34 adds per-tab playback muting and separate camera and microphone prompts for the active HTTPS site in Standard mode. Right-click a tab to mute or unmute it. Use the calling site's own controls to mute your outgoing microphone. A red indicator shows approved device access across tabs and fullscreen."
+      "Version 0.3.35 sends the browser window to the notification area when you close it. Continue where you left off restores open tab addresses and the selected tab after a full exit. Gmail compatibility covers more of Google's documented connection hosts."
     ],
     "features": [
       "Microsoft Evergreen WebView2 runtime with an isolated local ZSEC profile",
@@ -54,13 +54,14 @@
     }
   },
   "certification": {
-    "notes": "Version 0.3.34 adds per-tab playback muting and separate camera and microphone prompts for the active HTTPS site in Standard mode. Right-click a tab to mute or unmute it. Use the calling site's own controls to mute your outgoing microphone. A red indicator shows approved device access across tabs and fullscreen.",
+    "notes": "Version 0.3.35 sends the browser window to the notification area when you close it. Continue where you left off restores open tab addresses and the selected tab after a full exit. Gmail compatibility covers more of Google's documented connection hosts.",
     "additional_testing_information": "No credentials required for core review. Launch and test public HTTPS navigation, tabs, search, bookmarks, Shields and settings. Confirm Google/ChatGPT/Facebook public login entry pages can load; use only reviewer-owned accounts if completing login. Review user-clicked sign-in popups versus blocked unsolicited popups. YouTube ad protection remains enabled by default; test visible skip controls and back/forward restoration. This release does not claim universally ad-free YouTube or universal OAuth compatibility. Privacy: https://talktoai.org/zsec/privacy/ . Runtime and policy checks are recorded in the release acceptance report; Store-signed install, upgrade and uninstall require Microsoft signing and a clean test profile.",
     "test_account_required": false,
     "tester_steps": [
       "Install the Store-signed candidate on a clean supported Windows 10 or Windows 11 x64 VM with the Microsoft Evergreen WebView2 runtime available, then launch ZSEC Browser from Start.",
       "Confirm the local new-tab page loads, the protection status becomes evidence-led, and a normal public HTTPS address can be opened without any ZSEC sign-in.",
       "Open two additional tabs, switch among them, close one, and verify back, forward, reload, address search, and fullscreen controls.",
+      "Open two tabs and select the second. Close the window and restore it from the notification area. Choose Exit ZSEC Browser, launch again, and verify both tab addresses and the selection return.",
       "Close a normal HTTPS tab, then choose Reopen closed tab or Ctrl+Shift+T. Verify the URL reopens through current protections. Clear history, disable history or enable High-Risk mode and confirm closed-tab recovery is unavailable. Restart and confirm this session-only list is empty.",
       "With two tabs open, type an address and select a history suggestion. Confirm the page and tabs keep their size while the suggestions open and close.",
       "Open two tabs, use Ctrl+Shift+A to find one by title or site and switch to it, then choose Duplicate this tab from the menu.",

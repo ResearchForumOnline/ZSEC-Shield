@@ -1,6 +1,6 @@
-# ZSEC Browser 0.3.34 source candidate
+# ZSEC Browser 0.3.35 source candidate
 
-Current source prepares package **0.3.34.0** with scoped compatibility for Gmail and ChatGPT, **Hard reload this page** (Ctrl+Shift+R), **Search open tabs** (Ctrl+Shift+A) and **Duplicate this tab**. Address suggestions open below the bar and leave the page size stable. The browser also includes separate camera and microphone prompts for the active HTTPS site in Standard mode and a local address suggestion list. Use Ctrl+L to see recent addresses, type part of a site or title, and choose a result with the arrow keys or mouse. The browser remembers a typed address across redirects and restarts when history is enabled. ZSEC Browser has no ZSEC account gate.
+Current source prepares package **0.3.35.0** with scoped compatibility for Gmail and ChatGPT, **Hard reload this page** (Ctrl+Shift+R), **Search open tabs** (Ctrl+Shift+A) and **Duplicate this tab**. Address suggestions open below the bar and leave the page size stable. The browser also includes separate camera and microphone prompts for the active HTTPS site in Standard mode and a local address suggestion list. Use Ctrl+L to see recent addresses, type part of a site or title, and choose a result with the arrow keys or mouse. The browser remembers a typed address across redirects and restarts when history is enabled. ZSEC Browser has no ZSEC account gate.
 
 The Store-signed 0.3.31.0 package was verified on Windows on 2 December 2026. See the [historical 0.3.28 package record](https://github.com/ResearchForumOnline/ZSEC-Shield/blob/main/docs/releases/ZSEC_BROWSER_0.3.28.md)
 for its exact package hash and remaining test limits.
@@ -13,6 +13,8 @@ its own executable, modern rounded interface, managed tabs, address and search
 bar, Desktop shortcut, Start-menu entry, protection controls, and separate app
 profile. It is powered by Microsoft's
 automatically serviced Evergreen WebView2 Chromium runtime.
+
+The window close button sends the browser to the notification area. Double-click the tray icon to return to the live tabs. Choose **Exit ZSEC Browser** for a full exit. **Continue where you left off** restores tab addresses and the selected tab on next launch when local history is enabled. The option is in **Settings → Startup**.
 
 Right-click a tab and choose **Mute tab** or **Unmute tab**. This changes playback for that tab. Use the call controls to mute your outgoing microphone. A steady red indicator at the top right shows which devices have been approved for open pages in the window. It stays visible across tab switches and fullscreen until those pages reload, navigate to a new document or close.
 
@@ -39,7 +41,7 @@ Store installer.
 
 - Separate profile under `%LOCALAPPDATA%\TalkToAI\ZSEC Browser\User Data`.
 - HTTPS upgrades for plaintext addresses; High-Risk mode blocks plaintext HTTP.
-- Automatically loaded, exact-ID ZSEC Browser Shields 0.5.4 MV3 engine with
+- Automatically loaded, exact-ID ZSEC Browser Shields 0.5.5 MV3 engine with
   49,464 pinned EasyList network rules, 39 focused privacy blockers, two
   link-cleaning rules and a bounded YouTube UI assist. Acceptable Ads is not
   bundled. The native shell independently removes 21 selected tracking parameters.

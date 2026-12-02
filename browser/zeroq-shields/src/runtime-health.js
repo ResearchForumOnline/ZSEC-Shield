@@ -8,7 +8,7 @@ export const EXPECTED_RULESET_IDS = Object.freeze([
 
 export const PACKAGED_STATIC_RULE_COUNT = 49505;
 export const RUNTIME_POLICY_REVISION =
-  "0.5.4:login-compatibility-v2:81d9ba06866a37595397ce62cbc4ccd310c8d9bdc6ed92c9b8b9c89b194ea9d6";
+  "0.5.5:login-compatibility-v3:81d9ba06866a37595397ce62cbc4ccd310c8d9bdc6ed92c9b8b9c89b194ea9d6";
 
 export const REQUIRED_REGEX_RULES = Object.freeze([
   Object.freeze({ id: 744738, regex: "^https?:\\/\\/[0-9a-z]{5,}\\.com\\/.*", isCaseSensitive: false }),

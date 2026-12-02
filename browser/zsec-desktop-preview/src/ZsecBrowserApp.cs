@@ -23,18 +23,18 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyCompany("TalkToAI")]
 [assembly: AssemblyProduct("ZSEC Browser")]
 [assembly: AssemblyCopyright("Copyright 2026 TalkToAI")]
-[assembly: AssemblyVersion("0.3.34.0")]
-[assembly: AssemblyFileVersion("0.3.34.0")]
-[assembly: AssemblyInformationalVersion("0.3.34-community")]
+[assembly: AssemblyVersion("0.3.35.0")]
+[assembly: AssemblyFileVersion("0.3.35.0")]
+[assembly: AssemblyInformationalVersion("0.3.35-community")]
 
 namespace TalkToAI.ZsecBrowserPreview
 {
     internal static class Program
     {
         internal const string ProductName = "ZSEC Browser";
-        internal const string ProductVersion = "0.3.34";
+        internal const string ProductVersion = "0.3.35";
         internal const string DefaultStartPage = "https://talktoai.org/zero-browser/";
-        internal const string NewTabUri = "https://newtab.zsec.local/index.html";
+        internal const string NewTabUri = BrowserSession.NewTabUrl;
 
         [STAThread]
         private static void Main(string[] args)
@@ -573,7 +573,7 @@ namespace TalkToAI.ZsecBrowserPreview
         private const int DwmUseImmersiveDarkMode = 20;
         private const int DwmWindowCornerPreference = 33;
         private const int DwmRound = 2;
-        private const int MaximumTabs = 32;
+        private const int MaximumTabs = BrowserSession.MaximumTabs;
         private const string ExpectedShieldsExtensionId = "ddjbjhnlhapggenanpmcidieimaomiif";
         private const string ShieldsSettingsBaseUri = "chrome-extension://ddjbjhnlhapggenanpmcidieimaomiif/popup/index.html";
         private static readonly string[] ActiveHighRiskContexts =
@@ -605,6 +605,11 @@ namespace TalkToAI.ZsecBrowserPreview
         }
 
         private readonly Dictionary<WebView2, AddressVisit> typedNavigationPending;
+        private readonly BrowserSession startupSession;
+        private readonly bool hasStartupAddress;
+        private bool startupTabsReady;
+        private bool hiddenInTray;
+        private FormWindowState lastVisibleWindowState = FormWindowState.Maximized;
         private readonly DarkTabControl tabs;
         private readonly Panel tabHost;
         private readonly RoundedActionButton newTabButton;
@@ -709,6 +714,7 @@ namespace TalkToAI.ZsecBrowserPreview
         )
         {
             runtimeNewTabTest = testNewTab;
+            hasStartupAddress = explicitDestination;
             additionalDestinations = (extraDestinations ?? Enumerable.Empty<string>()).Take(MaximumTabs - 1).ToList();
             applicationRoot = AppDomain.CurrentDomain.BaseDirectory;
             productRoot = isolatedRuntimeRoot ?? Path.Combine(
@@ -748,6 +754,8 @@ namespace TalkToAI.ZsecBrowserPreview
             initialDestination = explicitDestination
                 ? destination
                 : GetStartupDestination(productData.Settings);
+            startupSession = !testNewTab && BrowserSession.CanSave(productData.Settings)
+                ? productData.LastSession : null;
             profileRoot = Path.Combine(productRoot, "User Data");
             policyRoot = Path.Combine(applicationRoot, "policy");
             extensionRoot = Path.Combine(applicationRoot, "extension");
@@ -1890,15 +1898,22 @@ namespace TalkToAI.ZsecBrowserPreview
 
         private void BrowserWindowResize(object sender, EventArgs args)
         {
+            if (Visible && WindowState != FormWindowState.Minimized)
+                lastVisibleWindowState = WindowState;
             if (WindowState == FormWindowState.Minimized && productData.Settings.MinimizeToTray)
             {
-                BeginInvoke(new Action(HideToTray));
+                BeginInvoke(new Action(delegate
+                {
+                    if (Visible && WindowState == FormWindowState.Minimized) HideToTray();
+                }));
             }
         }
 
         private void HideToTray()
         {
-            if (isClosing) return;
+            if (isClosing || hiddenInTray) return;
+            SaveCurrentSession();
+            hiddenInTray = true;
             trayIcon.Visible = true;
             Hide();
             ShowInTaskbar = false;
@@ -1914,9 +1929,13 @@ namespace TalkToAI.ZsecBrowserPreview
         private void RestoreFromTray()
         {
             if (isClosing) return;
-            ShowInTaskbar = true;
-            Show();
-            WindowState = FormWindowState.Normal;
+            if (hiddenInTray || WindowState == FormWindowState.Minimized)
+            {
+                hiddenInTray = false;
+                ShowInTaskbar = true;
+                WindowState = lastVisibleWindowState;
+                Show();
+            }
             Activate();
             BringToFront();
         }
@@ -1929,6 +1948,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 HideToTray();
                 return;
             }
+            SaveCurrentSession();
             isClosing = true;
             trayIcon.Visible = false;
             if (productData.Settings.ClearHistoryOnExit && CanPersistProductData(false))
@@ -1941,6 +1961,27 @@ namespace TalkToAI.ZsecBrowserPreview
                 {
                     // Shutdown must continue; no security state is relaxed by a history cleanup failure.
                 }
+            }
+        }
+
+        private void SaveCurrentSession()
+        {
+            if (!startupTabsReady || !CanPersistProductData(false) ||
+                !BrowserSession.CanSave(productData.Settings)) return;
+            productData.LastSession = new BrowserSession
+            {
+                Tabs = tabs.TabPages.Cast<TabPage>()
+                    .Select(page => page.Controls.OfType<WebView2>().FirstOrDefault()?.Source?.AbsoluteUri)
+                    .ToList(),
+                SelectedIndex = tabs.SelectedIndex
+            };
+            try
+            {
+                productStore.Save(productData);
+            }
+            catch (Exception exception)
+            {
+                runtimeStatus.Text = "The open tabs could not be saved · " + Truncate(exception.Message, 110);
             }
         }
 
@@ -2119,11 +2160,27 @@ namespace TalkToAI.ZsecBrowserPreview
                 WriteStartupStage("chromium_environment_ready");
                 string runtimeVersion = CoreWebView2Environment.GetAvailableBrowserVersionString();
                 runtimeStatus.Text = "Microsoft Chromium runtime " + runtimeVersion;
-                await CreateTab(initialDestination, true);
+                if (startupSession != null)
+                {
+                    int restoreSlots = MaximumTabs - additionalDestinations.Count - (hasStartupAddress ? 1 : 0);
+                    int restoreCount = Math.Min(startupSession.Tabs.Count, restoreSlots);
+                    int selected = Math.Min(startupSession.SelectedIndex, restoreCount - 1);
+                    for (int i = 0; i < restoreCount; i++)
+                    {
+                        await CreateTab(startupSession.Tabs[i], i == selected);
+                    }
+                    if (hasStartupAddress) await CreateTab(initialDestination, true);
+                }
+                else
+                {
+                    await CreateTab(initialDestination, true);
+                }
                 foreach (string additionalDestination in additionalDestinations)
                 {
                     await CreateTab(additionalDestination, false);
                 }
+                startupTabsReady = true;
+                if (hiddenInTray) SaveCurrentSession();
                 WriteStartupStage("protected_tab_ready");
                 if (shieldsExtensionEnabled)
                 {

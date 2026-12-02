@@ -25,6 +25,7 @@ internal static class BrowserProductStateTests
         try
         {
             TestDefaultsAndRoundTrip(Path.Combine(parent, "roundtrip"));
+            TestSessionRestore(Path.Combine(parent, "session"));
             TestBookmarksAndImportExport(Path.Combine(parent, "bookmarks"));
             TestBrowserMigration(Path.Combine(parent, "migration"));
             TestSignInMigrationPolicy();
@@ -580,7 +581,7 @@ internal static class BrowserProductStateTests
         };
         store.Save(data);
         BrowserProductData loaded = store.Load();
-        Assert(loaded.SchemaVersion == 3, "Credential-settings schema version is wrong.");
+        Assert(loaded.SchemaVersion == 4, "Credential-settings schema version is wrong.");
         Assert(loaded.Settings.PasswordSaveEnabled, "Password-save opt-in did not persist.");
         Assert(loaded.Settings.PasswordAutofillEnabled, "Autofill opt-in did not persist.");
         Assert(
@@ -782,11 +783,11 @@ internal static class BrowserProductStateTests
     {
         BrowserDataStore store = new BrowserDataStore(root);
         BrowserProductData data = store.Load();
-        Assert(data.SchemaVersion == 3, "Default schema version is wrong.");
-        Assert(data.Settings.StartupMode == "home", "Default startup mode is wrong.");
+        Assert(data.SchemaVersion == 4, "Default schema version is wrong.");
+        Assert(data.Settings.StartupMode == "restore", "Default startup mode is wrong.");
         Assert(data.Settings.RecordHistory, "History should be enabled by default.");
         Assert(data.Settings.MinimizeToTray, "Minimize-to-tray should be available by default.");
-        Assert(!data.Settings.CloseToTray, "The close button must default to a clean exit.");
+        Assert(data.Settings.CloseToTray, "The close button must default to the notification area.");
         Assert(data.Settings.AskDownloadLocation, "Download location prompting should default on.");
         Assert(data.Settings.BlockYoutubeAds, "YouTube ad protection should default on.");
         Assert(data.Settings.SearchEngine == "brave", "Brave Search should be the default.");
@@ -814,6 +815,36 @@ internal static class BrowserProductStateTests
             sanitized.Settings.CustomStartupUrl == "https://talktoai.org/zero-browser/",
             "Unsafe startup URL was not replaced."
         );
+    }
+
+    private static void TestSessionRestore(string root)
+    {
+        Directory.CreateDirectory(root);
+        var store = new BrowserDataStore(root);
+        File.WriteAllText(store.StatePath,
+            "{\"SchemaVersion\":3,\"Settings\":{\"StartupMode\":\"home\",\"RecordHistory\":true,\"CloseToTray\":false}}");
+        var data = store.Load();
+        Assert(data.Settings.CloseToTray && data.Settings.StartupMode == "restore",
+            "An existing default profile did not migrate to tray and session restore.");
+        const string gmail = "https://mail.google.com/mail/u/0/#inbox";
+        data.LastSession = new BrowserSession
+        {
+            Tabs = new List<string> { BrowserSession.NewTabUrl, "file:///private", gmail,
+                "https://name:secret@example.com/", gmail },
+            SelectedIndex = 2
+        };
+        store.Save(data);
+        data = store.Load();
+        Assert(data.LastSession.Tabs.SequenceEqual(new[] { BrowserSession.NewTabUrl, gmail, gmail }) &&
+            data.LastSession.SelectedIndex == 1, "Session restore lost ordering, duplicates, selection, or a URL fragment.");
+        data.Settings.NativeStrictMode = true;
+        store.Save(data);
+        Assert(store.Load().LastSession == null, "High-Risk mode retained the saved tab session.");
+
+        data.Settings.NativeStrictMode = false;
+        data.LastSession = new BrowserSession { Tabs = new List<string> { gmail } };
+        store.ClearHistory(data);
+        Assert(store.Load().LastSession == null, "Clearing history retained the saved tab session.");
     }
 
     private static void TestBookmarksAndImportExport(string root)

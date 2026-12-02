@@ -39,9 +39,9 @@ def test_desktop_preview_is_a_truthful_webview2_shell() -> None:
     assert "signed_zsec_binary = $false" in installer
     assert "not" in readme.lower() and "chromium fork" in readme.lower()
     assert "unsigned" in readme.lower() and "Community" in readme
-    assert 'internal const string ProductVersion = "0.3.34"' in app
-    assert '$ProductVersion = "0.3.34"' in build
-    assert '$ProductVersion = "0.3.34"' in installer
+    assert 'internal const string ProductVersion = "0.3.35"' in app
+    assert '$ProductVersion = "0.3.35"' in build
+    assert '$ProductVersion = "0.3.35"' in installer
 
 
 def test_desktop_preview_preserves_browser_security_controls() -> None:
@@ -380,7 +380,7 @@ def test_compiled_policy_is_deterministic_and_has_source_provenance(tmp_path: Pa
 
     assert provenance["schema"] == "zsec.browser.desktop-policy.v1"
     assert provenance["source_extension"]["name"] == "ZSEC Browser Shields"
-    assert provenance["source_extension"]["version"] == "0.5.4"
+    assert provenance["source_extension"]["version"] == "0.5.5"
     assert provenance["inputs"]["compiled_rule_files"] == [
         "link-cleaning.json",
         "privacy.json",
@@ -426,7 +426,7 @@ def test_desktop_tabs_popups_and_modern_controls_are_wired() -> None:
     assert "popupDeferral.Complete();" in app
     assert "args.IsUserInitiated" in app
     assert "BrowserPopupPolicy.Evaluate" in app
-    assert "MaximumTabs = 32" in app
+    assert "MaximumTabs = BrowserSession.MaximumTabs" in app
     assert "DrawMode = TabDrawMode.OwnerDrawFixed" in app
     assert "internal sealed class DarkTabControl : TabControl" in app
     assert "ControlStyles.AllPaintingInWmPaint" in app
@@ -487,7 +487,7 @@ def test_desktop_tabs_popups_and_modern_controls_are_wired() -> None:
     ) in app
     assert "OpenShieldsSettingsAsync" in app
     assert "IsExpectedShieldsSettingsUri" in app
-    assert 'NewTabUri = "https://newtab.zsec.local/index.html"' in app
+    assert "NewTabUri = BrowserSession.NewTabUrl" in app
     assert "SetVirtualHostNameToFolderMapping" in app
     assert "CoreWebView2HostResourceAccessKind.DenyCors" in app
     assert '"index.html", "native-request-probe.html", "popup-regression.html"' in build
@@ -528,7 +528,7 @@ def test_bundled_extension_has_stable_identity_and_bounded_youtube_assist() -> N
         encoding="utf-8"
     )
 
-    assert manifest["version"] == "0.5.4"
+    assert manifest["version"] == "0.5.5"
     assert extension_id == "ddjbjhnlhapggenanpmcidieimaomiif"
     for required_desktop_asset in (
         '"easylist.lock.json"',
@@ -589,7 +589,7 @@ def test_community_release_is_deterministic_and_publishes_provenance(
         "webview2_nuget_sha512_base64": "catalog-hash",
         "tracker_domain_count": 81,
         "tracking_parameter_count": 21,
-        "source_extension_version": "0.5.4",
+        "source_extension_version": "0.5.5",
         "source_extension_id": "ddjbjhnlhapggenanpmcidieimaomiif",
         "files": [
             {
@@ -684,7 +684,7 @@ def test_community_release_rejects_machine_specific_manifest_paths(
         "webview2_nuget_sha512_base64": "catalog-hash",
         "tracker_domain_count": 81,
         "tracking_parameter_count": 21,
-        "source_extension_version": "0.5.4",
+        "source_extension_version": "0.5.5",
         "source_extension_id": "ddjbjhnlhapggenanpmcidieimaomiif",
         "files": [
             {

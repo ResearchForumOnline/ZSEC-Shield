@@ -1343,14 +1343,14 @@ namespace TalkToAI.ZsecBrowserPreview
         {
             FlowLayoutPanel panel = BrowserDialogTheme.PagePanel();
             panel.Controls.Add(BrowserDialogTheme.Description(
-                "Choose what opens when ZSEC Browser starts without an explicit web address. Command-line or shortcut URLs still take precedence."
+                "When you continue where you left off, ZSEC restores the tab addresses and the selected tab. Disabling history, clearing history on exit or using High-Risk mode turns off session saving."
             ));
             startupMode = new ComboBox();
             startupMode.DropDownStyle = ComboBoxStyle.DropDownList;
             startupMode.Width = 360;
             startupMode.AccessibleName = "Startup page choice";
-            startupMode.Items.AddRange(new object[] { "ZSEC home", "Private local new tab", "Custom HTTPS page" });
-            startupMode.SelectedIndex = working.StartupMode == "new_tab" ? 1 : working.StartupMode == "custom" ? 2 : 0;
+            startupMode.Items.AddRange(new object[] { "ZSEC home", "Private local new tab", "Custom HTTPS page", "Continue where you left off" });
+            startupMode.SelectedIndex = working.StartupMode == "new_tab" ? 1 : working.StartupMode == "custom" ? 2 : working.StartupMode == "restore" ? 3 : 0;
             customStartup = new TextBox();
             customStartup.Width = 620;
             customStartup.Text = working.CustomStartupUrl;
@@ -1498,7 +1498,7 @@ namespace TalkToAI.ZsecBrowserPreview
             }
             working.StartupMode = startupMode.SelectedIndex == 1
                 ? "new_tab"
-                : startupMode.SelectedIndex == 2 ? "custom" : "home";
+                : startupMode.SelectedIndex == 2 ? "custom" : startupMode.SelectedIndex == 3 ? "restore" : "home";
             working.RecordHistory = recordHistory.Checked;
             working.ClearHistoryOnExit = clearHistoryOnExit.Checked;
             working.ShowBookmarksBar = showBookmarksBar.Checked;
