@@ -189,6 +189,35 @@ namespace TalkToAI.ZsecBrowserPreview
         }
     }
 
+    internal static class BrowserGmailRecovery
+    {
+        // Track interaction only in this document. The host receives a boolean, never the
+        // banner contents, typed text or mail data.
+        internal const string InstallObserver = @"
+(() => {
+  if (window !== window.top || location.origin !== 'https://mail.google.com' ||
+      !location.pathname.startsWith('/mail/')) return;
+  let interacted = false;
+  for (const name of ['pointerdown', 'keydown', 'beforeinput', 'drop']) {
+    addEventListener(name, event => { if (event.isTrusted) interacted = true; },
+      { capture: true, passive: true });
+  }
+  const visible = element => element.getClientRects().length > 0 &&
+    getComputedStyle(element).visibility === 'visible' && !element.closest('[aria-hidden=true]');
+  Object.defineProperty(window, '__zsecGmailCanRetry', {
+    value: () => {
+      if (interacted || !navigator.onLine || (location.hash && location.hash !== '#inbox')) return false;
+      if (Array.from(document.querySelectorAll('[contenteditable=true]')).some(visible)) return false;
+      const banners = document.querySelectorAll('#nt_0, #nt_1, [role=alert], [aria-live=assertive], .b8 .vh');
+      return Array.from(banners).slice(0, 40).some(element => visible(element) &&
+        /^not connected\b/i.test((element.textContent || '').trimStart().slice(0, 60)));
+    }
+  });
+})();";
+
+        internal const string Check = "window.__zsecGmailCanRetry?.() === true";
+    }
+
     internal static class BrowserRequestPolicy
     {
         private static readonly string[] YoutubeAdHosts =

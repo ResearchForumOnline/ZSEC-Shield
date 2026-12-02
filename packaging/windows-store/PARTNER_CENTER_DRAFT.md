@@ -174,7 +174,7 @@ Desktop `PNG`, minimum `1366x768`, maximum `50 MB`; plan: `5` screenshots.
 
 ## ZSEC Browser
 
-Source version: `0.3.36`
+Source version: `0.3.37`
 Listing language: `en-US`
 Suggested category: `Productivity`
 
@@ -194,7 +194,7 @@ A user-operated local encrypted password vault supports explicit add, edit, impo
 
 ZSEC adds no account, advertising, analytics, browsing-history upload, vault sync, crash-upload, or remote-control endpoint. Browsing still sends normal requests to Microsoft WebView2 services and the third-party websites the user chooses, subject to those providers' privacy terms.
 
-Version 0.3.36 adds a searchable browser import preview for bookmarks and recent history, plus an option to open selected addresses as tabs. Standard mode reduces native request interception. From a Gmail inbox, Repair Gmail connection reloads it from the network and shows a local connection report.
+Version 0.3.37 preserves the live page when you minimize or restore ZSEC. A second launch shows the existing browser window. The address suggestions leave the tab strip clear, and you can click a tab or the page to finish editing. In Standard mode a persistent Gmail disconnect can trigger one automatic retry before you interact with the inbox. Right-click a tab and choose Reload without cache to fetch a fresh copy.
 
 ### Product features
 
@@ -244,7 +244,7 @@ No credentials required for core review. Launch and test public HTTPS navigation
 
 ### Supporting internal certification detail
 
-Version 0.3.36 adds a searchable browser import preview for bookmarks and recent history, plus an option to open selected addresses as tabs. Standard mode reduces native request interception. From a Gmail inbox, Repair Gmail connection reloads it from the network and shows a local connection report.
+Version 0.3.37 preserves the live page when you minimize or restore ZSEC. A second launch shows the existing browser window. The address suggestions leave the tab strip clear, and you can click a tab or the page to finish editing. In Standard mode a persistent Gmail disconnect can trigger one automatic retry before you interact with the inbox. Right-click a tab and choose Reload without cache to fetch a fresh copy.
 
 Test account required: **No**
 
@@ -253,21 +253,23 @@ Test account required: **No**
 1. Install the Store-signed candidate on a clean supported Windows 10 or Windows 11 x64 VM with the Microsoft Evergreen WebView2 runtime available, then launch ZSEC Browser from Start.
 2. Confirm the local new-tab page loads, the protection status becomes evidence-led, and a normal public HTTPS address can be opened without any ZSEC sign-in.
 3. Open two additional tabs, switch among them, close one, and verify back, forward, reload, address search, and fullscreen controls.
-4. Open two tabs and select the second. Close the window and restore it from the notification area. Choose Exit ZSEC Browser, launch again, and verify both tab addresses and the selection return.
-5. Close a normal HTTPS tab, then choose Reopen closed tab or Ctrl+Shift+T. Verify the URL reopens through current protections. Clear history, disable history or enable High-Risk mode and confirm closed-tab recovery is unavailable. Restart and confirm this session-only list is empty.
-6. With two tabs open, type an address and select a history suggestion. Confirm the page and tabs keep their size while the suggestions open and close.
-7. Open two tabs, use Ctrl+Shift+A to find one by title or site and switch to it, then choose Duplicate this tab from the menu.
-8. Open the Gmail sign-in or help page and ChatGPT public entry page. Use Hard reload from the main menu and Ctrl+Shift+R. Verify the active page refreshes and the browser remains usable.
-9. Use a controlled HTTPS calling page in Standard mode to request camera and microphone together. Check both site-labelled prompts and deny and approve cases. Right-click the tab to mute and unmute playback with the call running. Check that High-Risk mode blocks both devices.
-10. Type an address that redirects, wait for it to load, and restart. Use Ctrl+L, type part of the first address, and select the original suggestion with the arrow keys and Enter. Clear history and verify that only saved bookmarks remain in suggestions.
-11. Open ZSEC Shields from the toolbar. If the optional extension API is available, confirm the exact extension is loaded. If it is unavailable, confirm native request protection remains active and the optional extension is reported unavailable without closing the browser.
-12. Open Settings and verify history and appearance controls persist after restart. Check that password save prompts and autofill begin off.
-13. Use a synthetic HTTPS bookmark, open the bookmark manager, export it to a tester-selected file, remove it, and import it again. Do not use a real browser profile or account.
-14. Open Passwords and verify the vault begins locked or empty. If vault UI testing is required, use only synthetic example credentials, verify timed reveal and lock, then remove them before capture.
-15. On a controlled benign page that requests an unsolicited popup, confirm the request is blocked by default while ordinary user-entered and user-clicked HTTPS navigation remains available. Any site permission must require an explicit exact-HTTPS choice and be revocable in Settings.
-16. Close and relaunch the app to verify local settings, then uninstall it. Confirm no other browser profile, credentials, default-app choice, or security product was changed.
-17. From the browser menu, open Import from another browser. Preview a synthetic bookmarks HTML file or a test browser profile. Uncheck one entry, import the other and check the bookmark manager. Open selected addresses in new tabs. Confirm an open source database gives a usable message while the preview retains available bookmarks.
-18. Open a Gmail inbox with a reviewer account and choose Repair Gmail connection. Confirm the page reloads, the session remains signed in and the connection report shows HTTP status or browser error codes.
+4. With a tab open, minimize to the notification area and launch ZSEC again. Verify that the original window shows its live page. Open the same HTTPS link twice and verify one tab is selected. Type an address with suggestions visible, then click a tab or the page and check that the first click works.
+5. Open two tabs and select the second. Close the window and restore it from the notification area. Choose Exit ZSEC Browser, launch again, and verify both tab addresses and the selection return.
+6. Close a normal HTTPS tab, then choose Reopen closed tab or Ctrl+Shift+T. Verify the URL reopens through current protections. Clear history, disable history or enable High-Risk mode and confirm closed-tab recovery is unavailable. Restart and confirm this session-only list is empty.
+7. With two tabs open, type an address and select a history suggestion. Confirm the page and tabs keep their size while the suggestions open and close.
+8. Open two tabs, use Ctrl+Shift+A to find one by title or site and switch to it, then choose Duplicate this tab from the menu.
+9. Open the Gmail sign-in or help page and ChatGPT public entry page. Use Hard reload from the main menu and Ctrl+Shift+R. Verify the active page refreshes and the browser remains usable.
+10. Use a controlled HTTPS calling page in Standard mode to request camera and microphone together. Check both site-labelled prompts and deny and approve cases. Right-click the tab to mute and unmute playback with the call running. Check that High-Risk mode blocks both devices.
+11. Type an address that redirects, wait for it to load, and restart. Use Ctrl+L, type part of the first address, and select the original suggestion with the arrow keys and Enter. Clear history and verify that only saved bookmarks remain in suggestions.
+12. Open ZSEC Shields from the toolbar. If the optional extension API is available, confirm the exact extension is loaded. If it is unavailable, confirm native request protection remains active and the optional extension is reported unavailable without closing the browser.
+13. Open Settings and verify history and appearance controls persist after restart. Check that password save prompts and autofill begin off.
+14. Use a synthetic HTTPS bookmark, open the bookmark manager, export it to a tester-selected file, remove it, and import it again. Do not use a real browser profile or account.
+15. Open Passwords and verify the vault begins locked or empty. If vault UI testing is required, use only synthetic example credentials, verify timed reveal and lock, then remove them before capture.
+16. On a controlled benign page that requests an unsolicited popup, confirm the request is blocked by default while ordinary user-entered and user-clicked HTTPS navigation remains available. Any site permission must require an explicit exact-HTTPS choice and be revocable in Settings.
+17. Close and relaunch the app to verify local settings, then uninstall it. Confirm no other browser profile, credentials, default-app choice, or security product was changed.
+18. From the browser menu, open Import from another browser. Preview a synthetic bookmarks HTML file or a test browser profile. Uncheck one entry, import the other and check the bookmark manager. Open selected addresses in new tabs. Confirm an open source database gives a usable message while the preview retains available bookmarks.
+19. Open a Gmail inbox with a reviewer account and choose Repair Gmail connection. Confirm the page reloads, the session remains signed in and the connection report shows HTTP status or browser error codes.
+20. Open two tabs with a controlled page. Use Reload without cache from a tab's menu and verify its resources are fresh, its session cookie is present and the other tab stays open.
 
 ### Age and content notes
 

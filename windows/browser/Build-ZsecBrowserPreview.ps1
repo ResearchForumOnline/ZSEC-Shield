@@ -7,7 +7,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
-$ProductVersion = "0.3.36"
+$ProductVersion = "0.3.37"
 $WebView2Version = "1.0.4129.50"
 $WebView2Uri = "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$WebView2Version/microsoft.web.webview2.$WebView2Version.nupkg"
 $WebView2Sha256 = "d3934f482d484b89fb4825df720c710664e1143a1e90f7b3a60794ef33f473d2"
@@ -252,6 +252,7 @@ $SignInMigrationSource = Join-Path $RepoRoot "browser\zsec-desktop-preview\src\B
 $LoginDialogsSource = Join-Path $RepoRoot "browser\zsec-desktop-preview\src\BrowserLoginDialogs.cs"
 $ThemeSource = Join-Path $RepoRoot "browser\zsec-desktop-preview\src\BrowserTheme.cs"
 $LocalAutomationSource = Join-Path $RepoRoot "browser\zsec-desktop-preview\src\BrowserLocalAutomation.cs"
+$LaunchRelaySource = Join-Path $RepoRoot "browser\zsec-desktop-preview\src\BrowserLaunchRelay.cs"
 $YoutubeProtectionSource = Join-Path $RepoRoot "browser\zsec-desktop-preview\assets\youtube-player-protection.js"
 $ExtensionSource = Join-Path $RepoRoot "browser\zeroq-shields"
 $IconSource = Join-Path $RepoRoot "assets\brand\zeroq-icon.png"
@@ -266,7 +267,7 @@ $CompilerPackagePath = Join-Path $CompilerPackageCache "microsoft.net.compilers.
 foreach ($path in @(
     $LauncherSource, $ProductStateSource, $ProductPolicySource, $ProductDialogsSource,
     $VaultContractsSource, $PasswordVaultSource, $CredentialWorkflowSource, $CredentialImportSource, $MigrationSource, $InstalledDataSource, $VaultDialogsSource,
-    $LoginAssistantSource, $SignInMigrationSource, $LoginDialogsSource, $ThemeSource, $LocalAutomationSource,
+    $LoginAssistantSource, $SignInMigrationSource, $LoginDialogsSource, $ThemeSource, $LocalAutomationSource, $LaunchRelaySource,
     $YoutubeProtectionSource, $IconSource, $Win32Manifest
 )) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
@@ -371,7 +372,8 @@ $compilerArguments = @(
     $SignInMigrationSource,
     $LoginDialogsSource,
     $ThemeSource,
-    $LocalAutomationSource
+    $LocalAutomationSource,
+    $LaunchRelaySource
 )
 & $CscPath @compilerArguments
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $LauncherPath -PathType Leaf)) {

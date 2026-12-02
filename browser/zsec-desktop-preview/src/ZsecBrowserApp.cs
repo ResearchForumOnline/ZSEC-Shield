@@ -23,16 +23,16 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyCompany("TalkToAI")]
 [assembly: AssemblyProduct("ZSEC Browser")]
 [assembly: AssemblyCopyright("Copyright 2026 TalkToAI")]
-[assembly: AssemblyVersion("0.3.36.0")]
-[assembly: AssemblyFileVersion("0.3.36.0")]
-[assembly: AssemblyInformationalVersion("0.3.36-community")]
+[assembly: AssemblyVersion("0.3.37.0")]
+[assembly: AssemblyFileVersion("0.3.37.0")]
+[assembly: AssemblyInformationalVersion("0.3.37-community")]
 
 namespace TalkToAI.ZsecBrowserPreview
 {
     internal static class Program
     {
         internal const string ProductName = "ZSEC Browser";
-        internal const string ProductVersion = "0.3.36";
+        internal const string ProductVersion = "0.3.37";
         internal const string DefaultStartPage = "https://talktoai.org/zero-browser/";
         internal const string NewTabUri = BrowserSession.NewTabUrl;
 
@@ -42,45 +42,10 @@ namespace TalkToAI.ZsecBrowserPreview
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            bool explicitDestination = args.Any(value =>
-                !String.IsNullOrWhiteSpace(value) &&
-                !value.StartsWith("--", StringComparison.Ordinal)
-            );
-            IList<string> destinations = ResolveDestinations(args, "brave");
-            string destination = destinations[0];
-            bool automationEnabled = args.Any(value => String.Equals(
-                value, "--enable-local-automation", StringComparison.OrdinalIgnoreCase));
             try
             {
-                bool runtimeNewTabTest = args.Any(value =>
-                    String.Equals(
-                        value,
-                        "--zsec-runtime-test=new-tab",
-                        StringComparison.OrdinalIgnoreCase
-                    )
-                );
-                BrowserWindow window = new BrowserWindow(
-                    destination,
-                    explicitDestination,
-                    runtimeNewTabTest,
-                    destinations.Skip(1),
-                    ValidateRuntimeTestRoot(args, runtimeNewTabTest)
-                );
-                BrowserLocalAutomationServer automation = null;
-                if (automationEnabled)
-                {
-                    string token = BrowserAutomationToken.CreateSessionToken();
-                    automation = new BrowserLocalAutomationServer(
-                        "zsec-browser-automation-" + Process.GetCurrentProcess().Id,
-                        token,
-                        window.HandleAutomationRequest
-                    );
-                    automation.Start();
-                    Console.Error.WriteLine("ZSEC_AUTOMATION_PIPE=zsec-browser-automation-" + Process.GetCurrentProcess().Id);
-                    Console.Error.WriteLine("ZSEC_AUTOMATION_TOKEN=" + token);
-                }
-                try { Application.Run(window); }
-                finally { if (automation != null) automation.Dispose(); }
+                bool runtimeNewTabTest = args.Contains("--zsec-runtime-test=new-tab", StringComparer.OrdinalIgnoreCase);
+                RunBrowser(args, runtimeNewTabTest, ValidateRuntimeTestRoot(args, runtimeNewTabTest));
             }
             catch (Exception exception)
             {
@@ -91,6 +56,58 @@ namespace TalkToAI.ZsecBrowserPreview
                     MessageBoxIcon.Error
                 );
             }
+        }
+
+        private static void RunBrowser(string[] args, bool runtimeNewTabTest, string isolatedRoot)
+        {
+            bool explicitDestination = args.Any(value =>
+                !String.IsNullOrWhiteSpace(value) && !value.StartsWith("--", StringComparison.Ordinal));
+            IList<string> destinations = ResolveDestinations(args, "brave");
+            bool automationEnabled = args.Contains("--enable-local-automation", StringComparer.OrdinalIgnoreCase);
+            using (var launch = runtimeNewTabTest ? null : new BrowserLaunchRelay(GetProductRoot(isolatedRoot)))
+            {
+                if (launch != null && !launch.IsPrimary)
+                {
+                    if (!launch.Forward(explicitDestination ? destinations : new string[0]))
+                    {
+                        MessageBox.Show("ZSEC Browser is already running. Use its notification-area icon to show the window.",
+                            ProductName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    return;
+                }
+
+                using (var window = new BrowserWindow(destinations[0], explicitDestination, runtimeNewTabTest,
+                    destinations.Skip(1), isolatedRoot))
+                {
+                    if (launch != null)
+                    {
+                        if (window.Handle == IntPtr.Zero)
+                            throw new InvalidOperationException("The browser window could not be created.");
+                        launch.Start(window.QueueLaunchRequest);
+                    }
+                    BrowserLocalAutomationServer automation = null;
+                    if (automationEnabled)
+                    {
+                        string token = BrowserAutomationToken.CreateSessionToken();
+                        automation = new BrowserLocalAutomationServer(
+                            "zsec-browser-automation-" + Process.GetCurrentProcess().Id,
+                            token,
+                            window.HandleAutomationRequest
+                        );
+                        automation.Start();
+                        Console.Error.WriteLine("ZSEC_AUTOMATION_PIPE=zsec-browser-automation-" + Process.GetCurrentProcess().Id);
+                        Console.Error.WriteLine("ZSEC_AUTOMATION_TOKEN=" + token);
+                    }
+                    try { Application.Run(window); }
+                    finally { if (automation != null) automation.Dispose(); }
+                }
+            }
+        }
+
+        internal static string GetProductRoot(string isolatedRoot)
+        {
+            return isolatedRoot ?? Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TalkToAI", ProductName);
         }
 
         private static string ValidateRuntimeTestRoot(string[] args, bool runtimeTest)
@@ -156,7 +173,8 @@ namespace TalkToAI.ZsecBrowserPreview
             foreach (string candidate in args.Where(value =>
                 !String.IsNullOrWhiteSpace(value) && !value.StartsWith("--", StringComparison.Ordinal)).Take(32))
             {
-                result.Add(ResolveDestination(new[] { candidate }, searchEngine));
+                string destination = ResolveDestination(new[] { candidate }, searchEngine);
+                if (!result.Contains(destination, StringComparer.Ordinal)) result.Add(destination);
             }
             if (result.Count == 0) result.Add(DefaultStartPage);
             return result;
@@ -240,18 +258,17 @@ namespace TalkToAI.ZsecBrowserPreview
             }
         }
 
-        internal void PlaceAt(Control anchor, int requestedHeight)
+        internal bool PlaceAt(Control anchor, int contentTop, int requestedHeight)
         {
             Rectangle source = anchor.RectangleToScreen(anchor.ClientRectangle);
             Rectangle workArea = Screen.FromRectangle(source).WorkingArea;
             int width = Math.Min(Math.Max(1, source.Width), workArea.Width);
             int left = Math.Max(workArea.Left, Math.Min(source.Left, workArea.Right - width));
-            int below = Math.Max(0, workArea.Bottom - source.Bottom);
-            int above = Math.Max(0, source.Top - workArea.Top);
-            bool placeBelow = requestedHeight <= below || below >= above;
-            int height = Math.Max(1, Math.Min(requestedHeight, placeBelow ? below : above));
-            int top = placeBelow ? source.Bottom : source.Top - height;
+            int top = Math.Max(contentTop, Math.Max(source.Bottom, workArea.Top));
+            int height = Math.Min(requestedHeight, workArea.Bottom - top);
+            if (height <= 0) return false;
             Bounds = new Rectangle(left, top, width, height);
+            return true;
         }
     }
 
@@ -600,6 +617,9 @@ namespace TalkToAI.ZsecBrowserPreview
         private readonly HashSet<WebView2> requestPolicyViews = new HashSet<WebView2>();
         private readonly System.Windows.Forms.Timer blockEvidenceTimer;
         private bool repairingGmail;
+        private readonly HashSet<WebView2> tabsReloadingWithoutCache = new HashSet<WebView2>();
+        private readonly HashSet<WebView2> checkingGmail = new HashSet<WebView2>();
+        private readonly HashSet<WebView2> gmailRetryAttempted = new HashSet<WebView2>();
         private readonly List<WebView2> browserViews;
         private readonly Dictionary<WebView2, string> youtubeScriptRegistrations;
         private sealed class AddressVisit
@@ -609,6 +629,8 @@ namespace TalkToAI.ZsecBrowserPreview
         }
 
         private readonly Dictionary<WebView2, AddressVisit> typedNavigationPending;
+        private readonly Dictionary<WebView2, string> pendingNavigations = new Dictionary<WebView2, string>();
+        private readonly Dictionary<WebView2, string> lastPageAddresses = new Dictionary<WebView2, string>();
         private readonly BrowserSession startupSession;
         private readonly bool hasStartupAddress;
         private bool startupTabsReady;
@@ -671,7 +693,6 @@ namespace TalkToAI.ZsecBrowserPreview
         private bool isClosing;
         private bool signInSetupRunning;
         private bool exitRequested;
-        private bool trayNoticeShown;
         private string productDataWarning;
         private string installedShieldsExtensionId = "unavailable";
         private string shieldsExtensionStatus = "verifying";
@@ -721,11 +742,7 @@ namespace TalkToAI.ZsecBrowserPreview
             hasStartupAddress = explicitDestination;
             additionalDestinations = (extraDestinations ?? Enumerable.Empty<string>()).Take(MaximumTabs - 1).ToList();
             applicationRoot = AppDomain.CurrentDomain.BaseDirectory;
-            productRoot = isolatedRuntimeRoot ?? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "TalkToAI",
-                "ZSEC Browser"
-            );
+            productRoot = Program.GetProductRoot(isolatedRuntimeRoot);
             vaultService = new BrowserVaultService(productRoot);
             productStore = new BrowserDataStore(productRoot);
             try
@@ -862,6 +879,8 @@ namespace TalkToAI.ZsecBrowserPreview
             navigation = new ToolStrip();
             navigation.Dock = DockStyle.Top;
             navigation.GripStyle = ToolStripGripStyle.Hidden;
+            navigation.LayoutStyle = ToolStripLayoutStyle.HorizontalStackWithOverflow;
+            navigation.CanOverflow = false;
             navigation.RenderMode = ToolStripRenderMode.Professional;
             navigation.Renderer = new ModernToolStripRenderer(HoverSurface, ElevatedSurface, theme.Border);
             navigation.BackColor = PanelBackground;
@@ -929,8 +948,8 @@ namespace TalkToAI.ZsecBrowserPreview
             {
                 addressSurface.ShowFocusCue = false;
                 addressSurface.Invalidate();
-                CheckAddressFocus();
             };
+            address.LostFocus += delegate { CheckAddressFocus(); };
             addressSurface.Controls.Add(address);
             addressHost = new ToolStripControlHost(addressSurface);
             addressHost.BackColor = PanelBackground;
@@ -964,9 +983,11 @@ namespace TalkToAI.ZsecBrowserPreview
                 shieldsButton,
                 menuButton
             });
-            navigation.Resize += delegate
+            navigation.Resize += delegate { LayoutNavigationToolbar(); };
+            Shown += delegate { LayoutNavigationToolbar(); };
+            navigation.ItemClicked += delegate(object sender, ToolStripItemClickedEventArgs args)
             {
-                LayoutNavigationToolbar();
+                if (args.ClickedItem != addressHost) DismissAddressEdit();
             };
 
             tabs = new DarkTabControl();
@@ -996,6 +1017,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 UpdateWindowTitle(tabs.SelectedTab == null ? "New tab" : tabs.SelectedTab.Text);
                 PositionNewTabButton();
                 WebView2 selected = ActiveView;
+                QueueGmailConnectionCheck(selected);
                 SetFullScreen(
                     selected != null &&
                     selected.CoreWebView2 != null &&
@@ -1021,6 +1043,7 @@ namespace TalkToAI.ZsecBrowserPreview
             newTabButton.Size = new Size(38, 30);
             newTabButton.AccessibleName = "New tab";
             newTabButton.AccessibleDescription = "Open a protected local new tab (Ctrl+T)";
+            newTabButton.MouseDown += delegate { DismissAddressEdit(); };
             newTabButton.Click += async delegate { await CreateNewTabCommandAsync("tab_strip"); };
             tabHost.Controls.Add(newTabButton);
             newTabButton.BringToFront();
@@ -1115,6 +1138,60 @@ namespace TalkToAI.ZsecBrowserPreview
                 }
                 return tabs.SelectedTab.Controls[0] as WebView2;
             }
+        }
+
+        internal bool QueueLaunchRequest(string[] urls)
+        {
+            if (!IsHandleCreated || IsDisposed || isClosing) return false;
+            try
+            {
+                BeginInvoke(new Action(async delegate
+                {
+                    if (isClosing) return;
+                    RestoreFromTray();
+                    if (urls.Length == 0) return;
+
+                    try
+                    {
+                        await environmentReady.Task;
+                        if (isClosing) return;
+                        await tabMutationGate.WaitAsync();
+                        try
+                        {
+                            foreach (string url in urls)
+                            {
+                                if (isClosing) return;
+                                if (ReuseOpenTab(url, true)) continue;
+                                if (tabs.TabPages.Count >= MaximumTabs)
+                                {
+                                    runtimeStatus.Text = "Close a tab before opening another link.";
+                                    return;
+                                }
+                                await CreateTab(url, true);
+                            }
+                        }
+                        finally { tabMutationGate.Release(); }
+                    }
+                    catch (Exception exception) when (exception is COMException ||
+                        exception is InvalidOperationException || exception is OperationCanceledException)
+                    {
+                        if (!isClosing) runtimeStatus.Text = "Could not open the incoming link.";
+                    }
+                }));
+                return true;
+            }
+            catch (InvalidOperationException) { return false; }
+        }
+
+        private bool ReuseOpenTab(string url, bool select)
+        {
+            WebView2 existing = browserViews.FirstOrDefault(view =>
+                String.Equals(view.Source?.AbsoluteUri, url, StringComparison.Ordinal) ||
+                (pendingNavigations.TryGetValue(view, out string pending) &&
+                    String.Equals(pending, url, StringComparison.Ordinal)));
+            if (!(existing?.Parent is TabPage page)) return false;
+            if (select) tabs.SelectedTab = page;
+            return true;
         }
 
         internal BrowserAutomationResponse HandleAutomationRequest(BrowserAutomationRequest request)
@@ -1231,24 +1308,25 @@ namespace TalkToAI.ZsecBrowserPreview
         {
             if (navigation == null || addressHost == null || highRiskButton == null) return;
 
-            highRiskButton.Text = BrowserToolbarLayout.NativeGuardLabel(
-                highRiskMode,
-                navigation.ClientSize.Width
-            );
-            highRiskButton.Width = ToolbarTextButtonWidth(highRiskButton);
-            shieldsButton.Width = ToolbarTextButtonWidth(shieldsButton);
-
-            int fixedWidth = navigation.Padding.Horizontal + addressHost.Margin.Horizontal;
-            foreach (ToolStripItem item in navigation.Items)
+            navigation.SuspendLayout();
+            try
             {
-                if (Object.ReferenceEquals(item, addressHost)) continue;
-                fixedWidth += item.Width + item.Margin.Horizontal;
+                int width = navigation.ClientSize.Width;
+                highRiskButton.Text = BrowserToolbarLayout.NativeGuardLabel(highRiskMode, width);
+                highRiskButton.Width = ToolbarTextButtonWidth(highRiskButton);
+                shieldsButton.Width = ToolbarTextButtonWidth(shieldsButton);
+
+                // Allow for the ToolStrip's own layout insets after DPI scaling.
+                int fixedWidth = navigation.Padding.Horizontal + addressHost.Margin.Horizontal + 12;
+                foreach (ToolStripItem item in navigation.Items)
+                {
+                    if (item != addressHost) fixedWidth += item.Width + item.Margin.Horizontal;
+                }
+                int addressWidth = BrowserToolbarLayout.AddressWidth(width, fixedWidth);
+                addressHost.Width = addressWidth;
+                addressSurface.Width = addressWidth;
             }
-            addressHost.Width = BrowserToolbarLayout.AddressWidth(
-                navigation.ClientSize.Width,
-                fixedWidth
-            );
-            addressSurface.Width = addressHost.Width;
+            finally { navigation.ResumeLayout(true); }
         }
 
         private ContextMenuStrip BuildMainMenu()
@@ -1271,7 +1349,7 @@ namespace TalkToAI.ZsecBrowserPreview
             menu.Items.Add(MenuItem("Duplicate this tab", "", async delegate { await DuplicateActiveTabAsync(); }));
             menu.Items.Add(MenuItem("Reopen closed tab", "Ctrl+Shift+T", async delegate { await ReopenClosedTabAsync(); }));
             menu.Items.Add(MenuItem("Bookmark this page", "Ctrl+D", AddActiveBookmark));
-            menu.Items.Add(MenuItem("Hard reload this page", "Ctrl+Shift+R", async delegate
+            menu.Items.Add(MenuItem("Reload without cache", "Ctrl+Shift+R", async delegate
             {
                 await HardReloadAsync();
             }));
@@ -1969,28 +2047,28 @@ namespace TalkToAI.ZsecBrowserPreview
         {
             if (isClosing || hiddenInTray) return;
             SaveCurrentSession();
+            DismissAddressEdit();
             hiddenInTray = true;
             trayIcon.Visible = true;
+            // Changing ShowInTaskbar recreates this HWND and can orphan the visible WebView.
+            // A hidden top-level window already disappears from the taskbar.
             Hide();
-            ShowInTaskbar = false;
-            if (!trayNoticeShown)
-            {
-                trayNoticeShown = true;
-                trayIcon.BalloonTipTitle = "ZSEC Browser is still running";
-                trayIcon.BalloonTipText = "Use the notification-area menu to restore or exit cleanly.";
-                trayIcon.ShowBalloonTip(3500);
-            }
         }
 
         private void RestoreFromTray()
         {
             if (isClosing) return;
-            if (hiddenInTray || WindowState == FormWindowState.Minimized)
+            bool restoring = hiddenInTray || WindowState == FormWindowState.Minimized;
+            hiddenInTray = false;
+            if (restoring)
             {
-                hiddenInTray = false;
-                ShowInTaskbar = true;
                 WindowState = lastVisibleWindowState;
                 Show();
+                LayoutNavigationToolbar();
+                var view = ActiveView;
+                view?.Invalidate(true);
+                tabs.Invalidate();
+                QueueGmailConnectionCheck(view);
             }
             Activate();
             BringToFront();
@@ -2027,8 +2105,11 @@ namespace TalkToAI.ZsecBrowserPreview
             productData.LastSession = new BrowserSession
             {
                 Tabs = tabs.TabPages.Cast<TabPage>()
-                    .Select(page => page.Controls.OfType<WebView2>().FirstOrDefault()?.Source?.AbsoluteUri)
-                    .ToList(),
+                    .Select(page =>
+                    {
+                        var view = page.Controls.OfType<WebView2>().FirstOrDefault();
+                        return view != null && lastPageAddresses.TryGetValue(view, out string url) ? url : null;
+                    }).ToList(),
                 SelectedIndex = tabs.SelectedIndex
             };
             try
@@ -2139,7 +2220,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 view.CoreWebView2.IsMuted = !view.CoreWebView2.IsMuted;
         }
 
-        private void ShowTabAudioMenu(TabPage page, Point location)
+        private void ShowTabMenu(TabPage page, Point location)
         {
             var view = page.Controls.OfType<WebView2>().FirstOrDefault();
             var menu = new ContextMenuStrip();
@@ -2147,6 +2228,9 @@ namespace TalkToAI.ZsecBrowserPreview
             var item = MenuItem("Mute tab", "", delegate { ToggleTabAudio(view); });
             SetMuteMenuState(item, view);
             menu.Items.Add(item);
+            var reload = MenuItem("Reload without cache", "", async delegate { await ReloadWithoutCacheAsync(view); });
+            reload.Enabled = view?.CoreWebView2 != null && !tabsReloadingWithoutCache.Contains(view);
+            menu.Items.Add(reload);
             // ToolStrip finishes dispatching the click after Closed returns.
             menu.Closed += delegate { BeginInvoke(new Action(menu.Dispose)); };
             menu.Show(tabs, location);
@@ -2157,9 +2241,11 @@ namespace TalkToAI.ZsecBrowserPreview
             for (int index = 0; index < tabs.TabPages.Count; index++)
             {
                 Rectangle bounds = tabs.GetTabRect(index);
-                if (args.Button == MouseButtons.Right && bounds.Contains(args.Location))
+                if (!bounds.Contains(args.Location)) continue;
+                DismissAddressEdit();
+                if (args.Button == MouseButtons.Right)
                 {
-                    ShowTabAudioMenu(tabs.TabPages[index], args.Location);
+                    ShowTabMenu(tabs.TabPages[index], args.Location);
                     return;
                 }
                 bool closeClick = args.Button == MouseButtons.Left && GetTabCloseBounds(bounds).Contains(args.Location);
@@ -2225,7 +2311,8 @@ namespace TalkToAI.ZsecBrowserPreview
                     {
                         await CreateTab(startupSession.Tabs[i], i == selected);
                     }
-                    if (hasStartupAddress) await CreateTab(initialDestination, true);
+                    if (hasStartupAddress && !ReuseOpenTab(initialDestination, true))
+                        await CreateTab(initialDestination, true);
                 }
                 else
                 {
@@ -2233,7 +2320,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 }
                 foreach (string additionalDestination in additionalDestinations)
                 {
-                    await CreateTab(additionalDestination, false);
+                    if (!ReuseOpenTab(additionalDestination, false)) await CreateTab(additionalDestination, false);
                 }
                 startupTabsReady = true;
                 if (hiddenInTray) SaveCurrentSession();
@@ -2626,6 +2713,7 @@ namespace TalkToAI.ZsecBrowserPreview
             effectiveTrackingPrevention = core.Profile.PreferredTrackingPreventionLevel
                 .ToString()
                 .ToLowerInvariant();
+            await core.AddScriptToExecuteOnDocumentCreatedAsync(BrowserGmailRecovery.InstallObserver);
             await EnsureShieldsExtensionAsync(core.Profile);
             if (productData.Settings.BlockYoutubeAds)
             {
@@ -2646,6 +2734,14 @@ namespace TalkToAI.ZsecBrowserPreview
             };
 
             ulong latestNavigation = 0;
+            view.GotFocus += delegate { DismissAddressEdit(); };
+            view.Disposed += delegate
+            {
+                pendingNavigations.Remove(view);
+                lastPageAddresses.Remove(view);
+                gmailRetryAttempted.Remove(view);
+                checkingGmail.Remove(view);
+            };
             core.NavigationStarting += delegate(object sender, CoreWebView2NavigationStartingEventArgs args)
             {
                 latestNavigation = args.NavigationId;
@@ -2690,6 +2786,7 @@ namespace TalkToAI.ZsecBrowserPreview
             view.Disposed += delegate { ClearMediaAccess(view); };
             core.SourceChanged += delegate
             {
+                lastPageAddresses[view] = view.Source?.AbsoluteUri;
                 if (view == ActiveView)
                 {
                     if (!address.Focused && !addressEditing) UpdateAddressFromActiveView();
@@ -2729,6 +2826,8 @@ namespace TalkToAI.ZsecBrowserPreview
                     typedNavigationPending.Remove(view);
                 }
                 if (!latest) return;
+                pendingNavigations.Remove(view);
+                if (!BrowserRequestPolicy.IsGmailInbox(view.Source)) gmailRetryAttempted.Remove(view);
                 // WebView2 reports ConnectionAborted even when a document with a successful HTTP
                 // response deliberately stops the load. A superseded navigation also ends early.
                 bool receivedPage = args.WebErrorStatus == CoreWebView2WebErrorStatus.ConnectionAborted &&
@@ -2756,7 +2855,11 @@ namespace TalkToAI.ZsecBrowserPreview
                 lastNavigationHttps = view.Source != null &&
                     String.Equals(view.Source.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase);
                 TryRecordHistory(view, core.DocumentTitle, typedUrl);
-                if (view == ActiveView) UpdateBookmarkButton();
+                if (view == ActiveView)
+                {
+                    UpdateBookmarkButton();
+                    QueueGmailConnectionCheck(view);
+                }
                 if (view.Source != null && String.Equals(
                     view.Source.Host,
                     "newtab.zsec.local",
@@ -2899,10 +3002,22 @@ namespace TalkToAI.ZsecBrowserPreview
                     }
                 }));
             };
-            core.ProcessFailed += delegate
+            core.ProcessFailed += delegate(object sender, CoreWebView2ProcessFailedEventArgs args)
             {
-                protectionPulse.Active = false;
-                runtimeStatus.Text = "Renderer/runtime failure detected - reload this tab";
+                if (view != ActiveView) return;
+                switch (args.ProcessFailedKind)
+                {
+                    case CoreWebView2ProcessFailedKind.BrowserProcessExited:
+                        runtimeStatus.Text = "Browser engine closed. Exit ZSEC Browser and reopen it to restore the session.";
+                        break;
+                    case CoreWebView2ProcessFailedKind.RenderProcessExited:
+                        protectionPulse.Active = false;
+                        runtimeStatus.Text = "This tab stopped. Press Ctrl+R to reload it.";
+                        break;
+                    case CoreWebView2ProcessFailedKind.RenderProcessUnresponsive:
+                        runtimeStatus.Text = "This tab is not responding. You can switch tabs or retry.";
+                        break;
+                }
             };
         }
 
@@ -3768,11 +3883,61 @@ namespace TalkToAI.ZsecBrowserPreview
             finally { tabMutationGate.Release(); }
         }
 
-        private async Task RepairGmailAsync()
+        private void QueueGmailConnectionCheck(WebView2 view)
         {
-            WebView2 view = ActiveView;
+            if (!CanCheckGmail(view) || gmailRetryAttempted.Contains(view) || !checkingGmail.Add(view)) return;
+            BeginInvoke(new Action(async delegate
+            {
+                try
+                {
+                    // Give Gmail time to start up and require two consistent observations.
+                    bool previous = false;
+                    for (int attempt = 0; attempt < 7; attempt++)
+                    {
+                        await Task.Delay(1700);
+                        if (!CanCheckGmail(view)) return;
+                        bool disconnected = await GmailNeedsRetryAsync(view);
+                        if (previous && disconnected && gmailRetryAttempted.Add(view))
+                        {
+                            await ReconnectGmailAsync(view, false);
+                            return;
+                        }
+                        previous = disconnected;
+                    }
+                }
+                finally { checkingGmail.Remove(view); }
+            }));
+        }
+
+        private bool CanCheckGmail(WebView2 view)
+        {
+            return !isClosing && !highRiskMode && !repairingGmail && Visible && !hiddenInTray &&
+                WindowState != FormWindowState.Minimized && !address.Focused &&
+                view != null && view == ActiveView && !view.IsDisposed && view.CoreWebView2 != null &&
+                !tabsReloadingWithoutCache.Contains(view) && BrowserRequestPolicy.IsGmailInbox(view.Source);
+        }
+
+        private async Task<bool> GmailNeedsRetryAsync(WebView2 view)
+        {
+            if (!CanCheckGmail(view)) return false;
+            try
+            {
+                string safe = await view.ExecuteScriptAsync(BrowserGmailRecovery.Check);
+                return CanCheckGmail(view) && safe == "true";
+            }
+            catch (COMException) { return false; }
+            catch (InvalidOperationException) { return false; }
+        }
+
+        private Task RepairGmailAsync()
+        {
+            return ReconnectGmailAsync(ActiveView, true);
+        }
+
+        private async Task ReconnectGmailAsync(WebView2 view, bool showReport)
+        {
             if (repairingGmail || !BrowserRequestPolicy.IsGmailInbox(view?.Source) ||
-                view.CoreWebView2 == null) return;
+                view.CoreWebView2 == null || !tabsReloadingWithoutCache.Add(view)) return;
 
             repairingGmail = true;
             var core = view.CoreWebView2;
@@ -3829,14 +3994,20 @@ namespace TalkToAI.ZsecBrowserPreview
                 runtimeStatus.Text = "Reconnecting Gmail with a fresh reload…";
                 try
                 {
-                    receiver = core.GetDevToolsProtocolEventReceiver("Network.loadingFailed");
-                    receiver.DevToolsProtocolEventReceived += failed;
-                    await core.CallDevToolsProtocolMethodAsync("Network.enable", "{}");
-                    reporting = true;
+                    if (showReport)
+                    {
+                        receiver = core.GetDevToolsProtocolEventReceiver("Network.loadingFailed");
+                        receiver.DevToolsProtocolEventReceived += failed;
+                        await core.CallDevToolsProtocolMethodAsync("Network.enable", "{}");
+                        reporting = true;
+                    }
                     if (stop.IsCancellationRequested) return;
                     await core.CallDevToolsProtocolMethodAsync("Network.setBypassServiceWorker", "{\"bypass\":true}");
                     workerBypassed = true;
                     if (stop.IsCancellationRequested) return;
+                    if (!showReport && (!Visible || hiddenInTray || view != ActiveView || address.Focused ||
+                        await view.ExecuteScriptAsync(BrowserGmailRecovery.Check) != "true" ||
+                        stop.IsCancellationRequested || view != ActiveView || !Visible || address.Focused)) return;
                     reloadSent = true;
                     await core.CallDevToolsProtocolMethodAsync("Page.reload", "{\"ignoreCache\":true}");
                     await Task.Delay(TimeSpan.FromSeconds(7), stop.Token);
@@ -3845,7 +4016,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 catch (Exception error) when (error is COMException || error is InvalidOperationException ||
                     error is NotImplementedException)
                 {
-                    if (!stop.IsCancellationRequested && !isClosing && view == ActiveView) view.Reload();
+                    if (showReport && !stop.IsCancellationRequested && !isClosing && view == ActiveView) view.Reload();
                 }
                 finally
                 {
@@ -3865,8 +4036,9 @@ namespace TalkToAI.ZsecBrowserPreview
                             error is NotImplementedException) { }
                     }
                     repairingGmail = false;
+                    tabsReloadingWithoutCache.Remove(view);
                 }
-                if (!isClosing && !stop.IsCancellationRequested && view == ActiveView &&
+                if (showReport && !isClosing && !stop.IsCancellationRequested && view == ActiveView &&
                     BrowserRequestPolicy.IsGmailInbox(view.Source))
                 {
                     string summary = documentStatus > 0 ? "Gmail document HTTP status " + documentStatus :
@@ -3882,19 +4054,75 @@ namespace TalkToAI.ZsecBrowserPreview
             }
         }
 
-        private async Task HardReloadAsync()
+        private Task HardReloadAsync()
         {
-            WebView2 view = ActiveView;
-            if (view == null || view.CoreWebView2 == null) return;
+            return ReloadWithoutCacheAsync(ActiveView);
+        }
+
+        private async Task ReloadWithoutCacheAsync(WebView2 view)
+        {
+            if (view == null || view.IsDisposed || view.CoreWebView2 == null ||
+                !tabsReloadingWithoutCache.Add(view)) return;
+
+            var core = view.CoreWebView2;
+            Uri page = view.Source;
+            var complete = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            ulong? reloadId = null;
+            bool reloadIssued = false;
+            EventHandler<CoreWebView2NavigationStartingEventArgs> started = delegate(object sender,
+                CoreWebView2NavigationStartingEventArgs args)
+            {
+                if (reloadIssued && args.NavigationKind == CoreWebView2NavigationKind.Reload)
+                    reloadId = args.NavigationId;
+                else if (!reloadId.HasValue || reloadId.Value != args.NavigationId)
+                    complete.TrySetResult(false);
+            };
+            EventHandler<CoreWebView2NavigationCompletedEventArgs> finished = delegate(object sender,
+                CoreWebView2NavigationCompletedEventArgs args)
+            {
+                if (reloadId == args.NavigationId) complete.TrySetResult(args.IsSuccess);
+            };
+            EventHandler closed = delegate { complete.TrySetResult(false); };
+            core.NavigationStarting += started;
+            core.NavigationCompleted += finished;
+            view.Disposed += closed;
+
+            bool bypassed = false;
             try
             {
-                await view.CoreWebView2.CallDevToolsProtocolMethodAsync("Page.reload", "{\"ignoreCache\":true}");
+                // WebView2 shares the HTTP cache across the profile. Bypass cache and the
+                // service worker in this WebView only during the user-requested reload.
+                await core.CallDevToolsProtocolMethodAsync("Network.setBypassServiceWorker", "{\"bypass\":true}");
+                bypassed = true;
+                if (complete.Task.IsCompleted || isClosing || view.IsDisposed || !Equals(page, view.Source)) return;
+                reloadIssued = true;
+                await core.CallDevToolsProtocolMethodAsync("Page.reload", "{\"ignoreCache\":true}");
+                await Task.WhenAny(complete.Task, Task.Delay(10000));
             }
             catch (Exception exception) when (exception is COMException ||
                 exception is InvalidOperationException || exception is NotImplementedException)
             {
-                if (view.IsDisposed || view.CoreWebView2 == null) return;
-                view.Reload();
+                if (!complete.Task.IsCompleted && !isClosing && !view.IsDisposed && Equals(page, view.Source))
+                {
+                    if (view == ActiveView) runtimeStatus.Text = "Fresh reload unavailable. Reloading normally.";
+                    view.Reload();
+                }
+            }
+            finally
+            {
+                if (!view.IsDisposed)
+                {
+                    core.NavigationStarting -= started;
+                    core.NavigationCompleted -= finished;
+                    view.Disposed -= closed;
+                    if (bypassed)
+                    {
+                        try { await core.CallDevToolsProtocolMethodAsync("Network.setBypassServiceWorker", "{\"bypass\":false}"); }
+                        catch (Exception exception) when (exception is COMException ||
+                            exception is InvalidOperationException || exception is NotImplementedException) { }
+                    }
+                }
+                tabsReloadingWithoutCache.Remove(view);
             }
         }
 
@@ -4049,6 +4277,12 @@ namespace TalkToAI.ZsecBrowserPreview
                 address.SelectAll();
                 return true;
             }
+            if (keyData == Keys.Tab && address.Focused && ActiveView != null)
+            {
+                DismissAddressEdit();
+                ActiveView.Focus();
+                return true;
+            }
             if (keyData == (Keys.Control | Keys.Tab))
             {
                 SelectRelativeTab(1);
@@ -4118,6 +4352,7 @@ namespace TalkToAI.ZsecBrowserPreview
             int current = Math.Max(0, tabs.SelectedIndex);
             int next = (current + delta + tabs.TabPages.Count) % tabs.TabPages.Count;
             tabs.SelectedIndex = next;
+            ActiveView?.Focus();
         }
 
         private void Navigate(string destination)
@@ -4137,6 +4372,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 ShowBlockedNotice("ZSEC blocked the requested address.");
                 return;
             }
+            pendingNavigations[view] = destination;
             view.CoreWebView2.Navigate(destination);
         }
 
@@ -4319,10 +4555,25 @@ namespace TalkToAI.ZsecBrowserPreview
             }));
         }
 
+        private void DismissAddressEdit()
+        {
+            if (!addressEditing && !addressSuggestionPopup.Visible) return;
+            UpdateAddressFromActiveView();
+            addressSurface.ShowFocusCue = false;
+            addressSurface.Invalidate();
+        }
+
+        private bool PlaceAddressSuggestions()
+        {
+            if (!Visible || WindowState == FormWindowState.Minimized || isFullScreen) return false;
+            int contentTop = tabs.PointToScreen(tabs.DisplayRectangle.Location).Y;
+            return addressSuggestionPopup.PlaceAt(addressSurface, contentTop, addressSuggestionHeight);
+        }
+
         private void PositionAddressSuggestions()
         {
-            if (addressSuggestionPopup.Visible)
-                addressSuggestionPopup.PlaceAt(addressSurface, addressSuggestionHeight);
+            if (addressSuggestionPopup.Visible && !PlaceAddressSuggestions())
+                addressSuggestionPopup.Hide();
         }
 
         private void RefreshAddressSuggestions(bool fromInput = false)
@@ -4351,8 +4602,8 @@ namespace TalkToAI.ZsecBrowserPreview
             finally { addressSuggestions.EndUpdate(); }
 
             addressSuggestionHeight = 4 + results.Length * (addressSuggestions.ItemHeight + 2);
-            addressSuggestionPopup.PlaceAt(addressSurface, addressSuggestionHeight);
-            if (!addressSuggestionPopup.Visible) addressSuggestionPopup.Show(this);
+            if (!PlaceAddressSuggestions()) addressSuggestionPopup.Hide();
+            else if (!addressSuggestionPopup.Visible) addressSuggestionPopup.Show(this);
         }
 
         private static bool IsSameSite(string first, string second)
