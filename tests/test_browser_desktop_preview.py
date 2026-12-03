@@ -39,9 +39,9 @@ def test_desktop_preview_is_a_truthful_webview2_shell() -> None:
     assert "signed_zsec_binary = $false" in installer
     assert "not" in readme.lower() and "chromium fork" in readme.lower()
     assert "unsigned" in readme.lower() and "Community" in readme
-    assert 'internal const string ProductVersion = "0.3.37"' in app
-    assert '$ProductVersion = "0.3.37"' in build
-    assert '$ProductVersion = "0.3.37"' in installer
+    assert 'internal const string ProductVersion = "0.3.38"' in app
+    assert '$ProductVersion = "0.3.38"' in build
+    assert '$ProductVersion = "0.3.38"' in installer
 
 
 def test_desktop_preview_preserves_browser_security_controls() -> None:
@@ -104,7 +104,7 @@ def test_page_requested_windows_fail_closed_before_approved_oauth_window_assignm
     assert "args.NewWindow" not in handler[denied_start:denied_end]
     assert "args.GetDeferral()" in handler
     assert handler.index("args.GetDeferral()") < handler.index("BeginInvoke", denied_end)
-    assert "await CreateTab(requestedUri, true, navigate: false)" in handler
+    assert "await CreateTab(requestedUri, true, navigate: false, privateMode: privateMode)" in handler
     assert "args.NewWindow = popupView.CoreWebView2;" in handler
     assert handler.count("popupDeferral.Complete();") == 2
     assert "finally" in handler
@@ -421,7 +421,7 @@ def test_desktop_tabs_popups_and_modern_controls_are_wired() -> None:
     assert "PositionNewTabButton()" in app
     assert "RoundedActionButton" in app
     assert "args.Handled = true;" in app
-    assert "await CreateTab(requestedUri, true, navigate: false)" in app
+    assert "await CreateTab(requestedUri, true, navigate: false, privateMode: privateMode)" in app
     assert "args.NewWindow = popupView.CoreWebView2;" in app
     assert "popupDeferral.Complete();" in app
     assert "args.IsUserInitiated" in app

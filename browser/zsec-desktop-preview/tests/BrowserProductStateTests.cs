@@ -1064,6 +1064,21 @@ internal static class BrowserProductStateTests
             "Unknown search providers must fail to the reviewed default."
         );
         Assert(BrowserSearchProviders.All.Count() == 7, "Search provider catalogue drifted.");
+        string shortcut;
+        Assert(
+            BrowserSearchProviders.TryBuildShortcut("@GOOGLE\twebview2 site:learn.microsoft.com & pdf", out shortcut) &&
+                shortcut == "https://www.google.com/search?q=webview2%20site%3Alearn.microsoft.com%20%26%20pdf",
+            "Google shortcuts must preserve operators and special characters in the query."
+        );
+        Assert(
+            BrowserSearchProviders.TryBuildShortcut("@brave   file format  ", out shortcut) &&
+                shortcut == "https://search.brave.com/search?q=file%20format",
+            "Brave shortcuts must trim surrounding whitespace."
+        );
+        Assert(!BrowserSearchProviders.TryBuildShortcut("@google  ", out shortcut),
+            "An empty search must not trigger a shortcut.");
+        Assert(!BrowserSearchProviders.TryBuildShortcut("@unknown query", out shortcut),
+            "Unknown shortcuts must be treated as ordinary input.");
     }
 
     private static void TestMicrophoneOrigins()

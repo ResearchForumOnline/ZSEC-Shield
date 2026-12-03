@@ -143,7 +143,8 @@
           "path": "browser/zsec-desktop-preview/src/ZsecBrowserApp.cs",
           "contains": [
             "Allow this download?",
-            "ZSEC does not automatically open downloaded files.",
+            "args.Cancel = true;",
+            "args.Handled = false;",
             "GetAvailableDownloadPath"
           ]
         }

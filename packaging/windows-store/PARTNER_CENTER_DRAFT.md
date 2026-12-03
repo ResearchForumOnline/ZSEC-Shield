@@ -174,7 +174,7 @@ Desktop `PNG`, minimum `1366x768`, maximum `50 MB`; plan: `5` screenshots.
 
 ## ZSEC Browser
 
-Source version: `0.3.37`
+Source version: `0.3.38`
 Listing language: `en-US`
 Suggested category: `Productivity`
 
@@ -194,12 +194,14 @@ A user-operated local encrypted password vault supports explicit add, edit, impo
 
 ZSEC adds no account, advertising, analytics, browsing-history upload, vault sync, crash-upload, or remote-control endpoint. Browsing still sends normal requests to Microsoft WebView2 services and the third-party websites the user chooses, subject to those providers' privacy terms.
 
-Version 0.3.37 preserves the live page when you minimize or restore ZSEC. A second launch shows the existing browser window. The address suggestions leave the tab strip clear, and you can click a tab or the page to finish editing. In Standard mode a persistent Gmail disconnect can trigger one automatic retry before you interact with the inbox. Right-click a tab and choose Reload without cache to fetch a fresh copy.
+Version 0.3.38 adds a Downloads button and Ctrl+J for transfer progress. The address bar supports @google for a one-off Google search. Open a private tab with Ctrl+Shift+N to browse with separate site data and Brave Search as the default. Print page is now available in the main menu.
 
 ### Product features
 
 - Microsoft Evergreen WebView2 runtime with an isolated local ZSEC profile
-- Managed tabs, bookmarks, bounded history, search, fullscreen, downloads, and tray controls
+- Managed tabs, bookmarks, bounded history, search, fullscreen, and tray controls
+- Download progress and transfer controls available from the toolbar or Ctrl+J
+- InPrivate tabs with Brave Search by default and a Google search shortcut
 - Reopen up to ten recently closed web tabs within this session; privacy controls erase the recovery list
 - Reviewed Browser Shields request rules and native tracking-link cleanup
 - Microsoft Balanced tracking prevention and camera and microphone prompts scoped to the active HTTPS site
@@ -244,15 +246,15 @@ No credentials required for core review. Launch and test public HTTPS navigation
 
 ### Supporting internal certification detail
 
-Version 0.3.37 preserves the live page when you minimize or restore ZSEC. A second launch shows the existing browser window. The address suggestions leave the tab strip clear, and you can click a tab or the page to finish editing. In Standard mode a persistent Gmail disconnect can trigger one automatic retry before you interact with the inbox. Right-click a tab and choose Reload without cache to fetch a fresh copy.
+Version 0.3.38 adds a Downloads button and Ctrl+J for transfer progress. The address bar supports @google for a one-off Google search. Open a private tab with Ctrl+Shift+N to browse with separate site data and Brave Search as the default. Print page is now available in the main menu.
 
 Test account required: **No**
 
 ### Certification tester steps
 
 1. Install the Store-signed candidate on a clean supported Windows 10 or Windows 11 x64 VM with the Microsoft Evergreen WebView2 runtime available, then launch ZSEC Browser from Start.
-2. Confirm the local new-tab page loads, the protection status becomes evidence-led, and a normal public HTTPS address can be opened without any ZSEC sign-in.
-3. Open two additional tabs, switch among them, close one, and verify back, forward, reload, address search, and fullscreen controls.
+2. Confirm the local new-tab page and public HTTPS navigation work without ZSEC sign-in. Open a private tab with Ctrl+Shift+N. Check that the default search uses Brave Search and @google followed by a query opens Google.
+3. Open two additional tabs and verify switching, closing, back, forward, reload and fullscreen. Approve an HTTPS test download. Use Ctrl+J to confirm progress and verify the file saves to the selected folder.
 4. With a tab open, minimize to the notification area and launch ZSEC again. Verify that the original window shows its live page. Open the same HTTPS link twice and verify one tab is selected. Type an address with suggestions visible, then click a tab or the page and check that the first click works.
 5. Open two tabs and select the second. Close the window and restore it from the notification area. Choose Exit ZSEC Browser, launch again, and verify both tab addresses and the selection return.
 6. Close a normal HTTPS tab, then choose Reopen closed tab or Ctrl+Shift+T. Verify the URL reopens through current protections. Clear history, disable history or enable High-Risk mode and confirm closed-tab recovery is unavailable. Restart and confirm this session-only list is empty.

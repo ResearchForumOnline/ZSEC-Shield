@@ -1,10 +1,12 @@
-# ZSEC Browser 0.3.37 source candidate
+# ZSEC Browser 0.3.38 source candidate
 
 Choose **Import from another browser** in the menu to preview and select bookmarks or recent history from Brave, Chrome, Edge or Firefox. Close the source browser if its database is busy. The import screen also accepts bookmarks HTML and history JSON. Use **Open as tabs** to open the selected bookmark or tab addresses in new tabs. Password CSV import lives in **Passwords**.
 
 In Standard mode, ZSEC retries a visible Gmail inbox once when a disconnect banner persists before you interact with the page. It skips a page with an open editor. For a manual retry and connection report, choose **Repair Gmail connection** from the browser menu to reload it from the network with a temporary service worker bypass. The local report shows the document HTTP status and browser network error codes. It contains no inbox contents or account details.
 
-Current source prepares package **0.3.37.0** with scoped compatibility for Gmail and ChatGPT, **Reload without cache** (Ctrl+Shift+R), **Search open tabs** (Ctrl+Shift+A) and **Duplicate this tab**. Address suggestions open below the tab strip. Click another tab or the page to leave address entry. The browser also includes separate camera and microphone prompts for the active HTTPS site in Standard mode and a local address suggestion list. Use Ctrl+L to see recent addresses, type part of a site or title, and choose a result with the arrow keys or mouse. The browser remembers a typed address across redirects and restarts when history is enabled. ZSEC Browser has no ZSEC account gate.
+Current source prepares package **0.3.38.0**. Open **Downloads** from the toolbar or with Ctrl+J to view transfers. Use **Address bar search** in the main menu to choose a regular-tab search engine. Enter **@google**, a space and your query to search with Google once. Ctrl+Shift+N opens a private tab with a separate temporary profile and Brave Search as its default. Private tabs are excluded from history, address suggestions and session restore. Files you save and bookmarks you add stay on your device.
+
+ZSEC can restore your regular browsing session from the system tray. Right-click a tab for **Reload without cache**. Use Ctrl+Shift+A to search open tabs and Ctrl+L to focus the address bar. When history is enabled, ZSEC remembers typed addresses across redirects and restarts. ZSEC Browser has no ZSEC account gate.
 
 The Store-signed 0.3.35.0 package was verified on Windows on 2 December 2026. See the [historical 0.3.28 package record](https://github.com/ResearchForumOnline/ZSEC-Shield/blob/main/docs/releases/ZSEC_BROWSER_0.3.28.md)
 for its exact package hash and remaining test limits.
@@ -52,6 +54,8 @@ Store installer.
   link-cleaning rules and a bounded YouTube UI assist. Acceptable Ads is not
   bundled. The native shell independently removes 21 selected tracking parameters.
 - Microsoft Balanced tracking prevention is explicitly enabled and read back.
+- Private tabs use WebView2 InPrivate profiles. The native request policy applies,
+  and ZSEC turns off password save and fill for private pages.
 - Standard mode intercepts only requests that can match native tracker or YouTube rules. High-Risk mode intercepts all URLs. Both modes cover every WebView2 resource-source kind, and the runtime test exercises an actual script subrequest.
 - Optional High-Risk mode blocks cross-site active resource classes. A
   Journalist high-risk preset also disables new local history, requests clear
@@ -62,8 +66,9 @@ Store installer.
   High-Risk mode blocks both devices. Location, notification,
   clipboard and other site permission requests are denied.
 - Certificate errors are cancelled; there is no bypass path in the UI.
-- Downloads require a confirmation and destination choice and are never opened
-  automatically by ZSEC.
+- Downloads require confirmation and can use a configured destination or a file
+  picker. The Downloads panel shows transfers, and ZSEC asks before exiting
+  with unfinished downloads.
 - Video and page fullscreen requests are integrated with the native window;
   `F11` toggles fullscreen and `Esc` exits it. WebView2's supported default GPU
   acceleration path is preserved (ZSEC does not force codec or GPU flags).

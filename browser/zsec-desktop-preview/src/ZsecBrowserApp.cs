@@ -23,16 +23,16 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyCompany("TalkToAI")]
 [assembly: AssemblyProduct("ZSEC Browser")]
 [assembly: AssemblyCopyright("Copyright 2026 TalkToAI")]
-[assembly: AssemblyVersion("0.3.37.0")]
-[assembly: AssemblyFileVersion("0.3.37.0")]
-[assembly: AssemblyInformationalVersion("0.3.37-community")]
+[assembly: AssemblyVersion("0.3.38.0")]
+[assembly: AssemblyFileVersion("0.3.38.0")]
+[assembly: AssemblyInformationalVersion("0.3.38-community")]
 
 namespace TalkToAI.ZsecBrowserPreview
 {
     internal static class Program
     {
         internal const string ProductName = "ZSEC Browser";
-        internal const string ProductVersion = "0.3.37";
+        internal const string ProductVersion = "0.3.38";
         internal const string DefaultStartPage = "https://talktoai.org/zero-browser/";
         internal const string NewTabUri = BrowserSession.NewTabUrl;
 
@@ -151,6 +151,10 @@ namespace TalkToAI.ZsecBrowserPreview
                 return DefaultStartPage;
             }
 
+            candidate = candidate.Trim();
+            string shortcut;
+            if (BrowserSearchProviders.TryBuildShortcut(candidate, out shortcut)) return shortcut;
+
             Uri uri;
             if (Uri.TryCreate(candidate, UriKind.Absolute, out uri) &&
                 (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp))
@@ -158,7 +162,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 return uri.AbsoluteUri;
             }
 
-            if (candidate.IndexOf(' ') < 0 && candidate.IndexOf('.') > 0 &&
+            if (!candidate.Any(Char.IsWhiteSpace) && candidate.IndexOf('.') > 0 &&
                 Uri.TryCreate("https://" + candidate, UriKind.Absolute, out uri))
             {
                 return uri.AbsoluteUri;
@@ -661,6 +665,10 @@ namespace TalkToAI.ZsecBrowserPreview
         private readonly ProtectionPulse protectionPulse;
         private readonly ToolStripButton highRiskButton;
         private readonly ToolStripButton shieldsButton;
+        private readonly ToolStripButton downloadButton;
+        private readonly BrowserDownloads downloads = new BrowserDownloads();
+        private readonly Panel downloadHost = new Panel { Visible = false };
+        private readonly SemaphoreSlim downloadPromptGate = new SemaphoreSlim(1, 1);
         private readonly ToolStripButton bookmarkButton;
         private readonly ToolStripButton menuButton;
         private readonly ToolStripLabel blockedLabel;
@@ -966,6 +974,9 @@ namespace TalkToAI.ZsecBrowserPreview
             highRiskButton.CheckOnClick = false;
             highRiskButton.Checked = highRiskMode;
             shieldsButton = CreateButton("Shields", "Open ZSEC Browser Shields controls", async delegate { await OpenShieldsSettingsAsync(); });
+            downloadButton = CreateButton("↓", "Downloads (Ctrl+J)", delegate { ShowDownloads(); });
+            downloadButton.Width = 52;
+            downloads.Changed += OnDownloadsChanged;
             bookmarkButton = CreateButton("☆", "Bookmark this page (Ctrl+D)", AddActiveBookmark);
             menuButton = CreateButton("☰", "ZSEC Browser main menu (Alt+F)", delegate { ShowMainMenu(); });
             mainMenu = BuildMainMenu();
@@ -981,6 +992,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 bookmarkButton,
                 highRiskButton,
                 shieldsButton,
+                downloadButton,
                 menuButton
             });
             navigation.Resize += delegate { LayoutNavigationToolbar(); };
@@ -1015,6 +1027,8 @@ namespace TalkToAI.ZsecBrowserPreview
             {
                 UpdateAddressFromActiveView();
                 UpdateWindowTitle(tabs.SelectedTab == null ? "New tab" : tabs.SelectedTab.Text);
+                UpdateDownloadButton();
+                if (startupTabsReady) UpdateShieldsBadge();
                 PositionNewTabButton();
                 WebView2 selected = ActiveView;
                 QueueGmailConnectionCheck(selected);
@@ -1029,6 +1043,7 @@ namespace TalkToAI.ZsecBrowserPreview
             tabHost.Dock = DockStyle.Fill;
             tabHost.BackColor = Background;
             tabHost.Controls.Add(tabs);
+            tabHost.Controls.Add(downloadHost);
             newTabButton = new RoundedActionButton();
             newTabButton.Text = "+";
             newTabButton.Font = new Font("Segoe UI", 15F, FontStyle.Regular);
@@ -1186,9 +1201,10 @@ namespace TalkToAI.ZsecBrowserPreview
         private bool ReuseOpenTab(string url, bool select)
         {
             WebView2 existing = browserViews.FirstOrDefault(view =>
-                String.Equals(view.Source?.AbsoluteUri, url, StringComparison.Ordinal) ||
-                (pendingNavigations.TryGetValue(view, out string pending) &&
-                    String.Equals(pending, url, StringComparison.Ordinal)));
+                !IsPrivateView(view) &&
+                (String.Equals(view.Source?.AbsoluteUri, url, StringComparison.Ordinal) ||
+                    (pendingNavigations.TryGetValue(view, out string pending) &&
+                        String.Equals(pending, url, StringComparison.Ordinal))));
             if (!(existing?.Parent is TabPage page)) return false;
             if (select) tabs.SelectedTab = page;
             return true;
@@ -1342,6 +1358,10 @@ namespace TalkToAI.ZsecBrowserPreview
             menu.Items.Add(status);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(MenuItem("New tab", "Ctrl+T", async delegate { await CreateNewTabCommandAsync("main_menu"); }));
+            menu.Items.Add(MenuItem("New private tab", "Ctrl+Shift+N", async delegate
+            {
+                await CreateNewTabCommandAsync("main_menu_private", privateMode: true);
+            }));
             menu.Items.Add(MenuItem("Search open tabs", "Ctrl+Shift+A", delegate { SearchOpenTabs(); }));
             var mute = MenuItem("Mute tab", "", delegate { ToggleTabAudio(ActiveView); });
             menu.Items.Add(mute);
@@ -1349,6 +1369,7 @@ namespace TalkToAI.ZsecBrowserPreview
             menu.Items.Add(MenuItem("Duplicate this tab", "", async delegate { await DuplicateActiveTabAsync(); }));
             menu.Items.Add(MenuItem("Reopen closed tab", "Ctrl+Shift+T", async delegate { await ReopenClosedTabAsync(); }));
             menu.Items.Add(MenuItem("Bookmark this page", "Ctrl+D", AddActiveBookmark));
+            menu.Items.Add(MenuItem("Print page", "Ctrl+P", delegate { PrintActivePage(); }));
             menu.Items.Add(MenuItem("Reload without cache", "Ctrl+Shift+R", async delegate
             {
                 await HardReloadAsync();
@@ -1371,6 +1392,8 @@ namespace TalkToAI.ZsecBrowserPreview
             menu.Items.Add(bookmarks);
             menu.Items.Add(MenuItem("Import from another browser…", "", delegate { ShowBrowserImport(this); }));
 
+            menu.Items.Add(MenuItem("Downloads", "Ctrl+J", delegate { ShowDownloads(); }));
+            menu.Items.Add(MenuItem("Open download folder", "", delegate { OpenDownloadFolder(); }));
             menu.Items.Add(MenuItem("History", "Ctrl+H", delegate { ShowHistory(); }));
             menu.Items.Add(MenuItem("Clear browsing history", "Ctrl+Shift+Del", delegate { ClearBrowsingHistory(); }));
             menu.Items.Add(MenuItem("Passwords", "Ctrl+Shift+P", delegate { ShowPasswords(); }));
@@ -1380,8 +1403,11 @@ namespace TalkToAI.ZsecBrowserPreview
             }));
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(MenuItem("ZSEC Shields", "", async delegate { await OpenShieldsSettingsAsync(); }));
+            menu.Items.Add(BuildSearchEngineMenu());
             menu.Items.Add(MenuItem("Settings", "Ctrl+,", async delegate { await ShowSettingsAsync(); }));
-            menu.Items.Add(MenuItem("Popup permission for this site…", "", TogglePopupPermissionForActiveSite));
+            var popupPermission = MenuItem("Popup permission for this site…", "", TogglePopupPermissionForActiveSite);
+            menu.Items.Add(popupPermission);
+            menu.Opening += delegate { popupPermission.Enabled = !IsPrivateView(ActiveView); };
             menu.Items.Add(MenuItem("Windows microphone settings", "", OpenMicrophoneSettings));
             menu.Items.Add(MenuItem("Set as default browser", "", OpenDefaultApps));
             menu.Items.Add(MenuItem("About ZSEC Browser", "", ShowAbout));
@@ -1389,6 +1415,46 @@ namespace TalkToAI.ZsecBrowserPreview
             menu.Items.Add(MenuItem("Minimize to tray", "", delegate { HideToTray(); }));
             menu.Items.Add(MenuItem("Exit ZSEC Browser", "", delegate { ExitBrowser(); }));
             return menu;
+        }
+
+        private ToolStripMenuItem BuildSearchEngineMenu()
+        {
+            var menu = new ToolStripMenuItem("Address bar search");
+            foreach (BrowserSearchProvider provider in BrowserSearchProviders.All)
+            {
+                var option = MenuItem(provider.Name, "", delegate { ChangeSearchEngine(provider.Key); });
+                option.Tag = provider.Key;
+                menu.DropDownItems.Add(option);
+            }
+            menu.DropDownOpening += delegate
+            {
+                string current = AddressSearchEngine(ActiveView);
+                bool privateMode = IsPrivateView(ActiveView);
+                foreach (ToolStripMenuItem option in menu.DropDownItems)
+                {
+                    option.Checked = (string)option.Tag == current;
+                    option.Enabled = !privateMode;
+                }
+            };
+            return menu;
+        }
+
+        private void ChangeSearchEngine(string key)
+        {
+            string previous = productData.Settings.SearchEngine;
+            if (key == previous || !CanPersistProductData(true)) return;
+            try
+            {
+                productData.Settings.SearchEngine = key;
+                productStore.Save(productData);
+                UpdateAddressSearchHint();
+                runtimeStatus.Text = "Address bar search uses " + BrowserSearchProviders.DisplayName(key) + ".";
+            }
+            catch (Exception exception)
+            {
+                productData.Settings.SearchEngine = previous;
+                ShowProductDataWriteFailure(exception);
+            }
         }
 
         private ContextMenuStrip BuildTrayMenu()
@@ -1399,6 +1465,7 @@ namespace TalkToAI.ZsecBrowserPreview
             menu.Font = new Font("Segoe UI", 9.5F);
             menu.AccessibleName = "ZSEC Browser notification area menu";
             menu.Items.Add(MenuItem("Show ZSEC Browser", "", delegate { RestoreFromTray(); }));
+            menu.Items.Add(MenuItem("Downloads", "Ctrl+J", delegate { RestoreFromTray(); ShowDownloads(); }));
             menu.Items.Add(MenuItem("New tab", "Ctrl+T", async delegate
             {
                 RestoreFromTray();
@@ -1440,14 +1507,23 @@ namespace TalkToAI.ZsecBrowserPreview
             return item;
         }
 
+        private void UpdateShieldsBadge()
+        {
+            bool privateMode = IsPrivateView(ActiveView);
+            shieldStatus.Text = privateMode ? "  PRIVATE · BRAVE SEARCH  " :
+                shieldsExtensionEnabled ? "  SHIELDS: INSTALLED  " : "  NATIVE PROTECTION ACTIVE  ";
+            shieldStatus.BackColor = privateMode ? AccentBlue :
+                shieldsExtensionEnabled ? Accent : AccentBlue;
+        }
+
         private void ShowMainMenu()
         {
             foreach (ToolStripItem item in mainMenu.Items)
             {
                 if (String.Equals(item.Tag as string, "protection_status", StringComparison.Ordinal))
                 {
-                    item.Text = shieldsExtensionEnabled
-                        ? dnrRuntimeVerified
+                    item.Text = IsPrivateView(ActiveView) ? "Native protection active in this private tab" :
+                        shieldsExtensionEnabled ? dnrRuntimeVerified
                             ? "Protection status: Shields verified in this session"
                             : "Protection status: Shields loaded; DNR probe not passed"
                         : "Protection status: Shields unavailable";
@@ -1990,6 +2066,7 @@ namespace TalkToAI.ZsecBrowserPreview
             bookmarksBar.Visible = productData.Settings.ShowBookmarksBar;
             trayIcon.Visible = productData.Settings.MinimizeToTray || productData.Settings.CloseToTray;
             ApplyLoginAssistantSettings();
+            UpdateAddressSearchHint();
             RefreshBookmarksBar();
             if (environment != null)
             {
@@ -2082,6 +2159,15 @@ namespace TalkToAI.ZsecBrowserPreview
                 HideToTray();
                 return;
             }
+            if (args.CloseReason == CloseReason.UserClosing && downloads.Count > 0 &&
+                MessageBox.Show(this, "There are " + downloads.Count + " unfinished downloads. Exit and stop them?",
+                    "Downloads in progress", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            {
+                args.Cancel = true;
+                exitRequested = false;
+                return;
+            }
             SaveCurrentSession();
             isClosing = true;
             trayIcon.Visible = false;
@@ -2108,7 +2194,8 @@ namespace TalkToAI.ZsecBrowserPreview
                     .Select(page =>
                     {
                         var view = page.Controls.OfType<WebView2>().FirstOrDefault();
-                        return view != null && lastPageAddresses.TryGetValue(view, out string url) ? url : null;
+                        return view != null && !IsPrivateView(view) &&
+                            lastPageAddresses.TryGetValue(view, out string url) ? url : null;
                     }).ToList(),
                 SelectedIndex = tabs.SelectedIndex
             };
@@ -2125,7 +2212,6 @@ namespace TalkToAI.ZsecBrowserPreview
         private void ExitBrowser()
         {
             exitRequested = true;
-            trayIcon.Visible = false;
             Close();
         }
 
@@ -2157,9 +2243,14 @@ namespace TalkToAI.ZsecBrowserPreview
             if (args.Index < 0 || args.Index >= tabs.TabPages.Count) return;
             Rectangle bounds = tabs.GetTabRect(args.Index);
             bounds.Inflate(-3, -3);
+            TabPage page = tabs.TabPages[args.Index];
+            bool privateMode = IsPrivateView(page.Controls.OfType<WebView2>().FirstOrDefault());
             bool selected = args.Index == tabs.SelectedIndex;
             Color fill = selected ? ElevatedSurface : PanelBackground;
             Color foreground = selected ? Foreground : Muted;
+            string audio = page.Tag as string;
+            string label = (privateMode ? "Private · " : "") +
+                (String.IsNullOrEmpty(audio) ? "" : audio + " | ") + page.Text;
             using (GraphicsPath path = ModernUi.RoundedRectangle(bounds, 9))
             using (SolidBrush brush = new SolidBrush(fill))
             {
@@ -2183,7 +2274,7 @@ namespace TalkToAI.ZsecBrowserPreview
             );
             TextRenderer.DrawText(
                 args.Graphics,
-                (String.IsNullOrEmpty(tabs.TabPages[args.Index].Tag as string) ? "" : tabs.TabPages[args.Index].Tag + " | ") + tabs.TabPages[args.Index].Text,
+                label,
                 tabs.Font,
                 textBounds,
                 foreground,
@@ -2325,18 +2416,9 @@ namespace TalkToAI.ZsecBrowserPreview
                 startupTabsReady = true;
                 if (hiddenInTray) SaveCurrentSession();
                 WriteStartupStage("protected_tab_ready");
-                if (shieldsExtensionEnabled)
-                {
-                    shieldStatus.Text = "  SHIELDS: INSTALLED  ";
-                    shieldStatus.BackColor = Accent;
-                }
-                else
-                {
-                    shieldStatus.Text = "  NATIVE PROTECTION ACTIVE  ";
-                    shieldStatus.BackColor = AccentBlue;
-                    runtimeStatus.Text =
-                        "Native protection active · Browser Shields extension unavailable";
-                }
+                UpdateShieldsBadge();
+                if (!shieldsExtensionEnabled)
+                    runtimeStatus.Text = "Native protection active · Browser Shields extension unavailable";
                 environmentReady.TrySetResult(true);
                 if (runtimeNewTabTest)
                 {
@@ -2394,12 +2476,30 @@ namespace TalkToAI.ZsecBrowserPreview
             else File.Move(temporary, path);
         }
 
+        private static bool IsPrivateView(WebView2 view)
+        {
+            return view?.CreationProperties?.IsInPrivateModeEnabled == true;
+        }
+
+        private string AddressSearchEngine(WebView2 view)
+        {
+            return IsPrivateView(view) ? "brave" : productData.Settings.SearchEngine;
+        }
+
+        private void UpdateAddressSearchHint()
+        {
+            address.AccessibleDescription = "Search with " +
+                BrowserSearchProviders.DisplayName(AddressSearchEngine(ActiveView)) +
+                ". Type @google or @brave, followed by a space and your search, to choose a search engine.";
+        }
+
         private async Task<WebView2> CreateTab(
             string destination,
             bool select,
             bool navigate = true,
             bool deferRequestPolicy = false,
-            bool allowShieldsSettings = false
+            bool allowShieldsSettings = false,
+            bool privateMode = false
         )
         {
             if (environment == null)
@@ -2419,7 +2519,7 @@ namespace TalkToAI.ZsecBrowserPreview
             view.Dock = DockStyle.Fill;
             view.BackColor = Background;
             view.DefaultBackgroundColor = Background;
-            view.CreationProperties = new CoreWebView2CreationProperties();
+            view.CreationProperties = new CoreWebView2CreationProperties { IsInPrivateModeEnabled = privateMode };
             page.Controls.Add(view);
             tabs.TabPages.Add(page);
             browserViews.Add(view);
@@ -2432,6 +2532,8 @@ namespace TalkToAI.ZsecBrowserPreview
             try
             {
                 await view.EnsureCoreWebView2Async(environment);
+                if (view.CoreWebView2.Profile.IsInPrivateModeEnabled != privateMode)
+                    throw new InvalidOperationException("Microsoft Chromium could not start the requested browsing mode.");
                 if (isClosing)
                 {
                     throw new OperationCanceledException("The browser window is closing.");
@@ -2459,7 +2561,7 @@ namespace TalkToAI.ZsecBrowserPreview
             }
         }
 
-        private async Task CreateNewTabCommandAsync(string source)
+        private async Task CreateNewTabCommandAsync(string source, bool privateMode = false)
         {
             WebView2 createdView = null;
             TabPage previousTab = null;
@@ -2472,7 +2574,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 runtimeStatus.Text = "Preparing protected tab...";
                 protectionPulse.Active = true;
                 await environmentReady.Task;
-                createdView = await CreateTab(Program.DefaultStartPage, true, navigate: false);
+                createdView = await CreateTab(Program.DefaultStartPage, true, navigate: false, privateMode: privateMode);
                 await NavigateUriAndWaitAsync(
                     createdView,
                     Program.NewTabUri,
@@ -2702,7 +2804,8 @@ namespace TalkToAI.ZsecBrowserPreview
             );
             CoreWebView2Settings settings = core.Settings;
             settings.AreHostObjectsAllowed = false;
-            settings.IsWebMessageEnabled = loginAssistant.Enabled;
+            bool privateMode = IsPrivateView(view);
+            settings.IsWebMessageEnabled = loginAssistant.Enabled && !privateMode;
             settings.IsPasswordAutosaveEnabled = false;
             settings.IsGeneralAutofillEnabled = false;
             settings.AreDefaultScriptDialogsEnabled = false;
@@ -2714,7 +2817,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 .ToString()
                 .ToLowerInvariant();
             await core.AddScriptToExecuteOnDocumentCreatedAsync(BrowserGmailRecovery.InstallObserver);
-            await EnsureShieldsExtensionAsync(core.Profile);
+            if (!privateMode) await EnsureShieldsExtensionAsync(core.Profile);
             if (productData.Settings.BlockYoutubeAds)
             {
                 string registration = await core.AddScriptToExecuteOnDocumentCreatedAsync(
@@ -2786,7 +2889,7 @@ namespace TalkToAI.ZsecBrowserPreview
             view.Disposed += delegate { ClearMediaAccess(view); };
             core.SourceChanged += delegate
             {
-                lastPageAddresses[view] = view.Source?.AbsoluteUri;
+                if (!privateMode) lastPageAddresses[view] = view.Source?.AbsoluteUri;
                 if (view == ActiveView)
                 {
                     if (!address.Focused && !addressEditing) UpdateAddressFromActiveView();
@@ -2799,7 +2902,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 string tabTitle = String.IsNullOrWhiteSpace(title) ? "New tab" : Truncate(title, 28);
                 if (!String.Equals(page.Text, tabTitle, StringComparison.Ordinal)) page.Text = tabTitle;
                 if (view == ActiveView) UpdateWindowTitle(tabTitle);
-                if (String.Equals(title, "ZSEC DNR PASS", StringComparison.Ordinal))
+                if (!privateMode && String.Equals(title, "ZSEC DNR PASS", StringComparison.Ordinal))
                 {
                     dnrRuntimeVerified = true;
                     WriteRuntimeEvidence(CoreWebView2Environment.GetAvailableBrowserVersionString());
@@ -2847,7 +2950,8 @@ namespace TalkToAI.ZsecBrowserPreview
                 }
                 if (isActiveView)
                 {
-                    string protection = dnrRuntimeVerified ? "Local DNR probe passed" :
+                    string protection = privateMode ? "Private tab · Brave Search · Native protection active" :
+                        dnrRuntimeVerified ? "Local DNR probe passed" :
                         shieldsExtensionEnabled ? "Shields extension installed" : "Native protection active";
                     runtimeStatus.Text = protection + " · Microsoft Chromium " +
                         CoreWebView2Environment.GetAvailableBrowserVersionString();
@@ -2872,7 +2976,7 @@ namespace TalkToAI.ZsecBrowserPreview
                     }));
                 }
                 WriteRuntimeEvidence(CoreWebView2Environment.GetAvailableBrowserVersionString());
-                if (loginAssistant.Enabled && view == ActiveView)
+                if (loginAssistant.Enabled && !privateMode && view == ActiveView)
                 {
                     BeginInvoke(new Action(async delegate
                     {
@@ -2892,6 +2996,7 @@ namespace TalkToAI.ZsecBrowserPreview
                 // Block first; only reviewed login pairs or exact user permissions
                 // may create a window. User gesture alone is never sufficient.
                 args.Handled = true;
+                if (view.Parent == downloadHost) return;
                 string requestedUri = args.Uri;
                 popupRequestCount++;
                 BrowserPopupDecision popupDecision = BrowserPopupPolicy.Evaluate(
@@ -2945,7 +3050,7 @@ namespace TalkToAI.ZsecBrowserPreview
                         {
                             // Let WebView2 navigate its requested window, retaining
                             // window.opener/postMessage required by OAuth flows.
-                            WebView2 popupView = await CreateTab(requestedUri, true, navigate: false);
+                            WebView2 popupView = await CreateTab(requestedUri, true, navigate: false, privateMode: privateMode);
                             args.NewWindow = popupView.CoreWebView2;
                             popupView.CoreWebView2.WindowCloseRequested += delegate
                             {
@@ -2991,7 +3096,12 @@ namespace TalkToAI.ZsecBrowserPreview
             {
                 args.Action = CoreWebView2ServerCertificateErrorAction.Cancel;
             };
-            core.DownloadStarting += HandleDownloadStarting;
+            core.DefaultDownloadDialogCornerAlignment = CoreWebView2DefaultDownloadDialogCornerAlignment.TopRight;
+            core.DefaultDownloadDialogMargin = new Point(12, 8);
+            core.DownloadStarting += delegate(object sender, CoreWebView2DownloadStartingEventArgs args)
+            {
+                HandleDownloadStarting(view, args);
+            };
             core.ContainsFullScreenElementChanged += delegate
             {
                 BeginInvoke(new Action(delegate
@@ -3033,13 +3143,14 @@ namespace TalkToAI.ZsecBrowserPreview
                 "s.setProperty('--z-muted','" + ColorTranslator.ToHtml(Muted) + "');" +
                 "s.setProperty('--z-accent','" + ColorTranslator.ToHtml(Accent) + "');" +
                 "s.setProperty('--z-border','" + ColorTranslator.ToHtml(theme.Border) + "');})();";
+            if (IsPrivateView(view)) script += "document.documentElement.dataset.mode='private';";
             await view.ExecuteScriptAsync(script);
         }
 
         private async Task ConfigureLoginPageAsync(WebView2 view)
         {
             if (view == null || view.CoreWebView2 == null || view.Source == null ||
-                view != ActiveView || !loginAssistant.Enabled) return;
+                view != ActiveView || IsPrivateView(view) || !loginAssistant.Enabled) return;
             string origin;
             try
             {
@@ -3098,7 +3209,7 @@ namespace TalkToAI.ZsecBrowserPreview
         )
         {
             if (view == null || view != ActiveView || view.Source == null ||
-                !productData.Settings.PasswordSaveEnabled) return;
+                IsPrivateView(view) || !productData.Settings.PasswordSaveEnabled) return;
             string expected;
             if (!loginRequestIds.TryGetValue(view, out expected)) return;
             BrowserCredentialMessage message = loginAssistant.ParseCapture(
@@ -3167,7 +3278,7 @@ namespace TalkToAI.ZsecBrowserPreview
             foreach (WebView2 view in browserViews.ToArray())
             {
                 if (view.CoreWebView2 == null) continue;
-                view.CoreWebView2.Settings.IsWebMessageEnabled = loginAssistant.Enabled;
+                view.CoreWebView2.Settings.IsWebMessageEnabled = loginAssistant.Enabled && !IsPrivateView(view);
                 if (!loginAssistant.Enabled)
                 {
                     string requestId;
@@ -3682,7 +3793,7 @@ namespace TalkToAI.ZsecBrowserPreview
         private void TryRecordHistory(WebView2 view, string title, string typedUrl)
         {
             if (!CanPersistProductData(false)) return;
-            if (view == null || view.Source == null) return;
+            if (view == null || view.Source == null || IsPrivateView(view)) return;
             string url = view.Source.AbsoluteUri;
             if (!IsAllowedWebUri(url, true) ||
                 String.Equals(
@@ -3705,76 +3816,153 @@ namespace TalkToAI.ZsecBrowserPreview
             }
         }
 
-        private void HandleDownloadStarting(object sender, CoreWebView2DownloadStartingEventArgs args)
+        private void UpdateDownloadButton()
         {
-            args.Handled = true;
-            string suggestedName = SanitizeFileName(Path.GetFileName(args.ResultFilePath));
-            DialogResult approval = MessageBox.Show(
-                "Allow this download?\r\n\r\n" + args.DownloadOperation.Uri +
-                "\r\n\r\nZSEC does not automatically open downloaded files.",
-                "ZSEC download confirmation",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning,
-                MessageBoxDefaultButton.Button2
-            );
-            if (approval != DialogResult.Yes)
-            {
-                args.Cancel = true;
-                return;
-            }
+            if (isClosing) return;
+            int count = downloads.CountFor(IsPrivateView(ActiveView));
+            downloadButton.Text = count == 0 ? "↓" : "↓ " + count;
+            string tooltip = count == 0 ? "Downloads (Ctrl+J)" :
+                "Downloads (Ctrl+J) · " + count + " unfinished";
+            downloadButton.ToolTipText = tooltip;
+            downloadButton.AccessibleName = tooltip;
+        }
 
-            if (productData.Settings.AskDownloadLocation)
+        private void PrintActivePage()
+        {
+            DismissAddressEdit();
+            try { ActiveView?.CoreWebView2?.ShowPrintUI(CoreWebView2PrintDialogKind.Browser); }
+            catch (COMException) { runtimeStatus.Text = "Print is unavailable for this page."; }
+            catch (InvalidOperationException) { runtimeStatus.Text = "Print is unavailable for this page."; }
+        }
+
+        private void OnDownloadsChanged()
+        {
+            UpdateDownloadButton();
+            if (isClosing || downloadHost.Controls.Count == 0) return;
+            BeginInvoke(new Action(delegate
             {
-                SaveFileDialog picker = new SaveFileDialog();
-                picker.FileName = suggestedName;
-                picker.InitialDirectory = Directory.Exists(productData.Settings.DownloadDirectory)
-                    ? productData.Settings.DownloadDirectory
-                    : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-                picker.OverwritePrompt = true;
-                if (picker.ShowDialog(this) != DialogResult.OK)
+                foreach (WebView2 view in downloadHost.Controls.OfType<WebView2>().ToArray())
                 {
-                    args.Cancel = true;
-                    return;
+                    if (!downloads.HasTransfersIn(view)) view.Dispose();
                 }
-                args.ResultFilePath = picker.FileName;
+            }));
+        }
+
+        private void ShowDownloads()
+        {
+            DismissAddressEdit();
+            WebView2 view = ActiveView;
+            if (view?.CoreWebView2 == null) return;
+            try { view.CoreWebView2.OpenDefaultDownloadDialog(); }
+            catch (COMException) { runtimeStatus.Text = "The download panel could not be opened."; }
+            catch (InvalidOperationException) { runtimeStatus.Text = "The download panel is unavailable. Try another tab."; }
+        }
+
+        private void OpenDownloadFolder()
+        {
+            string folder = productData.Settings.DownloadDirectory;
+            try
+            {
+                Directory.CreateDirectory(folder);
+                Process.Start(new ProcessStartInfo { FileName = folder, UseShellExecute = true });
             }
-            else
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException ||
+                exception is System.ComponentModel.Win32Exception)
             {
-                try
-                {
-                    args.ResultFilePath = GetAvailableDownloadPath(
-                        productData.Settings.DownloadDirectory,
-                        suggestedName
-                    );
-                }
-                catch (Exception exception)
-                {
-                    args.Cancel = true;
-                    MessageBox.Show(
-                        "The approved download was cancelled because the configured folder is unavailable.\r\n\r\n" +
-                            exception.Message,
-                        "ZSEC Browser",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
-                }
+                runtimeStatus.Text = "The configured download folder could not be opened.";
             }
         }
 
-        private static string GetAvailableDownloadPath(string directory, string fileName)
+        private void HandleDownloadStarting(WebView2 view, CoreWebView2DownloadStartingEventArgs args)
+        {
+            args.Handled = true;
+            args.Cancel = true;
+            if (view.Parent == downloadHost) return;
+            var deferral = args.GetDeferral();
+            try
+            {
+                // Let the WebView2 callback return before a native modal dialog opens.
+                BeginInvoke(new Action(async delegate
+                {
+                    await downloadPromptGate.WaitAsync();
+                    try
+                    {
+                        if (isClosing || view.IsDisposed || view.Parent == downloadHost) return;
+                        RestoreFromTray();
+                        string path = ApproveDownload(args);
+                        if (path == null || isClosing || view.IsDisposed) return;
+                        args.ResultFilePath = path;
+                        downloads.Track(args.DownloadOperation, view, path, IsPrivateView(view));
+                        args.Cancel = false;
+                        args.Handled = false;
+                    }
+                    catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException ||
+                        exception is ArgumentException || exception is COMException || exception is InvalidOperationException)
+                    {
+                        runtimeStatus.Text = "The download could not be started. Check its destination folder.";
+                    }
+                    finally
+                    {
+                        downloadPromptGate.Release();
+                        FinishDownloadPrompt(deferral);
+                    }
+                }));
+            }
+            catch (InvalidOperationException) { FinishDownloadPrompt(deferral); }
+        }
+
+        private static void FinishDownloadPrompt(CoreWebView2Deferral deferral)
+        {
+            try { deferral.Complete(); }
+            catch (COMException) { }
+            catch (InvalidOperationException) { }
+        }
+
+        private string ApproveDownload(CoreWebView2DownloadStartingEventArgs args)
+        {
+            string name = SanitizeFileName(Path.GetFileName(args.ResultFilePath));
+            string host = Uri.TryCreate(args.DownloadOperation.Uri, UriKind.Absolute, out Uri source) &&
+                !String.IsNullOrEmpty(source.IdnHost) ? source.IdnHost : "this page";
+            if (MessageBox.Show(this, name + " from " + host + "\r\n\r\nAllow this download?",
+                "ZSEC download confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2) != DialogResult.Yes) return null;
+
+            string folder = productData.Settings.DownloadDirectory;
+            if (!productData.Settings.AskDownloadLocation)
+                return GetAvailableDownloadPath(folder, name);
+            using (var picker = new SaveFileDialog
+            {
+                Title = "Save downloaded file",
+                FileName = name,
+                InitialDirectory = Directory.Exists(folder) ? folder :
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"),
+                OverwritePrompt = true
+            })
+            {
+                while (picker.ShowDialog(this) == DialogResult.OK)
+                {
+                    if (!downloads.IsReserved(picker.FileName) && !File.Exists(picker.FileName + ".crdownload"))
+                        return picker.FileName;
+                    MessageBox.Show(this, "A transfer already uses that filename. Choose a different name.",
+                        "Downloads", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                return null;
+            }
+        }
+
+        private string GetAvailableDownloadPath(string directory, string fileName)
         {
             string root = Path.GetFullPath(directory);
             Directory.CreateDirectory(root);
             RejectReparseDirectory(root);
-            string safeName = SanitizeFileName(fileName);
-            string candidate = Path.Combine(root, safeName);
-            if (!File.Exists(candidate) && !Directory.Exists(candidate)) return candidate;
-            string stem = Path.GetFileNameWithoutExtension(safeName);
-            string extension = Path.GetExtension(safeName);
-            for (int index = 1; index <= 9999; index++)
+            string stem = Path.GetFileNameWithoutExtension(fileName);
+            string extension = Path.GetExtension(fileName);
+            for (int index = 0; index <= 9999; index++)
             {
-                candidate = Path.Combine(root, stem + " (" + index.ToString() + ")" + extension);
-                if (!File.Exists(candidate) && !Directory.Exists(candidate)) return candidate;
+                string name = index == 0 ? fileName : stem + " (" + index + ")" + extension;
+                string candidate = Path.Combine(root, name);
+                if (!downloads.IsReserved(candidate) && !File.Exists(candidate) &&
+                    !Directory.Exists(candidate) && !File.Exists(candidate + ".crdownload")) return candidate;
             }
             throw new IOException("No available download file name could be allocated.");
         }
@@ -3815,7 +4003,7 @@ namespace TalkToAI.ZsecBrowserPreview
             string entered = address.Text.Trim();
             if (selected == null && entered.Length == 0) return;
             string destination = selected == null
-                ? Program.ResolveDestination(new[] { entered }, productData.Settings.SearchEngine)
+                ? Program.ResolveDestination(new[] { entered }, AddressSearchEngine(view))
                 : selected.Url;
             Uri uri;
             if (Uri.TryCreate(destination, UriKind.Absolute, out uri))
@@ -3827,7 +4015,7 @@ namespace TalkToAI.ZsecBrowserPreview
             addressEditing = false;
             view.Focus();
             typedNavigationPending.Remove(view);
-            if (IsAllowedWebUri(destination, true))
+            if (!IsPrivateView(view) && IsAllowedWebUri(destination, true))
                 typedNavigationPending[view] = new AddressVisit { Url = destination };
             NavigateView(view, destination);
         }
@@ -3874,7 +4062,7 @@ namespace TalkToAI.ZsecBrowserPreview
             await tabMutationGate.WaitAsync();
             try
             {
-                if (!isClosing) await CreateTab(source.AbsoluteUri, true);
+                if (!isClosing) await CreateTab(source.AbsoluteUri, true, privateMode: IsPrivateView(view));
             }
             catch (Exception exception)
             {
@@ -4134,11 +4322,23 @@ namespace TalkToAI.ZsecBrowserPreview
                 args.Handled = true;
                 BeginInvoke(new Action(FocusAddressBar));
             }
+            else if (args.Control && args.KeyCode == Keys.J)
+            {
+                args.SuppressKeyPress = true;
+                args.Handled = true;
+                BeginInvoke(new Action(ShowDownloads));
+            }
             else if (args.Control && args.Shift && args.KeyCode == Keys.A)
             {
                 args.SuppressKeyPress = true;
                 args.Handled = true;
                 BeginInvoke(new Action(SearchOpenTabs));
+            }
+            else if (args.Control && args.Shift && args.KeyCode == Keys.N)
+            {
+                args.SuppressKeyPress = true;
+                args.Handled = true;
+                BeginInvoke(new Action(async delegate { await CreateNewTabCommandAsync("keyboard_private", privateMode: true); }));
             }
             else if (args.Control && args.Shift && args.KeyCode == Keys.T)
             {
@@ -4216,6 +4416,11 @@ namespace TalkToAI.ZsecBrowserPreview
                 CreateTabFromKeyboardAsync();
                 return true;
             }
+            if (keyData == (Keys.Control | Keys.Shift | Keys.N))
+            {
+                BeginInvoke(new Action(async delegate { await CreateNewTabCommandAsync("keyboard_private", privateMode: true); }));
+                return true;
+            }
             if (keyData == (Keys.Control | Keys.Shift | Keys.T))
             {
                 BeginInvoke(new Action(async delegate { await ReopenClosedTabAsync(); }));
@@ -4231,6 +4436,11 @@ namespace TalkToAI.ZsecBrowserPreview
                 if (ActiveView != null) ActiveView.Reload();
                 return true;
             }
+            if (keyData == (Keys.Control | Keys.P))
+            {
+                PrintActivePage();
+                return true;
+            }
             if (keyData == (Keys.Control | Keys.D))
             {
                 AddActiveBookmark(this, EventArgs.Empty);
@@ -4244,6 +4454,11 @@ namespace TalkToAI.ZsecBrowserPreview
             if (keyData == (Keys.Control | Keys.Shift | Keys.O))
             {
                 ShowBookmarksManager();
+                return true;
+            }
+            if (keyData == (Keys.Control | Keys.J))
+            {
+                ShowDownloads();
                 return true;
             }
             if (keyData == (Keys.Control | Keys.H))
@@ -4492,12 +4707,29 @@ namespace TalkToAI.ZsecBrowserPreview
             WebView2 view = page.Controls.Count > 0 ? page.Controls[0] as WebView2 : null;
             if (view != null)
             {
-                if (remember) closedTabs.Remember(view.Source == null ? null : view.Source.AbsoluteUri, CanRememberClosedTabs);
+                bool privateMode = IsPrivateView(view);
+                if (privateMode && downloads.CountFor(true) > 0 && browserViews.Count(IsPrivateView) == 1)
+                {
+                    if (MessageBox.Show(this, "Closing the last private tab stops its unfinished downloads. Close it?",
+                        "Private downloads in progress", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                        MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                    downloads.CancelPrivateTransfers();
+                }
+                if (remember && !privateMode)
+                    closedTabs.Remember(view.Source == null ? null : view.Source.AbsoluteUri, CanRememberClosedTabs);
                 ReleaseLoginRequest(view);
                 browserViews.Remove(view);
                 youtubeScriptRegistrations.Remove(view);
                 typedNavigationPending.Remove(view);
-                view.Dispose();
+                lastPageAddresses.Remove(view);
+                if (downloads.HasTransfersIn(view))
+                {
+                    // Keep download callbacks alive after the user closes the page.
+                    downloadHost.Controls.Add(view);
+                    view.CoreWebView2.IsMuted = true;
+                    view.CoreWebView2.Navigate("about:blank");
+                }
+                else view.Dispose();
             }
             tabs.TabPages.RemoveAt(index);
             page.Dispose();
@@ -4515,7 +4747,7 @@ namespace TalkToAI.ZsecBrowserPreview
 
         private void UpdateWindowTitle(string tabTitle)
         {
-            string title = tabTitle + " - ZSEC Browser";
+            string title = (IsPrivateView(ActiveView) ? "Private · " : "") + tabTitle + " - ZSEC Browser";
             if (!String.Equals(Text, title, StringComparison.Ordinal)) Text = title;
         }
 
@@ -4528,6 +4760,7 @@ namespace TalkToAI.ZsecBrowserPreview
 
         private void UpdateAddressFromActiveView()
         {
+            UpdateAddressSearchHint();
             addressSuggestionPopup.Hide();
             addressEditing = false;
             updatingAddress = true;
@@ -4580,6 +4813,11 @@ namespace TalkToAI.ZsecBrowserPreview
         {
             if (!fromInput && !addressSuggestionPopup.Visible) return;
             if (!address.Focused) return;
+            if (IsPrivateView(ActiveView) || (addressEditing && address.Text.StartsWith("@", StringComparison.Ordinal)))
+            {
+                addressSuggestionPopup.Hide();
+                return;
+            }
 
             string input = addressEditing ? address.Text : String.Empty;
             BrowserAddressSuggestion[] results = productStore.GetAddressSuggestions(productData, input, 7).ToArray();
@@ -4889,6 +5127,8 @@ namespace TalkToAI.ZsecBrowserPreview
             trayIcon.Dispose();
             mainMenu.Dispose();
             addressSuggestionPopup.Dispose();
+            downloads.Dispose();
+            downloadHost.Dispose();
             foreach (WebView2 view in browserViews.ToArray()) view.Dispose();
             browserViews.Clear();
             youtubeScriptRegistrations.Clear();

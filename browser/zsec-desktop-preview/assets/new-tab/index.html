@@ -14,7 +14,24 @@
     .mark{width:76px;height:76px;margin:0 auto 24px;border:1px solid var(--z-accent);border-radius:24px;display:grid;place-items:center;color:var(--z-accent);font-size:36px;font-weight:800}
     h1{font-size:34px;margin:0 0 12px}p{color:var(--z-muted);font-size:16px;line-height:1.6}
     .hint{display:inline-block;margin-top:20px;padding:12px 18px;border:1px solid var(--z-border);border-radius:18px;background:var(--z-surface);color:var(--z-text)}
+    .private,html[data-mode="private"] .regular{display:none}
+    html[data-mode="private"] .private{display:block}
   </style>
 </head>
-<body><main><div class="mark">Z</div><h1>Private by design.</h1><p>This page is packaged with ZSEC Browser and makes no network request. Type a web address or search in the address bar.</p><div class="hint">Ctrl+L focuses search · Ctrl+T opens another protected tab</div></main></body>
+<body>
+  <main>
+    <div class="mark" aria-hidden="true">Z</div>
+    <div class="regular">
+      <h1>New tab</h1>
+      <p>Type a web address or search in the address bar. Type <strong>@google</strong> and a space to search with Google.</p>
+      <div class="hint">Ctrl+L focuses the address bar · Ctrl+Shift+N opens a private tab</div>
+    </div>
+    <div class="private">
+      <h1>Private tab</h1>
+      <p>Search with Brave Search from the address bar. ZSEC leaves this tab out of browsing history and session restore.</p>
+      <p>Close all private tabs to clear their site data. Files you download and bookmarks you save stay on your device.</p>
+      <div class="hint">Ctrl+L focuses the address bar</div>
+    </div>
+  </main>
+</body>
 </html>

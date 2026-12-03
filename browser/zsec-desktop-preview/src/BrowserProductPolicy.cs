@@ -100,6 +100,22 @@ namespace TalkToAI.ZsecBrowserPreview
             return Providers.First(item => item.Key == normalized).Name;
         }
 
+        internal static bool TryBuildShortcut(string input, out string destination)
+        {
+            destination = null;
+            if (String.IsNullOrEmpty(input) || input[0] != '@') return false;
+            int separator = 1;
+            while (separator < input.Length && !Char.IsWhiteSpace(input[separator])) separator++;
+            if (separator == input.Length) return false;
+            string key = input.Substring(1, separator - 1);
+            BrowserSearchProvider provider = Providers.FirstOrDefault(item =>
+                String.Equals(item.Key, key, StringComparison.OrdinalIgnoreCase));
+            string query = input.Substring(separator).Trim();
+            if (provider == null || query.Length == 0) return false;
+            destination = BuildSearchUrl(provider.Key, query);
+            return true;
+        }
+
         internal static string BuildSearchUrl(string key, string query)
         {
             string normalized = NormalizeKey(key);
