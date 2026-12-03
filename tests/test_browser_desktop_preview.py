@@ -24,6 +24,9 @@ PACKAGER = ROOT / "packaging" / "browser_desktop_preview_release.py"
 MANIFEST = ROOT / "browser" / "zeroq-shields" / "manifest.json"
 WIN32_MANIFEST = ROOT / "packaging" / "zsec-browser-desktop.manifest"
 PACKAGE_STAGING_FIXTURE = ROOT / "tests" / "fixtures" / "browser_package_staging.ps1"
+PRIVATE_POPUP_TAB = (
+    "await CreateTab(requestedUri, true, navigate: false, privateMode: privateMode)"
+)
 
 
 def test_desktop_preview_is_a_truthful_webview2_shell() -> None:
@@ -104,7 +107,7 @@ def test_page_requested_windows_fail_closed_before_approved_oauth_window_assignm
     assert "args.NewWindow" not in handler[denied_start:denied_end]
     assert "args.GetDeferral()" in handler
     assert handler.index("args.GetDeferral()") < handler.index("BeginInvoke", denied_end)
-    assert "await CreateTab(requestedUri, true, navigate: false, privateMode: privateMode)" in handler
+    assert PRIVATE_POPUP_TAB in handler
     assert "args.NewWindow = popupView.CoreWebView2;" in handler
     assert handler.count("popupDeferral.Complete();") == 2
     assert "finally" in handler
@@ -421,7 +424,7 @@ def test_desktop_tabs_popups_and_modern_controls_are_wired() -> None:
     assert "PositionNewTabButton()" in app
     assert "RoundedActionButton" in app
     assert "args.Handled = true;" in app
-    assert "await CreateTab(requestedUri, true, navigate: false, privateMode: privateMode)" in app
+    assert PRIVATE_POPUP_TAB in app
     assert "args.NewWindow = popupView.CoreWebView2;" in app
     assert "popupDeferral.Complete();" in app
     assert "args.IsUserInitiated" in app
