@@ -1,27 +1,27 @@
 {
-  "current_catalog_sha256": "5344b737c093a1221ac6f7745ec38e671c2be26c030990d4b85b778ad4f49e46",
-  "installed_at": "2026-11-10T02:45:28Z",
+  "current_catalog_sha256": "e4fc8060e037dbfe2b3b4c05094d2b75a62ecd011f1964c684f87cbd614c4991",
+  "installed_at": "2026-12-03T20:34:25Z",
   "schema": "zsec.desktop-intelligence-state.v1",
   "sources": [
     {
       "semantic_sha256": "efb3e8f4e77f28e761af34dd6cbc4a3b108a5a0187544b285e33b5460b77e3b2",
       "source_id": "apple-security",
-      "version": "2026-11-09T23:44:47Z"
+      "version": "2026-12-02T19:20:34Z"
     },
     {
-      "semantic_sha256": "926d32a855b4a08783e0740d67446b1a8e832843f8f057992ef2f5447227988a",
+      "semantic_sha256": "9a6a8d0c1282654c01a5b175049dde824b5c3793a052e35596ee8257f665024f",
       "source_id": "cisa-kev",
-      "version": "2026-11-09T19:54:37Z"
-    },
-    {
-      "semantic_sha256": "c13e154034dfc0445d69f0d46a62decf792740a1c95ed60f9e7c6834b538ccf1",
-      "source_id": "microsoft-msrc",
-      "version": "2026-11-07T01:51:19Z"
+      "version": "2026-12-03T17:50:29Z"
     },
     {
       "semantic_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "source_id": "microsoft-msrc",
+      "version": "2026-12-03T01:18:53Z"
+    },
+    {
+      "semantic_sha256": "1961ea1fdb4cefd36d801a318ac167ca72cd4f9057597c13a6c19ec4eaf62445",
       "source_id": "ubuntu-usn",
-      "version": "2026-11-09T23:12:32Z"
+      "version": "2026-12-03T16:53:27Z"
     }
   ]
 }
