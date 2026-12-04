@@ -1436,7 +1436,7 @@ namespace TalkToAI.ZsecBrowserPreview
             );
             nativeStrictMode.Checked = working.NativeStrictMode;
             blockYoutubeAds = BrowserDialogTheme.CheckBox(
-                "Block YouTube advertising with native request and player-data protection",
+                "Block YouTube ads (may interrupt playback)",
                 "Block YouTube advertising"
             );
             blockYoutubeAds.Checked = working.BlockYoutubeAds;
@@ -1460,16 +1460,20 @@ namespace TalkToAI.ZsecBrowserPreview
             };
             Button compatibility = BrowserDialogTheme.Button(
                 "Restore standard compatibility",
-                "Disable strict third-party active-content blocking"
+                "Disable strict native filtering and allow YouTube ads"
             );
-            compatibility.Click += delegate { nativeStrictMode.Checked = false; };
+            compatibility.Click += delegate
+            {
+                nativeStrictMode.Checked = false;
+                blockYoutubeAds.Checked = false;
+            };
             panel.Controls.Add(nativeStrictMode);
             panel.Controls.Add(blockYoutubeAds);
             panel.Controls.Add(journalist);
             panel.Controls.Add(compatibility);
             panel.Controls.Add(controls);
             panel.Controls.Add(BrowserDialogTheme.Description(
-                "The Journalist preset disables new local history, clears existing history on clean exit, enables native strict third-party active-content blocking, and enables YouTube ad protection. Restore standard compatibility disables only the strict native cross-site rule. The native strict policy and the extension High-Risk mode are separate controls."
+                "Allowing YouTube ads helps videos play. The Journalist preset enables strict native filtering and YouTube ad blocking, disables new history, and clears local history on clean exit. Restore standard compatibility turns off strict native filtering and YouTube ad blocking. You can adjust the extension's High-Risk mode in Shields controls."
             ));
             return Page("Shields", panel);
         }

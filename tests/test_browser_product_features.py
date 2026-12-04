@@ -148,7 +148,11 @@ def test_settings_surface_is_complete_and_truthful() -> None:
     assert "Choose a contrast-tested native browser theme and accent" in dialogs
     assert "All supplied palettes avoid white startup surfaces" in dialogs
     assert "Windows protects the actual default-app choice" in dialogs
-    assert "native strict policy and the extension High-Risk mode are separate" in dialogs
+    assert (
+        "Restore standard compatibility turns off strict native filtering and YouTube ad blocking"
+        in dialogs
+    )
+    assert "You can adjust the extension's High-Risk mode in Shields controls" in dialogs
     assert "Every download still requires an explicit allow decision" in dialogs
     assert "Default address bar search engine" in dialogs
     assert "Apply Journalist high-risk preset" in dialogs

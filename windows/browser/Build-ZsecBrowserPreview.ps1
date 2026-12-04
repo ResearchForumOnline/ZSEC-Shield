@@ -7,7 +7,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
-$ProductVersion = "0.3.38"
+$ProductVersion = "0.3.39"
 $WebView2Version = "1.0.4129.50"
 $WebView2Uri = "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$WebView2Version/microsoft.web.webview2.$WebView2Version.nupkg"
 $WebView2Sha256 = "d3934f482d484b89fb4825df720c710664e1143a1e90f7b3a60794ef33f473d2"
@@ -416,8 +416,6 @@ $ExtensionFiles = @(
     "src/runtime-health.js",
     "src/settings-transaction.js",
     "src/service-worker.js",
-    "src/youtube-cosmetic-rules.js",
-    "src/youtube-cleanup.js",
     "third_party/EASYLIST-LICENSE.txt",
     "third_party/easylist-20260817.txt",
     "third_party/easylist-provenance.json"
@@ -431,6 +429,23 @@ foreach ($relative in $ExtensionFiles) {
     New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
     Copy-Item -LiteralPath $source -Destination $destination -Force
 }
+# Cover the site's first requests before the extension worker starts.
+$extensionManifestPath = Join-Path $ExtensionRoot "manifest.json"
+$extensionManifest = Get-Content -LiteralPath $extensionManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+$extensionManifest.PSObject.Properties.Remove("content_scripts")
+$extensionManifest.declarative_net_request.rule_resources += [pscustomobject]@{
+    id = "youtube_playback"
+    enabled = $true
+    path = "rules/youtube-playback.json"
+}
+[IO.File]::WriteAllText(
+    $extensionManifestPath,
+    ($extensionManifest | ConvertTo-Json -Depth 12),
+    (New-Object System.Text.UTF8Encoding($false))
+)
+$playbackRules = Join-Path $RepoRoot "browser\zsec-desktop-preview\assets\youtube-playback.json"
+Copy-Item -LiteralPath $playbackRules -Destination (Join-Path $ExtensionRoot "rules/youtube-playback.json") -Force
+
 Copy-Item -LiteralPath (Join-Path $RepoRoot "LICENSE") -Destination (Join-Path $PayloadRoot "LICENSE.txt") -Force
 Copy-Item -LiteralPath (Join-Path $RepoRoot "browser\zsec-desktop-preview\README.md") -Destination (Join-Path $PayloadRoot "README.md") -Force
 foreach ($script in @(

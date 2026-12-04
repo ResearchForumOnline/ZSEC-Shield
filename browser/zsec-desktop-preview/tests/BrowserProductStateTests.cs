@@ -261,7 +261,19 @@ internal static class BrowserProductStateTests
         Assert(!BrowserRequestPolicy.IsReviewedThirdPartyTracker("https://www.facebook.com/", "https://connect.facebook.net/en_US/sdk.js", new[] { "facebook.net" }), "Facebook functional login resource blocked.");
         Assert(!BrowserRequestPolicy.IsReviewedThirdPartyTracker("https://chatgpt.com/", "https://cdn.oaistatic.com/app.js", new[] { "oaistatic.com" }), "ChatGPT CDN blocked.");
         Assert(BrowserRequestPolicy.IsReviewedThirdPartyTracker("https://chatgpt.com/", "https://challenges.cloudflare.com/turnstile/v0/api.js", new[] { "cloudflare.com" }, false), "Strict guard reviewed tracker exception widened.");
-        Assert(BrowserRequestPolicy.IsReviewedThirdPartyTracker("https://youtube.com/", "https://accounts.google.com/script.js", new[] { "google.com" }), "YouTube silently inherited compatibility.");
+        Assert(BrowserRequestPolicy.IsReviewedThirdPartyTracker("https://youtube.com/", "https://accounts.google.com/script.js", new[] { "google.com" }), "YouTube silently inherited login compatibility.");
+        const string adResource = "https://googleads.g.doubleclick.net/pagead/id";
+        string[] adTracker = { "doubleclick.net" };
+        foreach (string youtube in new[] { "https://www.youtube.com/", "https://www.youtube-nocookie.com/" })
+        {
+            Assert(!BrowserRequestPolicy.IsReviewedThirdPartyTracker(
+                youtube, adResource, adTracker, allowYoutubePlayback: true), "The YouTube playback exception did not apply.");
+            Assert(BrowserRequestPolicy.IsReviewedThirdPartyTracker(
+                youtube, adResource, adTracker, loginCompatibility: false), "Strict filtering lost its YouTube coverage.");
+        }
+        foreach (string other in new[] { "https://youtube.com.example.org/", "https://fakeyoutube.com/", "http://youtube.com/", "https://youtube.com:444/" })
+            Assert(BrowserRequestPolicy.IsReviewedThirdPartyTracker(
+                other, adResource, adTracker, allowYoutubePlayback: true), "An unrelated or nonstandard origin inherited the playback exception.");
         Assert(BrowserRequestPolicy.IsReviewedThirdPartyTracker("https://news.example/", "https://connect.facebook.net/sdk.js", new[] { "facebook.net" }), "Unknown site received login compatibility.");
         Assert(!BrowserLoginCompatibility.IsFunctionalResource("https://chatgpt.com/", "https://cdn.oaistatic.com.evil.test/app.js"), "CDN suffix spoof accepted.");
         Assert(!BrowserLoginCompatibility.IsFunctionalResource("https://chatgpt.com/", "https://cdn.oaistatic.com:444/app.js"), "Nonstandard CDN port accepted.");
@@ -581,7 +593,7 @@ internal static class BrowserProductStateTests
         };
         store.Save(data);
         BrowserProductData loaded = store.Load();
-        Assert(loaded.SchemaVersion == 4, "Credential-settings schema version is wrong.");
+        Assert(loaded.SchemaVersion == 5, "Credential-settings schema version is wrong.");
         Assert(loaded.Settings.PasswordSaveEnabled, "Password-save opt-in did not persist.");
         Assert(loaded.Settings.PasswordAutofillEnabled, "Autofill opt-in did not persist.");
         Assert(
@@ -783,19 +795,20 @@ internal static class BrowserProductStateTests
     {
         BrowserDataStore store = new BrowserDataStore(root);
         BrowserProductData data = store.Load();
-        Assert(data.SchemaVersion == 4, "Default schema version is wrong.");
+        Assert(data.SchemaVersion == 5, "Default schema version is wrong.");
         Assert(data.Settings.StartupMode == "restore", "Default startup mode is wrong.");
         Assert(data.Settings.RecordHistory, "History should be enabled by default.");
         Assert(data.Settings.MinimizeToTray, "Minimize-to-tray should be available by default.");
         Assert(data.Settings.CloseToTray, "The close button must default to the notification area.");
         Assert(data.Settings.AskDownloadLocation, "Download location prompting should default on.");
-        Assert(data.Settings.BlockYoutubeAds, "YouTube ad protection should default on.");
+        Assert(!data.Settings.BlockYoutubeAds, "YouTube playback should allow ads by default.");
         Assert(data.Settings.SearchEngine == "brave", "Brave Search should be the default.");
         Assert(data.Settings.Theme == "soft_dark", "Soft dark should be the default theme.");
         Assert(data.Settings.AccentColor == "teal", "Teal should be the default accent.");
 
         data.Settings.StartupMode = "custom";
         data.Settings.CustomStartupUrl = "https://example.com/start";
+        data.Settings.BlockYoutubeAds = true;
         data.Settings.NativeStrictMode = true;
         data.Settings.Theme = "slate";
         data.Settings.AccentColor = "violet";
@@ -804,6 +817,7 @@ internal static class BrowserProductStateTests
         Assert(loaded.Settings.StartupMode == "custom", "Startup mode did not persist.");
         Assert(loaded.Settings.CustomStartupUrl == "https://example.com/start", "Custom startup URL did not normalize.");
         Assert(loaded.Settings.NativeStrictMode, "Native strict mode did not persist.");
+        Assert(loaded.Settings.BlockYoutubeAds, "An explicit YouTube blocking choice did not persist.");
         Assert(loaded.Settings.Theme == "slate", "Theme did not persist.");
         Assert(loaded.Settings.AccentColor == "violet", "Accent did not persist.");
 
@@ -821,6 +835,12 @@ internal static class BrowserProductStateTests
     {
         Directory.CreateDirectory(root);
         var store = new BrowserDataStore(root);
+        File.WriteAllText(store.StatePath,
+            "{\"SchemaVersion\":4,\"Settings\":{\"BlockYoutubeAds\":true,\"SearchEngine\":\"google\"}}");
+        var migrated = store.Load();
+        Assert(migrated.SchemaVersion == 5 && !migrated.Settings.BlockYoutubeAds,
+            "Existing profiles did not migrate to YouTube playback compatibility.");
+        Assert(migrated.Settings.SearchEngine == "google", "YouTube migration changed the search choice.");
         File.WriteAllText(store.StatePath,
             "{\"SchemaVersion\":3,\"Settings\":{\"StartupMode\":\"home\",\"RecordHistory\":true,\"CloseToTray\":false}}");
         var data = store.Load();

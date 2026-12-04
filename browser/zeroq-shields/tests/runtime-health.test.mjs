@@ -6,6 +6,7 @@ import {
   PACKAGED_STATIC_RULE_COUNT,
   RUNTIME_HEALTH_SCHEMA,
   RUNTIME_POLICY_REVISION,
+  YOUTUBE_PLAYBACK_RULESET_ID,
   settingsRevision,
   storedHealthOrUnchecked,
   verifyDnrRuntime
@@ -51,8 +52,14 @@ function makeApi({
       const matches = [];
       if (url.includes("/runtime-check/blocked.js")) matches.push({ rulesetId: "privacy_rules", ruleId: 39 });
       if (url.includes("utm_source=")) matches.push({ rulesetId: "link_cleanup", ruleId: 1001 });
-      if (url.includes("/pagead/")) matches.push({ rulesetId: "easylist_ads", ruleId: 744733 });
-      if (url.endsWith("/ad_break")) matches.push({ rulesetId: "easylist_ads", ruleId: 744734 });
+      if (enabled.includes(YOUTUBE_PLAYBACK_RULESET_ID)) {
+        if (url.includes("/pagead/") || url.endsWith("/ad_break")) {
+          matches.push({ rulesetId: YOUTUBE_PLAYBACK_RULESET_ID, ruleId: 2 });
+        }
+      } else {
+        if (url.includes("/pagead/")) matches.push({ rulesetId: "easylist_ads", ruleId: 744733 });
+        if (url.endsWith("/ad_break")) matches.push({ rulesetId: "easylist_ads", ruleId: 744734 });
+      }
       return {
         matchedRules: matches.filter((rule) =>
           failedRepresentative !== `${rule.rulesetId}:${rule.ruleId}`
@@ -80,6 +87,17 @@ test("verifies exact packaged rulesets, dynamic rules, regexes and representativ
   assert.equal(health.representativeMatches.length, 5);
   assert.equal(api.regexChecks.length, 6);
   assert.equal(api.matchChecks.length, 5);
+});
+
+test("desktop runtime checks verify the YouTube allow rule instead of the ad blockers", async () => {
+  const rulesets = [...EXPECTED_RULESET_IDS, YOUTUBE_PLAYBACK_RULESET_ID];
+  const health = await verifyDnrRuntime(makeApi({ enabled: rulesets }), true, [], rulesets);
+  assert.equal(health.packagedStaticRuleCount, PACKAGED_STATIC_RULE_COUNT + 2);
+  assert.equal(health.representativeMatches.filter(
+    ({ rulesetId, expected }) => rulesetId === YOUTUBE_PLAYBACK_RULESET_ID && expected === "match"
+  ).length, 2);
+  const blocked = makeApi({ enabled: rulesets, failedRepresentative: "youtube_playback:2" });
+  await assert.rejects(verifyDnrRuntime(blocked, true, [], rulesets), /representative_match/);
 });
 
 test("accepts an intentionally disabled state and does not run representative probes", async () => {

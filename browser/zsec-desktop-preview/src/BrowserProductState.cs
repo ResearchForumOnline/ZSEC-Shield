@@ -87,7 +87,6 @@ namespace TalkToAI.ZsecBrowserPreview
                     "Downloads"
                 ),
                 NativeStrictMode = false,
-                BlockYoutubeAds = true,
                 SearchEngine = "brave",
                 PasswordSaveEnabled = false,
                 PasswordAutofillEnabled = false,
@@ -291,7 +290,7 @@ namespace TalkToAI.ZsecBrowserPreview
         {
             return new BrowserProductData
             {
-                SchemaVersion = 4,
+                SchemaVersion = 5,
                 Bookmarks = new List<BrowserBookmark>(),
                 History = new List<BrowserHistoryEntry>(),
                 Settings = BrowserSettings.CreateDefault()
@@ -685,11 +684,11 @@ namespace TalkToAI.ZsecBrowserPreview
         private BrowserProductData Normalize(BrowserProductData data)
         {
             if (data == null) data = BrowserProductData.CreateDefault();
-            bool legacySchema = data.SchemaVersion < 2;
             bool upgradeSessionDefaults = data.SchemaVersion < 4;
-            data.SchemaVersion = 4;
+            bool upgradeYoutubePlayback = data.SchemaVersion < 5;
+            data.SchemaVersion = 5;
             if (data.Settings == null) data.Settings = BrowserSettings.CreateDefault();
-            else if (legacySchema) data.Settings.BlockYoutubeAds = true;
+            if (upgradeYoutubePlayback) data.Settings.BlockYoutubeAds = false;
             if (upgradeSessionDefaults)
             {
                 data.Settings.CloseToTray = true;

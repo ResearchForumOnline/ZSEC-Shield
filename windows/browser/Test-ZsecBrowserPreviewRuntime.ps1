@@ -157,10 +157,11 @@ $youtubeEvidence = Invoke-BrowserEvidenceTest `
     -Destination "https://www.youtube.com/" `
     -Accept {
         param($evidence)
-        $evidence['youtube_native_protection_enabled'] -eq 'true' -and
-        $evidence['youtube_protection_hook_status'] -eq 'loaded' -and
-        ([string]$evidence['youtube_protection_script_sha256']) -match '^[0-9a-f]{64}$' -and
-        [int]$evidence['youtube_ad_intervention_count'] -ge 0
+        $evidence['youtube_page_loaded'] -eq 'true' -and
+        $evidence['youtube_native_protection_enabled'] -eq 'false' -and
+        $evidence['youtube_protection_hook_status'] -eq 'disabled' -and
+        $evidence['youtube_shields_playback_exception'] -eq 'available' -and
+        [int]$evidence['youtube_ad_intervention_count'] -eq 0
     }
 Close-ExactBrowser -ExpectedPath $applicationPath
 
@@ -212,13 +213,12 @@ $result = [ordered]@{
             subresource_runtime_probe_status = [string]$nativePolicyEvidence['native_subresource_runtime_probe_status']
             reviewed_tracker_blocks = [int]$nativePolicyEvidence['native_tracker_block_count']
         }
-        youtube_native_protection = [ordered]@{
+        youtube_playback_compatibility = [ordered]@{
             passed = $true
             exact_site = "https://www.youtube.com/"
             hook_status = [string]$youtubeEvidence['youtube_protection_hook_status']
-            script_sha256 = [string]$youtubeEvidence['youtube_protection_script_sha256']
             ad_interventions_observed = [int]$youtubeEvidence['youtube_ad_intervention_count']
-            no_ad_served_is_not_a_failure = $true
+            shields_playback_exception = [string]$youtubeEvidence['youtube_shields_playback_exception']
         }
         new_tab = [ordered]@{
             passed = $true

@@ -23,16 +23,16 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyCompany("TalkToAI")]
 [assembly: AssemblyProduct("ZSEC Browser")]
 [assembly: AssemblyCopyright("Copyright 2026 TalkToAI")]
-[assembly: AssemblyVersion("0.3.38.0")]
-[assembly: AssemblyFileVersion("0.3.38.0")]
-[assembly: AssemblyInformationalVersion("0.3.38-community")]
+[assembly: AssemblyVersion("0.3.39.0")]
+[assembly: AssemblyFileVersion("0.3.39.0")]
+[assembly: AssemblyInformationalVersion("0.3.39-community")]
 
 namespace TalkToAI.ZsecBrowserPreview
 {
     internal static class Program
     {
         internal const string ProductName = "ZSEC Browser";
-        internal const string ProductVersion = "0.3.38";
+        internal const string ProductVersion = "0.3.39";
         internal const string DefaultStartPage = "https://talktoai.org/zero-browser/";
         internal const string NewTabUri = BrowserSession.NewTabUrl;
 
@@ -691,6 +691,7 @@ namespace TalkToAI.ZsecBrowserPreview
         private int trackingCleanupCount;
         private bool highRiskMode;
         private bool lastNavigationHttps;
+        private bool youtubePageLoaded;
         private bool shieldsExtensionEnabled;
         private bool dnrRuntimeVerified;
         private bool nativePolicySelfTestPassed;
@@ -2958,6 +2959,8 @@ namespace TalkToAI.ZsecBrowserPreview
                 }
                 lastNavigationHttps = view.Source != null &&
                     String.Equals(view.Source.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase);
+                bool youtubeSite = view.Source != null && BrowserRequestPolicy.IsYoutubeSite(view.Source.Host);
+                if (lastNavigationHttps && youtubeSite) youtubePageLoaded = true;
                 TryRecordHistory(view, core.DocumentTitle, typedUrl);
                 if (view == ActiveView)
                 {
@@ -2983,7 +2986,7 @@ namespace TalkToAI.ZsecBrowserPreview
                         await ConfigureLoginPageAsync(view);
                     }));
                 }
-                if (view.Source != null && BrowserRequestPolicy.IsYoutubeSite(view.Source.Host))
+                if (youtubeSite && productData.Settings.BlockYoutubeAds)
                 {
                     BeginInvoke(new Action(async delegate
                     {
@@ -3669,7 +3672,8 @@ namespace TalkToAI.ZsecBrowserPreview
                     topLevelUrl,
                     requestUri.AbsoluteUri,
                     trackerDomains,
-                    !highRiskMode
+                    loginCompatibility: !highRiskMode,
+                    allowYoutubePlayback: !highRiskMode && !productData.Settings.BlockYoutubeAds
                 ))
             {
                 nativeTrackerBlockCount++;
@@ -3733,7 +3737,8 @@ namespace TalkToAI.ZsecBrowserPreview
 
         private async Task RefreshYoutubeProtectionStatusAsync(WebView2 view)
         {
-            if (youtubeStatusRefreshActive || view == null || view.CoreWebView2 == null ||
+            if (!productData.Settings.BlockYoutubeAds || youtubeStatusRefreshActive ||
+                view == null || view.CoreWebView2 == null ||
                 view.Source == null || !BrowserRequestPolicy.IsYoutubeSite(view.Source.Host))
             {
                 return;
@@ -5019,11 +5024,12 @@ namespace TalkToAI.ZsecBrowserPreview
                 "runtime_update_available=" + runtimeUpdateAvailable.ToString().ToLowerInvariant(),
                 "tracking_prevention_requested=balanced",
                 "tracking_prevention_effective=" + effectiveTrackingPrevention,
-                "youtube_ui_assist=" + (shieldsExtensionEnabled ? "enabled_best_effort" : "unavailable"),
+                "youtube_shields_playback_exception=" + (shieldsExtensionEnabled ? "available" : "unavailable"),
                 "native_request_filter_source_kinds=all",
                 "native_reviewed_tracker_blocking=enabled",
                 "native_tracker_policy_self_test_status=" + (nativePolicySelfTestPassed ? "passed" : "failed"),
                 "native_subresource_runtime_probe_status=" + (nativeSubresourceRuntimeProbePassed ? "passed" : "not_run"),
+                "youtube_page_loaded=" + youtubePageLoaded.ToString().ToLowerInvariant(),
                 "youtube_native_protection_enabled=" + productData.Settings.BlockYoutubeAds.ToString().ToLowerInvariant(),
                 "youtube_protection_script_sha256=" + youtubeProtectionSha256,
                 "youtube_protection_hook_status=" + (!productData.Settings.BlockYoutubeAds

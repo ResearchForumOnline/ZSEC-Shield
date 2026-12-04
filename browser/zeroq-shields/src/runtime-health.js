@@ -6,6 +6,8 @@ export const EXPECTED_RULESET_IDS = Object.freeze([
   "easylist_ads"
 ]);
 
+export const YOUTUBE_PLAYBACK_RULESET_ID = "youtube_playback";
+
 export const PACKAGED_STATIC_RULE_COUNT = 49505;
 export const RUNTIME_POLICY_REVISION =
   "0.5.5:login-compatibility-v3:81d9ba06866a37595397ce62cbc4ccd310c8d9bdc6ed92c9b8b9c89b194ea9d6";
@@ -47,6 +49,7 @@ const REPRESENTATIVE_MATCH_PROBES = Object.freeze([
   }),
   Object.freeze({
     name: "easylist_youtube_pagead",
+    desktopPlayback: true,
     rulesetId: "easylist_ads",
     ruleId: 744733,
     shouldMatch: true,
@@ -58,6 +61,7 @@ const REPRESENTATIVE_MATCH_PROBES = Object.freeze([
   }),
   Object.freeze({
     name: "easylist_youtube_ad_break",
+    desktopPlayback: true,
     rulesetId: "easylist_ads",
     ruleId: 744734,
     shouldMatch: true,
@@ -145,22 +149,25 @@ export function storedHealthOrUnchecked(health, extensionVersion, settings) {
   };
 }
 
-async function representativeMatches(dnr, protectionEnabled) {
+async function representativeMatches(dnr, protectionEnabled, youtubePlayback) {
   if (!protectionEnabled) return { status: "not_applicable", results: [] };
   if (typeof dnr.testMatchOutcome !== "function") {
     return { status: "api_unavailable", results: [] };
   }
   const results = [];
   for (const probe of REPRESENTATIVE_MATCH_PROBES) {
+    const playbackProbe = youtubePlayback && probe.desktopPlayback;
+    const rulesetId = playbackProbe ? YOUTUBE_PLAYBACK_RULESET_ID : probe.rulesetId;
+    const ruleId = playbackProbe ? 2 : probe.ruleId;
     const outcome = await dnr.testMatchOutcome(probe.request);
     const matched = Array.isArray(outcome?.matchedRules) && outcome.matchedRules.some(
-      (rule) => rule.ruleId === probe.ruleId && rule.rulesetId === probe.rulesetId
+      (rule) => rule.ruleId === ruleId && rule.rulesetId === rulesetId
     );
     if (matched !== probe.shouldMatch) throw new Error(`representative_match_${probe.name}_failed`);
     results.push({
       name: probe.name,
-      rulesetId: probe.rulesetId,
-      ruleId: probe.ruleId,
+      rulesetId,
+      ruleId,
       expected: probe.shouldMatch ? "match" : "no_match",
       verified: true
     });
@@ -168,15 +175,17 @@ async function representativeMatches(dnr, protectionEnabled) {
   return { status: "verified", results };
 }
 
-export async function verifyDnrRuntime(api, protectionEnabled, expectedDynamicRules = []) {
+export async function verifyDnrRuntime(
+  api, protectionEnabled, expectedDynamicRules = [], rulesetIds = EXPECTED_RULESET_IDS
+) {
   if (!api?.declarativeNetRequest) throw new Error("dnr_api_unavailable");
   const dnr = api.declarativeNetRequest;
   const enabledRulesets = [...await dnr.getEnabledRulesets()].sort();
-  const expectedRulesets = protectionEnabled ? [...EXPECTED_RULESET_IDS].sort() : [];
+  const expectedRulesets = protectionEnabled ? [...rulesetIds].sort() : [];
   if (!sameValues(enabledRulesets, expectedRulesets)) throw new Error("enabled_ruleset_mismatch");
 
   const disabledRuleIds = {};
-  for (const rulesetId of EXPECTED_RULESET_IDS) {
+  for (const rulesetId of rulesetIds) {
     const disabled = [...await dnr.getDisabledRuleIds({ rulesetId })].sort((a, b) => a - b);
     if (disabled.length > 0) throw new Error(`disabled_rules_${rulesetId}`);
     disabledRuleIds[rulesetId] = disabled;
@@ -214,7 +223,8 @@ export async function verifyDnrRuntime(api, protectionEnabled, expectedDynamicRu
     dynamicRegexResults.push({ id: rule.id, isSupported: true });
   }
 
-  const representative = await representativeMatches(dnr, protectionEnabled);
+  const youtubePlayback = rulesetIds.includes(YOUTUBE_PLAYBACK_RULESET_ID);
+  const representative = await representativeMatches(dnr, protectionEnabled, youtubePlayback);
   return {
     schema: RUNTIME_HEALTH_SCHEMA,
     policyRevision: RUNTIME_POLICY_REVISION,
@@ -225,7 +235,7 @@ export async function verifyDnrRuntime(api, protectionEnabled, expectedDynamicRu
     dynamicRuleIds: dynamicRules.map((rule) => rule.id),
     expectedDynamicRuleIds: expectedDynamic.map((rule) => rule.id),
     dynamicRulesVerified: dynamicRules.length,
-    packagedStaticRuleCount: PACKAGED_STATIC_RULE_COUNT,
+    packagedStaticRuleCount: PACKAGED_STATIC_RULE_COUNT + (youtubePlayback ? 2 : 0),
     additionalStaticRuleCapacity: availableStaticRuleCount,
     guaranteedMinimumStaticRules: Number.isSafeInteger(dnr.GUARANTEED_MINIMUM_STATIC_RULES)
       ? dnr.GUARANTEED_MINIMUM_STATIC_RULES
