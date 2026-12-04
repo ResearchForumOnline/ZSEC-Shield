@@ -12,18 +12,13 @@ import {
   EXPECTED_RULESET_IDS,
   RUNTIME_HEALTH_SCHEMA,
   RUNTIME_POLICY_REVISION,
-  YOUTUBE_PLAYBACK_RULESET_ID,
   settingsRevision,
   verifyDnrRuntime
 } from "./runtime-health.js";
 import { applyVerifiedSettings } from "./settings-transaction.js";
 
 const HEALTH_KEY = "runtimeHealth";
-const hasPlaybackRules = chrome.runtime.getManifest().declarative_net_request.rule_resources
-  .some(({ id }) => id === YOUTUBE_PLAYBACK_RULESET_ID);
-const RULESET_IDS = hasPlaybackRules
-  ? [...EXPECTED_RULESET_IDS, YOUTUBE_PLAYBACK_RULESET_ID]
-  : EXPECTED_RULESET_IDS;
+const RULESET_IDS = EXPECTED_RULESET_IDS;
 let operationQueue = Promise.resolve();
 
 function enqueueOperation(operation) {
@@ -96,8 +91,7 @@ function verifyNetworkSettings(candidate) {
   return verifyDnrRuntime(
     chrome,
     candidate.protectionEnabled,
-    dynamicRulesFor(candidate),
-    RULESET_IDS
+    dynamicRulesFor(candidate)
   );
 }
 

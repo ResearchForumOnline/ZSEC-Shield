@@ -42,9 +42,9 @@ def test_desktop_preview_is_a_truthful_webview2_shell() -> None:
     assert "signed_zsec_binary = $false" in installer
     assert "not" in readme.lower() and "chromium fork" in readme.lower()
     assert "unsigned" in readme.lower() and "Community" in readme
-    assert 'internal const string ProductVersion = "0.3.39"' in app
-    assert '$ProductVersion = "0.3.39"' in build
-    assert '$ProductVersion = "0.3.39"' in installer
+    assert 'internal const string ProductVersion = "0.3.38"' in app
+    assert '$ProductVersion = "0.3.38"' in build
+    assert '$ProductVersion = "0.3.38"' in installer
 
 
 def test_desktop_preview_preserves_browser_security_controls() -> None:
@@ -513,11 +513,11 @@ def test_runtime_acceptance_retries_transient_evidence_file_locks() -> None:
     assert "$evidence['last_tab_action'] -eq 'new_tab_ready'" in runtime_test
     assert "$evidence['last_new_tab_command_source'] -eq 'runtime_acceptance'" in runtime_test
     assert "$evidence['native_subresource_runtime_probe_status'] -eq 'passed'" in runtime_test
-    assert "$evidence['youtube_page_loaded'] -eq 'true'" in runtime_test
-    assert "$evidence['youtube_protection_hook_status'] -eq 'disabled'" in runtime_test
+    assert "$evidence['youtube_protection_hook_status'] -eq 'loaded'" in runtime_test
+    assert "no_ad_served_is_not_a_failure = $true" in runtime_test
 
 
-def test_desktop_extension_has_stable_identity_and_youtube_playback_rules() -> None:
+def test_bundled_extension_has_stable_identity_and_bounded_youtube_assist() -> None:
     assert '"src/login-compatibility.js"' in BUILD.read_text(encoding="utf-8")
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     build = BUILD.read_text(encoding="utf-8")
@@ -540,19 +540,10 @@ def test_desktop_extension_has_stable_identity_and_youtube_playback_rules() -> N
         '"third_party/easylist-20260817.txt"',
         '"third_party/easylist-provenance.json"',
         '"src/popup-state.js"',
-        '"rules/youtube-playback.json"',
+        '"src/youtube-cosmetic-rules.js"',
         '"youtube-player-protection.js"',
     ):
         assert required_desktop_asset in build
-    playback_path = ROOT / "browser" / "zsec-desktop-preview" / "assets" / "youtube-playback.json"
-    playback = json.loads(playback_path.read_text(encoding="utf-8"))
-    domains = ["youtube.com", "youtube-nocookie.com"]
-    assert [rule["action"]["type"] for rule in playback] == ["allowAllRequests", "allow"]
-    assert playback[0]["condition"]["requestDomains"] == domains
-    assert playback[1]["condition"]["initiatorDomains"] == domains
-    assert all(rule["condition"]["urlFilter"] == "|https://" for rule in playback)
-    assert all(50 < rule["priority"] < 1000 for rule in playback)
-    assert '$extensionManifest.PSObject.Properties.Remove("content_scripts")' in build
     assert "window.top !== window" in assist
     assert "requestAnimationFrame" in assist
     assert "MutationObserver" in assist

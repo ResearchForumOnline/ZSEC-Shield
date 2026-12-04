@@ -1,12 +1,10 @@
-# ZSEC Browser 0.3.39
+# ZSEC Browser 0.3.38 source candidate
 
 Choose **Import from another browser** in the menu to preview and select bookmarks or recent history from Brave, Chrome, Edge or Firefox. Close the source browser if its database is busy. The import screen also accepts bookmarks HTML and history JSON. Use **Open as tabs** to open the selected bookmark or tab addresses in new tabs. Password CSV import lives in **Passwords**.
 
 In Standard mode, ZSEC retries a visible Gmail inbox once when a disconnect banner persists before you interact with the page. It skips a page with an open editor. For a manual retry and connection report, choose **Repair Gmail connection** from the browser menu to reload it from the network with a temporary service worker bypass. The local report shows the document HTTP status and browser network error codes. It contains no inbox contents or account details.
 
-Version 0.3.39 allows YouTube ads by default on new and existing profiles so videos can play. You can enable native YouTube ad blocking under **Settings > Shields**. It may interrupt playback. If a tab still shows the warning, reload it without cache with **Ctrl+Shift+R**.
-
-Open **Downloads** from the toolbar or with Ctrl+J to view transfers. Use **Address bar search** in the main menu to choose a regular-tab search engine. Enter **@google**, a space and your query to search with Google once. Ctrl+Shift+N opens a private tab with a separate temporary profile and Brave Search as its default. Private tabs are excluded from history, address suggestions and session restore. Files you save and bookmarks you add stay on your device.
+Current source prepares package **0.3.38.0**. Open **Downloads** from the toolbar or with Ctrl+J to view transfers. Use **Address bar search** in the main menu to choose a regular-tab search engine. Enter **@google**, a space and your query to search with Google once. Ctrl+Shift+N opens a private tab with a separate temporary profile and Brave Search as its default. Private tabs are excluded from history, address suggestions and session restore. Files you save and bookmarks you add stay on your device.
 
 ZSEC can restore your regular browsing session from the system tray. Right-click a tab for **Reload without cache**. Use Ctrl+Shift+A to search open tabs and Ctrl+L to focus the address bar. When history is enabled, ZSEC remembers typed addresses across redirects and restarts. ZSEC Browser has no ZSEC account gate.
 
@@ -53,8 +51,8 @@ Store installer.
 - HTTPS upgrades for plaintext addresses; High-Risk mode blocks plaintext HTTP.
 - Automatically loaded, exact-ID ZSEC Browser Shields 0.5.5 MV3 engine with
   49,464 pinned EasyList network rules, 39 focused privacy blockers, two
-  link-cleaning rules and a YouTube playback exception. The native shell
-  independently removes 21 selected tracking parameters.
+  link-cleaning rules and a bounded YouTube UI assist. Acceptable Ads is not
+  bundled. The native shell independently removes 21 selected tracking parameters.
 - Microsoft Balanced tracking prevention is explicitly enabled and read back.
 - Private tabs use WebView2 InPrivate profiles. The native request policy applies,
   and ZSEC turns off password save and fill for private pages.
@@ -146,15 +144,15 @@ protected ZSEC tabs without a `window.opener` relationship. Empty,
 non-web targets stay blocked. Saved exact-origin permissions are local, bounded
 to 100 entries and manageable under Settings > Permissions.
 
-Optional native YouTube ad blocking runs at document start only on exact
+When enabled, native YouTube protection runs at document start only on exact
 YouTube/YouTube-nocookie hosts. It removes bounded advertising fields from
 initial/player JSON, wraps exact player-data fetch responses, blocks reviewed
 ad endpoints, hides known promotional containers and activates a visible skip
 control when available. It does not seek, accelerate or mute video playback.
-Standard mode allows normal YouTube ad and video requests. High-Risk mode
-can interfere with playback because it restricts third-party active content.
-Runtime evidence records the DNR and native subresource probes and whether the
-native YouTube hook was active.
+Runtime evidence separately reports the DNR probe, native subresource probe,
+main-world hook loading and observed interventions; zero interventions is not
+called a failure when no ad was served. YouTube can change delivery at any time,
+so this is tested coverage rather than a guarantee of permanent ad blocking.
 The application is also not antivirus and cannot guarantee protection from
 every browser-engine, zero-click, Pegasus-class or other exploit.
 

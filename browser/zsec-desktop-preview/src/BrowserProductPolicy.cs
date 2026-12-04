@@ -302,8 +302,7 @@ namespace TalkToAI.ZsecBrowserPreview
             string topLevelUrl,
             string requestUrl,
             IEnumerable<string> reviewedDomains,
-            bool loginCompatibility = true,
-            bool allowYoutubePlayback = false
+            bool loginCompatibility = true
         )
         {
             Uri topLevel;
@@ -313,9 +312,6 @@ namespace TalkToAI.ZsecBrowserPreview
                 return false;
             }
             if (IsSameSite(topLevel.Host, request.Host)) return false;
-            if (allowYoutubePlayback && topLevel.Scheme == Uri.UriSchemeHttps && topLevel.IsDefaultPort &&
-                String.IsNullOrEmpty(topLevel.UserInfo) && IsYoutubeSite(topLevel.Host) &&
-                request.Scheme == Uri.UriSchemeHttps) return false;
             if (loginCompatibility && BrowserLoginCompatibility.IsFunctionalResource(topLevelUrl, requestUrl)) return false;
             return reviewedDomains != null && reviewedDomains.Any(domain =>
                 HostMatchesDomain(request.Host, domain)

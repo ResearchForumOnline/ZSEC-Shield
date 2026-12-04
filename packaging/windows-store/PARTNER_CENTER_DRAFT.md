@@ -174,7 +174,7 @@ Desktop `PNG`, minimum `1366x768`, maximum `50 MB`; plan: `5` screenshots.
 
 ## ZSEC Browser
 
-Source version: `0.3.39`
+Source version: `0.3.38`
 Listing language: `en-US`
 Suggested category: `Productivity`
 
@@ -194,7 +194,7 @@ A user-operated local encrypted password vault supports explicit add, edit, impo
 
 ZSEC adds no account, advertising, analytics, browsing-history upload, vault sync, crash-upload, or remote-control endpoint. Browsing still sends normal requests to Microsoft WebView2 services and the third-party websites the user chooses, subject to those providers' privacy terms.
 
-Version 0.3.39 allows YouTube ads by default so videos can play. The update applies this setting to existing profiles and new installs. The native YouTube ad blocking option is available in Settings > Shields and can interrupt playback.
+Version 0.3.38 adds a Downloads button and Ctrl+J for transfer progress. The address bar supports @google for a one-off Google search. Open a private tab with Ctrl+Shift+N to browse with separate site data and Brave Search as the default. Print page is now available in the main menu.
 
 ### Product features
 
@@ -242,11 +242,11 @@ ZSEC Browser is an existing Win32 Windows Forms application using Microsoft WebV
 
 ### Additional Testing Information
 
-No credentials required for core review. Launch and test public HTTPS navigation, tabs, search, bookmarks, Shields and settings. Confirm Google/ChatGPT/Facebook public login entry pages can load; use only reviewer-owned accounts if completing login. Review user-clicked sign-in popups versus blocked unsolicited popups. In Standard mode, open a public YouTube video and check playback in a regular tab and a private tab. When upgrading from 0.3.38, verify that Settings > Shields now allows YouTube ads. Privacy: https://talktoai.org/zsec/privacy/ . Runtime and policy checks are recorded in the release acceptance report; Store-signed install, upgrade and uninstall require Microsoft signing and a clean test profile.
+No credentials required for core review. Launch and test public HTTPS navigation, tabs, search, bookmarks, Shields and settings. Confirm Google/ChatGPT/Facebook public login entry pages can load; use only reviewer-owned accounts if completing login. Review user-clicked sign-in popups versus blocked unsolicited popups. YouTube ad protection remains enabled by default; test visible skip controls and back/forward restoration. This release does not claim universally ad-free YouTube or universal OAuth compatibility. Privacy: https://talktoai.org/zsec/privacy/ . Runtime and policy checks are recorded in the release acceptance report; Store-signed install, upgrade and uninstall require Microsoft signing and a clean test profile.
 
 ### Supporting internal certification detail
 
-Version 0.3.39 allows YouTube ads by default so videos can play. The update applies this setting to existing profiles and new installs. The native YouTube ad blocking option is available in Settings > Shields and can interrupt playback.
+Version 0.3.38 adds a Downloads button and Ctrl+J for transfer progress. The address bar supports @google for a one-off Google search. Open a private tab with Ctrl+Shift+N to browse with separate site data and Brave Search as the default. Print page is now available in the main menu.
 
 Test account required: **No**
 

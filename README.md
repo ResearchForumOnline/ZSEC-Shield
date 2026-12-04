@@ -25,7 +25,7 @@ closed on protocol or digest disagreement. The child currently retains the
 invoking user's authority, so it is process separation—not a reduced-privilege
 sandbox or evidence that the hostile-parser replacement gate is complete.
 
-Current source candidates are ZSEC Antivirus **0.3.39** and ZSEC Browser **0.3.39**.
+Current source candidates are ZSEC Antivirus **0.3.39** and ZSEC Browser **0.3.38**.
 The Store-signed Browser package **0.3.37.0** was verified on Windows on
 3 December 2026. Antivirus **0.3.39.0** entered Store certification on
 1 December 2026.
@@ -117,7 +117,7 @@ used the `ZME1` name.
 ## ZSEC Browser and ZSEC Browser Shields
 
 **Browser 0.3.37 / Store package 0.3.37.0** was verified on Windows on
-3 December 2026. Version 0.3.39 allows YouTube ads by default so videos can play and applies the new default to existing profiles. Version 0.3.38 adds visible download progress, Google search shortcuts, and InPrivate tabs that use Brave Search by default. The 0.3.37 source fixes live tray restore, reuses the browser window on launch and keeps address suggestions clear of the tabs. The 0.3.36 source adds selected browser imports, a Gmail connection repair tool and lower request interception overhead. The 0.3.34 source adds tab muting, camera prompts for video calls and a red device-access indicator. The 0.3.33 source improves Gmail and ChatGPT compatibility, stabilizes address entry and tabs,
+3 December 2026. Version 0.3.38 adds visible download progress, Google search shortcuts, and InPrivate tabs that use Brave Search by default. The 0.3.37 source fixes live tray restore, reuses the browser window on launch and keeps address suggestions clear of the tabs. The 0.3.36 source adds selected browser imports, a Gmail connection repair tool and lower request interception overhead. The 0.3.34 source adds tab muting, camera prompts for video calls and a red device-access indicator. The 0.3.33 source improves Gmail and ChatGPT compatibility, stabilizes address entry and tabs,
 and adds hard reload, tab search and tab duplication. See the
 [0.3.33 source notes](browser/zsec-desktop-preview/RELEASE_NOTES_0.3.33.md),
 [0.3.31 source notes](browser/zsec-desktop-preview/RELEASE_NOTES_0.3.31.md),
@@ -150,7 +150,7 @@ for the exact enforced decision points and non-claims, and the
 for the implemented-now versus release-gated protection programme.
 
 The native Windows Community desktop source lives in
-[`browser/zsec-desktop-preview`](browser/zsec-desktop-preview). Version 0.3.39
+[`browser/zsec-desktop-preview`](browser/zsec-desktop-preview). Candidate 0.3.38
 provides a modern rounded dark interface, managed tabs and popups, local
 bookmarks and bounded history, local address suggestions by site or title,
 seven search providers, tray controls, native settings and a separate

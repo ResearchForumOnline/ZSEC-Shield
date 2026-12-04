@@ -6,7 +6,6 @@ import {
 
 const protection = document.querySelector("#protection");
 const youtube = document.querySelector("#youtube");
-if (!chrome.runtime.getManifest().content_scripts?.length) youtube.closest("label").remove();
 const highRisk = document.querySelector("#high-risk");
 const pauseSite = document.querySelector("#pause-site");
 const domainLabel = document.querySelector("#domain");
