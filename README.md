@@ -25,7 +25,7 @@ closed on protocol or digest disagreement. The child currently retains the
 invoking user's authority, so it is process separation—not a reduced-privilege
 sandbox or evidence that the hostile-parser replacement gate is complete.
 
-Current source candidates are ZSEC Antivirus **0.3.39** and ZSEC Browser **0.3.38**.
+Current source candidates are ZSEC Antivirus **0.3.39** and ZSEC Browser **0.3.40**.
 The Store-signed Browser package **0.3.37.0** was verified on Windows on
 3 December 2026. Antivirus **0.3.39.0** entered Store certification on
 1 December 2026.
@@ -150,7 +150,7 @@ for the exact enforced decision points and non-claims, and the
 for the implemented-now versus release-gated protection programme.
 
 The native Windows Community desktop source lives in
-[`browser/zsec-desktop-preview`](browser/zsec-desktop-preview). Candidate 0.3.38
+[`browser/zsec-desktop-preview`](browser/zsec-desktop-preview). Version 0.3.40
 provides a modern rounded dark interface, managed tabs and popups, local
 bookmarks and bounded history, local address suggestions by site or title,
 seven search providers, tray controls, native settings and a separate

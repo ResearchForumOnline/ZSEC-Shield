@@ -6,25 +6,12 @@
     host === "youtube.com" || host.endsWith(".youtube.com") ||
     host === "youtube-nocookie.com" || host.endsWith(".youtube-nocookie.com")
   )) return;
-  if (globalThis.__zsecYoutubeProtection?.version === 1) return;
+  if (globalThis.__zsecYoutubeProtection?.version === 2) return;
 
-  const AD_KEYS = new Set([
-    "adBreakHeartbeatParams",
-    "adBreakParams",
-    "adParams",
-    "adPlacements",
-    "adPlaybackContext",
-    "adSafetyReason",
-    "adSignalsInfo",
-    "adSlots",
-    "adTrackingParams",
-    "playerAds"
-  ]);
-  const AD_MARKER = /"(?:adPlacements|playerAds|adSlots|adBreakHeartbeatParams|adTrackingParams)"\s*:/;
-  const MAX_DEPTH = 14;
-  const MAX_NODES = 20000;
+  const AD_KEYS = ["adPlacements", "adSlots", "playerAds"];
+  const AD_MARKER = /"(?:adPlacements|playerAds|adSlots)"\s*:/;
   const status = {
-    version: 1,
+    version: 2,
     loaded: true,
     sanitizedPayloads: 0,
     removedFields: 0,
@@ -40,34 +27,12 @@
 
   function pruneAdvertising(root) {
     if (!root || typeof root !== "object") return root;
-    const seen = new WeakSet();
-    let nodes = 0;
     let removed = 0;
-
-    function visit(value, depth) {
-      if (!value || typeof value !== "object" || depth > MAX_DEPTH || nodes >= MAX_NODES) return;
-      if (seen.has(value)) return;
-      seen.add(value);
-      nodes += 1;
-      if (Array.isArray(value)) {
-        for (let index = 0; index < value.length; index += 1) visit(value[index], depth + 1);
-        return;
-      }
-      for (const key of Object.keys(value)) {
-        if (AD_KEYS.has(key)) {
-          try {
-            delete value[key];
-            removed += 1;
-          } catch {
-            // A frozen page object is left unchanged; protection continues elsewhere.
-          }
-          continue;
-        }
-        visit(value[key], depth + 1);
-      }
+    // Only the player-response entry point supplies this object.
+    for (const key of AD_KEYS) {
+      if (Object.prototype.hasOwnProperty.call(root, key) && Reflect.deleteProperty(root, key))
+        removed += 1;
     }
-
-    visit(root, 0);
     if (removed > 0) {
       status.sanitizedPayloads += 1;
       status.removedFields += removed;
@@ -76,14 +41,6 @@
   }
 
   const nativeParse = JSON.parse.bind(JSON);
-  JSON.parse = function zsecJsonParse(text, reviver) {
-    const value = nativeParse(text, reviver);
-    if (typeof text === "string" && text.length <= 16 * 1024 * 1024 && AD_MARKER.test(text)) {
-      return pruneAdvertising(value);
-    }
-    return value;
-  };
-
   function protectInitialObject(name) {
     const existing = Object.getOwnPropertyDescriptor(globalThis, name);
     if (existing && existing.configurable === false) {
@@ -105,12 +62,11 @@
         }
       });
     } catch {
-      // The JSON.parse and fetch boundaries remain active if a page locks this property.
+      // Player fetch filtering remains available if the page locks this property.
     }
   }
 
   protectInitialObject("ytInitialPlayerResponse");
-  protectInitialObject("ytInitialData");
 
   function isPlayerDataUrl(candidate) {
     try {
@@ -143,7 +99,9 @@
             const text = await nativeText.call(response);
             if (text.length > 16 * 1024 * 1024 || !AD_MARKER.test(text)) return text;
             try {
-              return JSON.stringify(pruneAdvertising(nativeParse(text)));
+              const previous = status.removedFields;
+              const data = pruneAdvertising(nativeParse(text));
+              return status.removedFields === previous ? text : JSON.stringify(data);
             } catch {
               return text;
             }

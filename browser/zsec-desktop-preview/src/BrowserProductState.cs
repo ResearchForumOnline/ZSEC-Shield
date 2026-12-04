@@ -291,7 +291,7 @@ namespace TalkToAI.ZsecBrowserPreview
         {
             return new BrowserProductData
             {
-                SchemaVersion = 4,
+                SchemaVersion = 6,
                 Bookmarks = new List<BrowserBookmark>(),
                 History = new List<BrowserHistoryEntry>(),
                 Settings = BrowserSettings.CreateDefault()
@@ -685,11 +685,11 @@ namespace TalkToAI.ZsecBrowserPreview
         private BrowserProductData Normalize(BrowserProductData data)
         {
             if (data == null) data = BrowserProductData.CreateDefault();
-            bool legacySchema = data.SchemaVersion < 2;
+            bool restoreYoutubeDefault = data.SchemaVersion < 2 || data.SchemaVersion == 5;
             bool upgradeSessionDefaults = data.SchemaVersion < 4;
-            data.SchemaVersion = 4;
+            data.SchemaVersion = 6;
             if (data.Settings == null) data.Settings = BrowserSettings.CreateDefault();
-            else if (legacySchema) data.Settings.BlockYoutubeAds = true;
+            else if (restoreYoutubeDefault) data.Settings.BlockYoutubeAds = true;
             if (upgradeSessionDefaults)
             {
                 data.Settings.CloseToTray = true;

@@ -406,6 +406,44 @@ namespace TalkToAI.ZsecBrowserPreview
         }
     }
 
+    internal sealed class BrowserPageSourceDialog : Form
+    {
+        internal BrowserPageSourceDialog(string host, string content, bool original, bool truncated)
+        {
+            string label = original ? "Page source" : "Rendered page markup";
+            Text = label + " · " + host;
+            Size = new Size(900, 650);
+            MinimumSize = new Size(450, 280);
+            BrowserDialogTheme.Apply(this);
+            var sourceText = new RichTextBox
+            {
+                Dock = DockStyle.Fill,
+                ReadOnly = true,
+                WordWrap = false,
+                DetectUrls = false,
+                ScrollBars = RichTextBoxScrollBars.Both,
+                BackColor = BrowserDialogTheme.Background,
+                ForeColor = BrowserDialogTheme.Foreground,
+                Font = new Font("Consolas", 10F),
+                AccessibleName = label,
+                Text = content
+            };
+            var footer = new FlowLayoutPanel
+            {
+                AutoSize = true, Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft
+            };
+            Button close = BrowserDialogTheme.Button("Close", "Close the source viewer");
+            close.DialogResult = DialogResult.Cancel;
+            footer.Controls.Add(close);
+            if (truncated)
+                footer.Controls.Add(BrowserDialogTheme.Description("Showing the first 1,000,000 characters."));
+            Controls.Add(sourceText);
+            Controls.Add(footer);
+            CancelButton = close;
+            ActiveControl = sourceText;
+        }
+    }
+
     internal sealed class BrowserConnectionReport : Form
     {
         internal BrowserConnectionReport(string documentResult, string errors, bool reporting, bool workerBypassed)

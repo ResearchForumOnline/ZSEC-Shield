@@ -581,7 +581,7 @@ internal static class BrowserProductStateTests
         };
         store.Save(data);
         BrowserProductData loaded = store.Load();
-        Assert(loaded.SchemaVersion == 4, "Credential-settings schema version is wrong.");
+        Assert(loaded.SchemaVersion == 6, "Credential-settings schema version is wrong.");
         Assert(loaded.Settings.PasswordSaveEnabled, "Password-save opt-in did not persist.");
         Assert(loaded.Settings.PasswordAutofillEnabled, "Autofill opt-in did not persist.");
         Assert(
@@ -783,7 +783,7 @@ internal static class BrowserProductStateTests
     {
         BrowserDataStore store = new BrowserDataStore(root);
         BrowserProductData data = store.Load();
-        Assert(data.SchemaVersion == 4, "Default schema version is wrong.");
+        Assert(data.SchemaVersion == 6, "Default schema version is wrong.");
         Assert(data.Settings.StartupMode == "restore", "Default startup mode is wrong.");
         Assert(data.Settings.RecordHistory, "History should be enabled by default.");
         Assert(data.Settings.MinimizeToTray, "Minimize-to-tray should be available by default.");
@@ -821,6 +821,14 @@ internal static class BrowserProductStateTests
     {
         Directory.CreateDirectory(root);
         var store = new BrowserDataStore(root);
+        File.WriteAllText(store.StatePath, "{\"SchemaVersion\":4,\"Settings\":{\"BlockYoutubeAds\":false}}");
+        Assert(!store.Load().Settings.BlockYoutubeAds, "An existing explicit YouTube setting was lost.");
+        File.WriteAllText(store.StatePath,
+            "{\"SchemaVersion\":5,\"Settings\":{\"BlockYoutubeAds\":false,\"SearchEngine\":\"google\"}}");
+        var restored = store.Load();
+        Assert(restored.SchemaVersion == 6 && restored.Settings.BlockYoutubeAds,
+            "A profile upgraded from the withdrawn build did not restore YouTube ad blocking.");
+        Assert(restored.Settings.SearchEngine == "google", "The YouTube upgrade changed the search choice.");
         File.WriteAllText(store.StatePath,
             "{\"SchemaVersion\":3,\"Settings\":{\"StartupMode\":\"home\",\"RecordHistory\":true,\"CloseToTray\":false}}");
         var data = store.Load();

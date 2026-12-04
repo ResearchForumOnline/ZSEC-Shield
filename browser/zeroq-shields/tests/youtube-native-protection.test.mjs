@@ -71,6 +71,7 @@ function makeHarness(hostname = "www.youtube.com") {
     fetch: async (input) => new FakeResponse(JSON.stringify({
       endpoint: String(input),
       adPlacements: [{ id: "ad" }],
+      adBreakHeartbeatParams: { interval: 1000 },
       streamingData: { formats: [{ itag: 18 }] }
     })),
     addEventListener(name, callback) { windowListeners.set(name, callback); }
@@ -88,27 +89,31 @@ test("native main-world hook is exact-site bounded", () => {
 
   const correct = makeHarness();
   assert.equal(correct.sandbox.__zsecYoutubeProtection.loaded, true);
-  assert.equal(correct.sandbox.__zsecYoutubeProtection.version, 1);
+  assert.equal(correct.sandbox.__zsecYoutubeProtection.version, 2);
 });
 
-test("prunes ad fields from initial and parsed YouTube player data", () => {
+test("filters initial player ad placements while preserving other data and parsing", () => {
   const harness = makeHarness();
   vm.runInContext(
-    "ytInitialPlayerResponse = {adPlacements:[1], playerAds:[2], streamingData:{formats:[{itag:18}]}}",
+    "ytInitialData = {adSlots:[1]}; ytInitialPlayerResponse = {adPlacements:[1], playerAds:[2], " +
+      "adSignalsInfo:{available:true}, streamingData:{formats:[{itag:18}], adSlots:[3]}}",
     harness.sandbox
   );
   const initial = vm.runInContext("ytInitialPlayerResponse", harness.sandbox);
   assert.equal("adPlacements" in initial, false);
   assert.equal("playerAds" in initial, false);
   assert.equal(initial.streamingData.formats[0].itag, 18);
+  assert.equal(initial.streamingData.adSlots[0], 3);
+  assert.equal(initial.adSignalsInfo.available, true);
+  assert.equal(vm.runInContext("ytInitialData.adSlots[0]", harness.sandbox), 1);
 
   const parsed = vm.runInContext(
     `JSON.parse('${JSON.stringify({ adSlots: [1], videoDetails: { videoId: "ok" } })}')`,
     harness.sandbox
   );
-  assert.equal("adSlots" in parsed, false);
+  assert.equal(parsed.adSlots[0], 1);
   assert.equal(parsed.videoDetails.videoId, "ok");
-  assert.ok(harness.sandbox.__zsecYoutubeProtection.removedFields >= 3);
+  assert.equal(harness.sandbox.__zsecYoutubeProtection.removedFields, 2);
 });
 
 test("sanitizes exact player fetches without changing ordinary responses", async () => {
@@ -117,6 +122,10 @@ test("sanitizes exact player fetches without changing ordinary responses", async
   const playerData = await player.json();
   assert.equal("adPlacements" in playerData, false);
   assert.equal(playerData.streamingData.formats[0].itag, 18);
+  assert.equal(playerData.adBreakHeartbeatParams.interval, 1000);
+  const playerText = JSON.parse(await (await harness.sandbox.fetch("/youtubei/v1/player")).text());
+  assert.equal("adPlacements" in playerText, false);
+  assert.equal(playerText.adBreakHeartbeatParams.interval, 1000);
 
   const ordinary = await harness.sandbox.fetch("/youtubei/v1/browse");
   const ordinaryData = await ordinary.json();

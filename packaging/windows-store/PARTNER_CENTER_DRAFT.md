@@ -174,7 +174,7 @@ Desktop `PNG`, minimum `1366x768`, maximum `50 MB`; plan: `5` screenshots.
 
 ## ZSEC Browser
 
-Source version: `0.3.38`
+Source version: `0.3.40`
 Listing language: `en-US`
 Suggested category: `Productivity`
 
@@ -194,7 +194,7 @@ A user-operated local encrypted password vault supports explicit add, edit, impo
 
 ZSEC adds no account, advertising, analytics, browsing-history upload, vault sync, crash-upload, or remote-control endpoint. Browsing still sends normal requests to Microsoft WebView2 services and the third-party websites the user chooses, subject to those providers' privacy terms.
 
-Version 0.3.38 adds a Downloads button and Ctrl+J for transfer progress. The address bar supports @google for a one-off Google search. Open a private tab with Ctrl+Shift+N to browse with separate site data and Brave Search as the default. Print page is now available in the main menu.
+Version 0.3.40 keeps YouTube ad blocking on by default and limits changes to ad placements in player responses. Right-click selected text to search Google. Use Ctrl+F to find text and Ctrl+U to view page source. Tabs fit in one row with a centred new-tab button.
 
 ### Product features
 
@@ -246,7 +246,7 @@ No credentials required for core review. Launch and test public HTTPS navigation
 
 ### Supporting internal certification detail
 
-Version 0.3.38 adds a Downloads button and Ctrl+J for transfer progress. The address bar supports @google for a one-off Google search. Open a private tab with Ctrl+Shift+N to browse with separate site data and Brave Search as the default. Print page is now available in the main menu.
+Version 0.3.40 keeps YouTube ad blocking on by default and limits changes to ad placements in player responses. Right-click selected text to search Google. Use Ctrl+F to find text and Ctrl+U to view page source. Tabs fit in one row with a centred new-tab button.
 
 Test account required: **No**
 

@@ -14,6 +14,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web;
+using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -23,16 +24,16 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyCompany("TalkToAI")]
 [assembly: AssemblyProduct("ZSEC Browser")]
 [assembly: AssemblyCopyright("Copyright 2026 TalkToAI")]
-[assembly: AssemblyVersion("0.3.38.0")]
-[assembly: AssemblyFileVersion("0.3.38.0")]
-[assembly: AssemblyInformationalVersion("0.3.38-community")]
+[assembly: AssemblyVersion("0.3.40.0")]
+[assembly: AssemblyFileVersion("0.3.40.0")]
+[assembly: AssemblyInformationalVersion("0.3.40-community")]
 
 namespace TalkToAI.ZsecBrowserPreview
 {
     internal static class Program
     {
         internal const string ProductName = "ZSEC Browser";
-        internal const string ProductVersion = "0.3.38";
+        internal const string ProductVersion = "0.3.40";
         internal const string DefaultStartPage = "https://talktoai.org/zero-browser/";
         internal const string NewTabUri = BrowserSession.NewTabUrl;
 
@@ -163,7 +164,8 @@ namespace TalkToAI.ZsecBrowserPreview
             }
 
             if (!candidate.Any(Char.IsWhiteSpace) && candidate.IndexOf('.') > 0 &&
-                Uri.TryCreate("https://" + candidate, UriKind.Absolute, out uri))
+                Uri.TryCreate("https://" + candidate, UriKind.Absolute, out uri) &&
+                uri.IdnHost.IndexOf('.') > 0)
             {
                 return uri.AbsoluteUri;
             }
@@ -497,14 +499,28 @@ namespace TalkToAI.ZsecBrowserPreview
                 args.Graphics.FillPath(brush, path);
                 args.Graphics.DrawPath(border, path);
             }
-            TextRenderer.DrawText(
-                args.Graphics,
-                Text,
-                Font,
-                ClientRectangle,
-                ForeColor,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix
-            );
+            if (Text == "+")
+            {
+                float x = (Width - 1) / 2F;
+                float y = (Height - 1) / 2F;
+                float arm = Math.Min(Width, Height) / 6F;
+                using (Pen symbol = new Pen(Enabled ? ForeColor : SystemColors.GrayText, 2F))
+                {
+                    args.Graphics.DrawLine(symbol, x - arm, y, x + arm, y);
+                    args.Graphics.DrawLine(symbol, x, y - arm, x, y + arm);
+                }
+            }
+            else
+            {
+                TextRenderer.DrawText(
+                    args.Graphics,
+                    Text,
+                    Font,
+                    ClientRectangle,
+                    ForeColor,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix
+                );
+            }
         }
     }
 
@@ -635,6 +651,15 @@ namespace TalkToAI.ZsecBrowserPreview
         private readonly Dictionary<WebView2, AddressVisit> typedNavigationPending;
         private readonly Dictionary<WebView2, string> pendingNavigations = new Dictionary<WebView2, string>();
         private readonly Dictionary<WebView2, string> lastPageAddresses = new Dictionary<WebView2, string>();
+        private const int MaximumSourceCharacters = 1000000;
+        private const int MaximumSourceBytes = MaximumSourceCharacters * 4 + 4;
+        private readonly Dictionary<WebView2, PageSourceResponse> pageResponses =
+            new Dictionary<WebView2, PageSourceResponse>();
+        private sealed class PageSourceResponse
+        {
+            internal string Charset;
+            internal Task<byte[]> Body;
+        }
         private readonly BrowserSession startupSession;
         private readonly bool hasStartupAddress;
         private bool startupTabsReady;
@@ -644,6 +669,11 @@ namespace TalkToAI.ZsecBrowserPreview
         private readonly Panel tabHost;
         private readonly RoundedActionButton newTabButton;
         private readonly ToolStrip navigation;
+        private readonly FlowLayoutPanel findBar;
+        private readonly TextBox findBox;
+        private readonly Label findResult;
+        private readonly System.Windows.Forms.Timer findDelay;
+        private WebView2 findView;
         private readonly RoundedSurface addressSurface;
         private readonly TextBox address;
         private readonly ListBox addressSuggestions;
@@ -1010,6 +1040,7 @@ namespace TalkToAI.ZsecBrowserPreview
             tabs.SizeMode = TabSizeMode.Fixed;
             tabs.Padding = new Point(18, 5);
             tabs.HotTrack = true;
+            tabs.ShowToolTips = true;
             tabs.BackColor = Background;
             tabs.ForeColor = Foreground;
             tabs.StripBackColor = Background;
@@ -1025,6 +1056,7 @@ namespace TalkToAI.ZsecBrowserPreview
             tabs.MouseDown += BrowserTabMouseDown;
             tabs.SelectedIndexChanged += delegate
             {
+                if (findView != ActiveView) CloseFindBar(false);
                 UpdateAddressFromActiveView();
                 UpdateWindowTitle(tabs.SelectedTab == null ? "New tab" : tabs.SelectedTab.Text);
                 UpdateDownloadButton();
@@ -1046,7 +1078,6 @@ namespace TalkToAI.ZsecBrowserPreview
             tabHost.Controls.Add(downloadHost);
             newTabButton = new RoundedActionButton();
             newTabButton.Text = "+";
-            newTabButton.Font = new Font("Segoe UI", 15F, FontStyle.Regular);
             newTabButton.ForeColor = Foreground;
             newTabButton.CanvasColor = Background;
             newTabButton.BackColor = Background;
@@ -1055,7 +1086,7 @@ namespace TalkToAI.ZsecBrowserPreview
             newTabButton.PressedColor = ElevatedSurface;
             newTabButton.BorderColor = theme.Border;
             newTabButton.FocusBorderColor = Accent;
-            newTabButton.Size = new Size(38, 30);
+            newTabButton.Size = new Size(30, 30);
             newTabButton.AccessibleName = "New tab";
             newTabButton.AccessibleDescription = "Open a protected local new tab (Ctrl+T)";
             newTabButton.MouseDown += delegate { DismissAddressEdit(); };
@@ -1075,6 +1106,54 @@ namespace TalkToAI.ZsecBrowserPreview
             bookmarksBar.AccessibleName = "Bookmarks bar";
             bookmarksBar.Visible = productData.Settings.ShowBookmarksBar;
             RefreshBookmarksBar();
+
+            findBar = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                Visible = false,
+                WrapContents = false,
+                BackColor = PanelBackground,
+                Padding = new Padding(10, 2, 10, 2),
+                AccessibleName = "Find in page"
+            };
+            findBox = new TextBox
+            {
+                Width = 235,
+                MaxLength = 1024,
+                BackColor = Background,
+                ForeColor = Foreground,
+                AccessibleName = "Find text"
+            };
+            findResult = new Label
+            {
+                AutoSize = true, ForeColor = Muted, Padding = new Padding(5, 6, 5, 0),
+                AccessibleName = "Find match count"
+            };
+            var previousMatch = BrowserDialogTheme.Button("Previous", "Previous match");
+            var nextMatch = BrowserDialogTheme.Button("Next", "Next match");
+            var closeFind = BrowserDialogTheme.Button("Close", "Close Find");
+            previousMatch.Click += delegate { MoveFind(true); };
+            nextMatch.Click += delegate { MoveFind(false); };
+            closeFind.Click += delegate { CloseFindBar(true); };
+            findBar.Controls.AddRange(new Control[] { findBox, previousMatch, nextMatch, findResult, closeFind });
+            findDelay = new System.Windows.Forms.Timer { Interval = 160 };
+            findDelay.Tick += async delegate { await StartFindAsync(); };
+            findBox.TextChanged += delegate
+            {
+                if (findView == null) return;
+                findDelay.Stop();
+                findDelay.Start();
+            };
+            findBox.KeyDown += async delegate(object sender, KeyEventArgs args)
+            {
+                if (args.KeyCode != Keys.Enter && args.KeyCode != Keys.Escape) return;
+                args.SuppressKeyPress = true;
+                args.Handled = true;
+                if (args.KeyCode == Keys.Escape) CloseFindBar(true);
+                else if (findDelay.Enabled) await StartFindAsync();
+                else MoveFind(args.Shift);
+            };
 
             StatusStrip status = new StatusStrip();
             status.BackColor = PanelBackground;
@@ -1114,6 +1193,7 @@ namespace TalkToAI.ZsecBrowserPreview
 
             Controls.Add(tabHost);
             Controls.Add(status);
+            Controls.Add(findBar);
             Controls.Add(bookmarksBar);
             Controls.Add(navigation);
             Controls.Add(brandBar);
@@ -1369,6 +1449,8 @@ namespace TalkToAI.ZsecBrowserPreview
             menu.Items.Add(MenuItem("Duplicate this tab", "", async delegate { await DuplicateActiveTabAsync(); }));
             menu.Items.Add(MenuItem("Reopen closed tab", "Ctrl+Shift+T", async delegate { await ReopenClosedTabAsync(); }));
             menu.Items.Add(MenuItem("Bookmark this page", "Ctrl+D", AddActiveBookmark));
+            menu.Items.Add(MenuItem("Find in page", "Ctrl+F", delegate { OpenFindBar(ActiveView); }));
+            menu.Items.Add(MenuItem("View page source", "Ctrl+U", async delegate { await ViewPageSourceAsync(ActiveView); }));
             menu.Items.Add(MenuItem("Print page", "Ctrl+P", delegate { PrintActivePage(); }));
             menu.Items.Add(MenuItem("Reload without cache", "Ctrl+Shift+R", async delegate
             {
@@ -2225,15 +2307,21 @@ namespace TalkToAI.ZsecBrowserPreview
         private void PositionNewTabButton()
         {
             if (newTabButton == null || tabHost == null) return;
-            int desiredLeft = 10;
-            if (tabs.TabPages.Count > 0 && tabs.IsHandleCreated)
-            {
-                Rectangle last = tabs.GetTabRect(tabs.TabPages.Count - 1);
-                desiredLeft = last.Right + 7;
-            }
+            const int gap = 6;
+            const int rightMargin = 10;
+            int count = tabs.TabPages.Count;
+            int available = tabs.ClientSize.Width - newTabButton.Width - gap - rightMargin - 8;
+            int tabWidth = Math.Max(1, Math.Min(210, available / Math.Max(1, count)));
+            if (tabs.ItemSize.Width != tabWidth)
+                tabs.ItemSize = new Size(tabWidth, tabs.ItemSize.Height);
+
+            Rectangle last = count > 0 && tabs.IsHandleCreated
+                ? tabs.GetTabRect(count - 1)
+                : new Rectangle(4, 0, 0, tabs.ItemSize.Height);
+            int rightLimit = Math.Max(gap, tabHost.ClientSize.Width - newTabButton.Width - rightMargin);
             newTabButton.Location = new Point(
-                Math.Max(8, Math.Min(desiredLeft, Math.Max(8, tabHost.ClientSize.Width - newTabButton.Width - 12))),
-                4
+                Math.Max(gap, Math.Min(last.Right + gap, rightLimit)),
+                last.Top + Math.Max(0, (last.Height - newTabButton.Height) / 2)
             );
             newTabButton.BringToFront();
         }
@@ -2241,8 +2329,10 @@ namespace TalkToAI.ZsecBrowserPreview
         private void DrawBrowserTab(object sender, DrawItemEventArgs args)
         {
             if (args.Index < 0 || args.Index >= tabs.TabPages.Count) return;
-            Rectangle bounds = tabs.GetTabRect(args.Index);
+            Rectangle rawBounds = tabs.GetTabRect(args.Index);
+            Rectangle bounds = rawBounds;
             bounds.Inflate(-3, -3);
+            if (bounds.Width < 1 || bounds.Height < 1) return;
             TabPage page = tabs.TabPages[args.Index];
             bool privateMode = IsPrivateView(page.Controls.OfType<WebView2>().FirstOrDefault());
             bool selected = args.Index == tabs.SelectedIndex;
@@ -2265,12 +2355,11 @@ namespace TalkToAI.ZsecBrowserPreview
                 }
             }
 
-            Rectangle closeBounds = GetTabCloseBounds(bounds);
+            Rectangle closeBounds = GetTabCloseBounds(rawBounds);
+            int textLeft = bounds.Left + (bounds.Width < 60 ? 2 : 10);
+            int textRight = closeBounds.IsEmpty ? bounds.Right - 2 : closeBounds.Left - 4;
             Rectangle textBounds = new Rectangle(
-                bounds.Left + 13,
-                bounds.Top + 2,
-                Math.Max(20, closeBounds.Left - bounds.Left - 18),
-                bounds.Height - 4
+                textLeft, bounds.Top + 2, Math.Max(1, textRight - textLeft), bounds.Height - 4
             );
             TextRenderer.DrawText(
                 args.Graphics,
@@ -2278,8 +2367,10 @@ namespace TalkToAI.ZsecBrowserPreview
                 tabs.Font,
                 textBounds,
                 foreground,
-                TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix
+                TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis |
+                TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding
             );
+            if (closeBounds.IsEmpty) return;
             using (Font closeFont = new Font("Segoe UI", 11F, FontStyle.Regular))
             {
                 TextRenderer.DrawText(
@@ -2295,7 +2386,8 @@ namespace TalkToAI.ZsecBrowserPreview
 
         private static Rectangle GetTabCloseBounds(Rectangle tabBounds)
         {
-            return new Rectangle(tabBounds.Right - 28, tabBounds.Top + 6, 20, Math.Max(18, tabBounds.Height - 12));
+            if (tabBounds.Width < 66) return Rectangle.Empty;
+            return new Rectangle(tabBounds.Right - 27, tabBounds.Top + 5, 20, Math.Max(18, tabBounds.Height - 10));
         }
 
         private static void SetMuteMenuState(ToolStripMenuItem item, WebView2 view)
@@ -2322,6 +2414,13 @@ namespace TalkToAI.ZsecBrowserPreview
             var reload = MenuItem("Reload without cache", "", async delegate { await ReloadWithoutCacheAsync(view); });
             reload.Enabled = view?.CoreWebView2 != null && !tabsReloadingWithoutCache.Contains(view);
             menu.Items.Add(reload);
+            var close = MenuItem("Close tab", "", delegate
+            {
+                int index = tabs.TabPages.IndexOf(page);
+                if (index >= 0 && tabs.TabPages.Count > 1) CloseTabAt(index);
+            });
+            close.Enabled = tabs.TabPages.Count > 1;
+            menu.Items.Add(close);
             // ToolStrip finishes dispatching the click after Closed returns.
             menu.Closed += delegate { BeginInvoke(new Action(menu.Dispose)); };
             menu.Show(tabs, location);
@@ -2812,6 +2911,10 @@ namespace TalkToAI.ZsecBrowserPreview
             settings.AreDevToolsEnabled = false;
             settings.IsStatusBarEnabled = true;
             settings.AreDefaultContextMenusEnabled = true;
+            core.ContextMenuRequested += delegate(object sender, CoreWebView2ContextMenuRequestedEventArgs args)
+            {
+                AddPageContextCommands(view, args);
+            };
             core.Profile.PreferredTrackingPreventionLevel = CoreWebView2TrackingPreventionLevel.Balanced;
             effectiveTrackingPrevention = core.Profile.PreferredTrackingPreventionLevel
                 .ToString()
@@ -2837,17 +2940,46 @@ namespace TalkToAI.ZsecBrowserPreview
             };
 
             ulong latestNavigation = 0;
+            Uri documentRequest = null;
+            core.WebResourceResponseReceived += delegate(object sender, CoreWebView2WebResourceResponseReceivedEventArgs args)
+            {
+                if (documentRequest == null || pageResponses.ContainsKey(view) ||
+                    args.Response.StatusCode < 200 || args.Response.StatusCode > 299) return;
+                Uri request;
+                if (!Uri.TryCreate(args.Request.Uri, UriKind.Absolute, out request) ||
+                    Uri.Compare(documentRequest, request, UriComponents.HttpRequestUrl,
+                        UriFormat.UriEscaped, StringComparison.Ordinal) != 0) return;
+                var headers = args.Request.Headers;
+                if (headers.Contains("Sec-Fetch-Dest") && headers.GetHeader("Sec-Fetch-Dest") != "document") return;
+                var response = args.Response;
+                if (!response.Headers.Contains("Content-Type")) return;
+                System.Net.Mime.ContentType contentType;
+                try { contentType = new System.Net.Mime.ContentType(response.Headers.GetHeader("Content-Type")); }
+                catch (FormatException) { return; }
+                catch (ArgumentException) { return; }
+                string mime = contentType.MediaType.ToLowerInvariant();
+                if (!mime.StartsWith("text/", StringComparison.Ordinal) &&
+                    mime != "application/xhtml+xml" && mime != "application/xml") return;
+                // Begin reading while WebView2 still owns the response stream.
+                pageResponses[view] = new PageSourceResponse
+                {
+                    Charset = contentType.CharSet,
+                    Body = CapturePageSourceAsync(response)
+                };
+            };
             view.GotFocus += delegate { DismissAddressEdit(); };
             view.Disposed += delegate
             {
                 pendingNavigations.Remove(view);
                 lastPageAddresses.Remove(view);
+                pageResponses.Remove(view);
                 gmailRetryAttempted.Remove(view);
                 checkingGmail.Remove(view);
             };
             core.NavigationStarting += delegate(object sender, CoreWebView2NavigationStartingEventArgs args)
             {
                 latestNavigation = args.NavigationId;
+                if (findView == view) CloseFindBar(false);
                 string previousLoginRequest;
                 if (loginRequestIds.TryGetValue(view, out previousLoginRequest))
                     loginRequestTracker.Consume(previousLoginRequest);
@@ -2859,6 +2991,11 @@ namespace TalkToAI.ZsecBrowserPreview
                     runtimeStatus.Text = "Opening protected page...";
                 }
                 HandleNavigationStarting(view, args, allowShieldsSettings);
+                if (!args.Cancel)
+                {
+                    pageResponses.Remove(view);
+                    Uri.TryCreate(args.Uri, UriKind.Absolute, out documentRequest);
+                }
                 AddressVisit pending;
                 if (!args.Cancel && !args.IsRedirected &&
                     typedNavigationPending.TryGetValue(view, out pending) &&
@@ -2900,6 +3037,7 @@ namespace TalkToAI.ZsecBrowserPreview
             {
                 string title = core.DocumentTitle;
                 string tabTitle = String.IsNullOrWhiteSpace(title) ? "New tab" : Truncate(title, 28);
+                page.ToolTipText = String.IsNullOrWhiteSpace(title) ? tabTitle : Truncate(title, 180);
                 if (!String.Equals(page.Text, tabTitle, StringComparison.Ordinal)) page.Text = tabTitle;
                 if (view == ActiveView) UpdateWindowTitle(tabTitle);
                 if (!privateMode && String.Equals(title, "ZSEC DNR PASS", StringComparison.Ordinal))
@@ -3827,6 +3965,240 @@ namespace TalkToAI.ZsecBrowserPreview
             downloadButton.AccessibleName = tooltip;
         }
 
+        private void AddPageContextCommands(WebView2 view, CoreWebView2ContextMenuRequestedEventArgs args)
+        {
+            var target = args.ContextMenuTarget;
+            if (target.IsEditable) return;
+            string selection = target.HasSelection ? target.SelectionText?.Trim() : null;
+            if (!String.IsNullOrEmpty(selection))
+            {
+                var search = view.CoreWebView2.Environment.CreateContextMenuItem(
+                    "Search Google for selected text", null, CoreWebView2ContextMenuItemKind.Command
+                );
+                search.CustomItemSelected += delegate
+                {
+                    BeginInvoke(new Action(async delegate { await SearchSelectedTextAsync(view, selection); }));
+                };
+                args.MenuItems.Add(search);
+            }
+            if (CanViewPageSource(view))
+            {
+                var source = view.CoreWebView2.Environment.CreateContextMenuItem(
+                    "View page source", null, CoreWebView2ContextMenuItemKind.Command
+                );
+                source.CustomItemSelected += delegate
+                {
+                    BeginInvoke(new Action(async delegate { await ViewPageSourceAsync(view); }));
+                };
+                args.MenuItems.Add(source);
+            }
+        }
+
+        private async Task SearchSelectedTextAsync(WebView2 view, string selection)
+        {
+            if (isClosing || view.IsDisposed) return;
+            DismissAddressEdit();
+            const int maximumQuery = 2048;
+            if (selection.Length > maximumQuery)
+                selection = selection.Substring(0, Char.IsHighSurrogate(selection[maximumQuery - 1])
+                    ? maximumQuery - 1 : maximumQuery);
+            string destination = BrowserSearchProviders.BuildSearchUrl("google", selection);
+            try { await CreateTab(destination, true, privateMode: IsPrivateView(view)); }
+            catch (Exception) { runtimeStatus.Text = "Could not open a search tab."; }
+        }
+
+        private void OpenFindBar(WebView2 view)
+        {
+            DismissAddressEdit();
+            var core = view?.CoreWebView2;
+            if (core == null) return;
+            if (findView != view)
+            {
+                CloseFindBar(false);
+                findView = view;
+                try
+                {
+                    core.Find.MatchCountChanged += UpdateFindResult;
+                    core.Find.ActiveMatchIndexChanged += UpdateFindResult;
+                }
+                catch (COMException)
+                {
+                    findResult.Text = "Find unavailable";
+                }
+            }
+            findBar.Show();
+            findBox.Focus();
+            findBox.SelectAll();
+        }
+
+        private void CloseFindBar(bool refocus)
+        {
+            WebView2 view = findView;
+            if (view == null) return;
+            findView = null;
+            findDelay.Stop();
+            var core = view.IsDisposed ? null : view.CoreWebView2;
+            if (core != null)
+            {
+                try
+                {
+                    core.Find.MatchCountChanged -= UpdateFindResult;
+                    core.Find.ActiveMatchIndexChanged -= UpdateFindResult;
+                    core.Find.Stop();
+                }
+                catch (COMException) { }
+                catch (InvalidOperationException) { }
+            }
+            findBar.Hide();
+            findBox.Clear();
+            findResult.Text = String.Empty;
+            if (refocus && !view.IsDisposed) view.Focus();
+        }
+
+        private async Task StartFindAsync()
+        {
+            findDelay.Stop();
+            WebView2 view = findView;
+            var core = view?.CoreWebView2;
+            if (core == null) return;
+            string term = findBox.Text;
+            try
+            {
+                if (term.Length == 0)
+                {
+                    core.Find.Stop();
+                    findResult.Text = String.Empty;
+                    return;
+                }
+                var options = core.Environment.CreateFindOptions();
+                options.FindTerm = term;
+                options.ShouldHighlightAllMatches = true;
+                options.SuppressDefaultFindDialog = true;
+                await core.Find.StartAsync(options);
+                if (findView == view && term == findBox.Text) UpdateFindResult(core.Find, null);
+            }
+            catch (COMException) { if (findView == view) findResult.Text = "Find unavailable"; }
+            catch (InvalidOperationException) { if (findView == view) findResult.Text = "Find unavailable"; }
+        }
+
+        private void MoveFind(bool previous)
+        {
+            if (findView == null || findBox.TextLength == 0) return;
+            try
+            {
+                var find = findView.CoreWebView2.Find;
+                if (previous) find.FindPrevious();
+                else find.FindNext();
+            }
+            catch (COMException) { findResult.Text = "Find unavailable"; }
+            catch (InvalidOperationException) { findResult.Text = "Find unavailable"; }
+        }
+
+        private void UpdateFindResult(object sender, object args)
+        {
+            if (findView == null || findBox.TextLength == 0) return;
+            var find = findView.CoreWebView2.Find;
+            int count = find.MatchCount;
+            int active = find.ActiveMatchIndex;
+            findResult.Text = count == 0 ? "No matches" : active < 1
+                ? count.ToString() + " matches" : active.ToString() + " of " + count.ToString();
+        }
+
+        private static bool CanViewPageSource(WebView2 view)
+        {
+            Uri url = view == null || view.IsDisposed ? null : view.Source;
+            return url != null && url.Scheme == Uri.UriSchemeHttps && url.Host != "newtab.zsec.local";
+        }
+
+        private async Task ViewPageSourceAsync(WebView2 view)
+        {
+            DismissAddressEdit();
+            if (!CanViewPageSource(view)) return;
+            Uri page = view.Source;
+            var core = view.CoreWebView2;
+            if (core == null) return;
+            var json = new JavaScriptSerializer { MaxJsonLength = MaximumSourceCharacters * 8 };
+            try
+            {
+                string content = await ReadOriginalPageSourceAsync(view, json);
+                bool original = content != null;
+                if (!original)
+                {
+                    string readMarkup = "document.documentElement?.outerHTML.slice(0, " +
+                        (MaximumSourceCharacters + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) +
+                        ") ?? null";
+                    content = json.Deserialize<string>(await core.ExecuteScriptAsync(readMarkup));
+                }
+                if (view.IsDisposed || !Equals(view.Source, page)) return;
+                if (String.IsNullOrEmpty(content))
+                {
+                    runtimeStatus.Text = "Source is unavailable for this page.";
+                    return;
+                }
+                bool truncated = content.Length > MaximumSourceCharacters;
+                if (truncated) content = content.Substring(0, MaximumSourceCharacters);
+                using (var dialog = new BrowserPageSourceDialog(page.IdnHost, content, original, truncated))
+                    dialog.ShowDialog(this);
+            }
+            catch (COMException) { runtimeStatus.Text = "Source is unavailable for this page."; }
+            catch (InvalidOperationException) { runtimeStatus.Text = "Source is unavailable for this page."; }
+            catch (ArgumentException) { runtimeStatus.Text = "Source is unavailable for this page."; }
+        }
+
+        private static async Task<byte[]> CapturePageSourceAsync(CoreWebView2WebResourceResponseView response)
+        {
+            try
+            {
+                using (Stream content = await response.GetContentAsync())
+                {
+                    if (content == null) return null;
+                    return await Task.Run(delegate
+                    {
+                        using (var buffer = new MemoryStream())
+                        {
+                            var chunk = new byte[32 * 1024];
+                            int remaining = MaximumSourceBytes;
+                            while (remaining > 0)
+                            {
+                                int count = content.Read(chunk, 0, Math.Min(chunk.Length, remaining));
+                                if (count == 0) break;
+                                buffer.Write(chunk, 0, count);
+                                remaining -= count;
+                            }
+                            return buffer.ToArray();
+                        }
+                    });
+                }
+            }
+            catch (COMException) { return null; }
+            catch (InvalidOperationException) { return null; }
+            catch (IOException) { return null; }
+        }
+
+        private async Task<string> ReadOriginalPageSourceAsync(WebView2 view, JavaScriptSerializer json)
+        {
+            PageSourceResponse response;
+            if (!pageResponses.TryGetValue(view, out response)) return null;
+            byte[] content = await response.Body;
+            if (content == null || content.Length == 0 || view.IsDisposed) return null;
+            try
+            {
+                string charset = response.Charset;
+                if (String.IsNullOrEmpty(charset))
+                    charset = json.Deserialize<string>(await view.CoreWebView2.ExecuteScriptAsync("document.characterSet"));
+                Encoding encoding = String.IsNullOrEmpty(charset) ? Encoding.UTF8 : Encoding.GetEncoding(charset);
+                using (var reader = new StreamReader(new MemoryStream(content, false), encoding, true))
+                {
+                    var chars = new char[MaximumSourceCharacters + 1];
+                    int length = reader.ReadBlock(chars, 0, chars.Length);
+                    return new string(chars, 0, length);
+                }
+            }
+            catch (COMException) { return null; }
+            catch (InvalidOperationException) { return null; }
+            catch (ArgumentException) { return null; }
+        }
+
         private void PrintActivePage()
         {
             DismissAddressEdit();
@@ -4316,6 +4688,12 @@ namespace TalkToAI.ZsecBrowserPreview
 
         private void BrowserKeyDown(object sender, KeyEventArgs args)
         {
+            if (args.Modifiers == Keys.Control && QueuePageCommand(args.KeyCode))
+            {
+                args.SuppressKeyPress = true;
+                args.Handled = true;
+                return;
+            }
             if (args.Control && args.KeyCode == Keys.L)
             {
                 args.SuppressKeyPress = true;
@@ -4384,8 +4762,21 @@ namespace TalkToAI.ZsecBrowserPreview
             }
         }
 
+        private bool QueuePageCommand(Keys key)
+        {
+            WebView2 view = ActiveView;
+            if (key == Keys.F)
+                BeginInvoke(new Action(delegate { OpenFindBar(view); }));
+            else if (key == Keys.U)
+                BeginInvoke(new Action(async delegate { await ViewPageSourceAsync(view); }));
+            else
+                return false;
+            return true;
+        }
+
         protected override bool ProcessCmdKey(ref Message message, Keys keyData)
         {
+            if ((keyData & Keys.Modifiers) == Keys.Control && QueuePageCommand(keyData & Keys.KeyCode)) return true;
             if (keyData == (Keys.Control | Keys.Shift | Keys.A))
             {
                 BeginInvoke(new Action(SearchOpenTabs));
@@ -5118,6 +5509,8 @@ namespace TalkToAI.ZsecBrowserPreview
 
         private void DisposeBrowserViews(object sender, FormClosedEventArgs args)
         {
+            CloseFindBar(false);
+            findDelay.Dispose();
             try { vaultService.Lock(); } catch (Exception) { }
             IDisposable disposableVault = vaultService as IDisposable;
             if (disposableVault != null) disposableVault.Dispose();
@@ -5131,6 +5524,7 @@ namespace TalkToAI.ZsecBrowserPreview
             downloadHost.Dispose();
             foreach (WebView2 view in browserViews.ToArray()) view.Dispose();
             browserViews.Clear();
+            pageResponses.Clear();
             youtubeScriptRegistrations.Clear();
             typedNavigationPending.Clear();
             loginRequestIds.Clear();
