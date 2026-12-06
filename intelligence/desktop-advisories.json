@@ -14,7 +14,7 @@
       ],
       "provenance": {
         "parser": "ubuntu-usn-rss-v1",
-        "source_body_sha256": "dfc0e5bfe953d3f2524f3f6f77fe253432b3d5b8369b1d2f85a64494354ee15d",
+        "source_body_sha256": "214843a3b5a392d365f635fe7b33897f9a65ae94a41e6a6a9222d1031a722b91",
         "source_record_id": "USN-9527-1"
       },
       "published_at": "2026-12-04T04:31:49Z",
@@ -26,7 +26,7 @@
       "summary": "Rainer Gerhards discovered that rsyslog did not correctly handle sanitizing certain log messages. An attacker could possibly use this issue to perform log injections. This issue only affected Ubuntu 16.04 LTS, Ubuntu 18.04 LTS, Ubuntu 20.04 LTS, Ubuntu 22.04 LTS, Ubuntu 24.04 LTS, Ubuntu 26.04 LTS and Ubuntu 26.10. (GHSA-3w8v-2pjp-5r8p) It was discovered that rsyslog did not correctly handle sanitizing certain control characters in kernel log messages. An attacker could possibly use this issue to modify log files or execute arbitrary code. (GHSA-pw82-9r22-hjqg) Zachariah Mithani discovered that rsyslog did not correctly handle parsing certain common names. An attacker could possibly use thi…",
       "title": "USN-9527-1: rsyslog vulnerabilities",
       "zba": {
-        "commitment": "737fda2b43a51ccb1ce2c91f5ed4103e360ac6d488634c97e408841e831dc30e",
+        "commitment": "f69cc6219762258eb5e214cde8704b87dbe319ca5fe0f82a946cf1ef9c3f60c0",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -114,7 +114,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149720"
       },
       "published_at": "2026-11-09T00:00:00Z",
@@ -126,7 +126,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.8.3",
       "zba": {
-        "commitment": "1ea372ec8e25c250ffd8d04fb98d2df38f23a1a5392580cfa74af9c190e03238",
+        "commitment": "6014c9012bcab9046b769535f0fcc4473a987ae779dcc64cd4786183b69f8fee",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -146,7 +146,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149719"
       },
       "published_at": "2026-11-09T00:00:00Z",
@@ -158,7 +158,7 @@
       "summary": "Apple security release for macOS Tahoe.",
       "title": "macOS Tahoe 26.7.3",
       "zba": {
-        "commitment": "4a765923283ea3069ba4d3f624e729f5f844e6774f7d5f94d58ff50c410b2e3e",
+        "commitment": "d82c6670f89e59ae11f41f2cb9516c2c71658f21f3473da3db7d737b6050a3f9",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -178,7 +178,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149718"
       },
       "published_at": "2026-11-09T00:00:00Z",
@@ -190,7 +190,7 @@
       "summary": "Apple security release for macOS Golden Gate.",
       "title": "macOS Golden Gate 27.2.1",
       "zba": {
-        "commitment": "9b7c8b5146d58cee9f838fde39e4ce31a3e5dad1c5f17de1569694c2a1e957cd",
+        "commitment": "d8f157e0e7caf0d18feab636e1b9cd2f61441b9af7dc88a409abac89fd79e53e",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -245,7 +245,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149589"
       },
       "published_at": "2026-10-29T00:00:00Z",
@@ -257,7 +257,7 @@
       "summary": "Apple security release for macOS Tahoe 26.6 and later.",
       "title": "Xcode 27.2",
       "zba": {
-        "commitment": "f2724343ad4e58bd27135d17ce596fee348258affe89ece1ece8d2baf0bd4e0b",
+        "commitment": "d980d0a7bcbc00db794ece70a97fc0850930ff5c49e318e39406b0f66cbf57f7",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -312,7 +312,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149527"
       },
       "published_at": "2026-10-26T00:00:00Z",
@@ -324,7 +324,7 @@
       "summary": "Apple security release for macOS Sequoia and macOS Tahoe.",
       "title": "Safari 27.2",
       "zba": {
-        "commitment": "bb8845b7b3f5445003e263f9b4b1d1564f9b361e9303e384a5914553c1b98f72",
+        "commitment": "ffbad48daa63c764cd916ab766df25759e8122fab0b220ea28af7be1adde0b20",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -344,7 +344,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149523"
       },
       "published_at": "2026-10-26T00:00:00Z",
@@ -356,7 +356,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.8.2",
       "zba": {
-        "commitment": "eb0d6ca9be493ca641e70bf65267044f1d04c6da4d6fe51d7d9504ef2088d170",
+        "commitment": "f01c760ae9da8bddd82873a7eb351a1b6a35d48d35fc3da0039346b481e39217",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -376,7 +376,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149522"
       },
       "published_at": "2026-10-26T00:00:00Z",
@@ -388,7 +388,7 @@
       "summary": "Apple security release for macOS Tahoe.",
       "title": "macOS Tahoe 26.7.2",
       "zba": {
-        "commitment": "ef41796face298c54f6906405fba7b72d226cdb80c199f8c8182745d185eaa57",
+        "commitment": "ff2e5a93564e28acba46147e21f15b66e89a069b92c2da2daeb137ac7a54b3f6",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -408,7 +408,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149521"
       },
       "published_at": "2026-10-26T00:00:00Z",
@@ -420,7 +420,7 @@
       "summary": "Apple security release for macOS Golden Gate.",
       "title": "macOS Golden Gate 27.2",
       "zba": {
-        "commitment": "db8654c26326996541fb04f20198fa5cb16a1b6c3c8eff9951a364e2381e6b73",
+        "commitment": "c01ef5e044b08f6065114b6b53f78cfae0252018458f5ef2efb5bfdb0466136d",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -508,7 +508,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149229"
       },
       "published_at": "2026-09-28T00:00:00Z",
@@ -520,7 +520,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.8.1",
       "zba": {
-        "commitment": "db5c75bd17920047e3c02604a86bfe3e038ca1926632c0c9ccc232a64a335468",
+        "commitment": "23900d7c0009a603aeb8ea103950e78729f775b64abc55011ac6265d22831155",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -540,7 +540,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149228"
       },
       "published_at": "2026-09-28T00:00:00Z",
@@ -552,7 +552,7 @@
       "summary": "Apple security release for macOS Tahoe.",
       "title": "macOS Tahoe 26.7.1",
       "zba": {
-        "commitment": "861a1c638959a45ceeaedf35c1ee02e833254796aad1309fcdca27d10da05c6a",
+        "commitment": "3d7502e94ffdbfe12869837639513eaaec720ca48e415df774a04ed58b3ba009",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -674,7 +674,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149043"
       },
       "published_at": "2026-09-14T00:00:00Z",
@@ -686,7 +686,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.8",
       "zba": {
-        "commitment": "d45b2fe3eab8e5e32447610dbdf729010e3c61c221e11ed899717ce8f621c499",
+        "commitment": "55bbd1173021801ce9200680c043d38073dd7bbe8383db6e553d68549b60212a",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -706,7 +706,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149042"
       },
       "published_at": "2026-09-14T00:00:00Z",
@@ -718,7 +718,7 @@
       "summary": "Apple security release for macOS Tahoe.",
       "title": "macOS Tahoe 26.7",
       "zba": {
-        "commitment": "6022263a2232ab70362c5e3ed4d4266fc803319e5ad85694073aebbc76a5636e",
+        "commitment": "8481fa001a6de9b6df6071965e088e6a17184fa361568c0edb712ea3479442d3",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -738,7 +738,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149040"
       },
       "published_at": "2026-09-14T00:00:00Z",
@@ -750,7 +750,7 @@
       "summary": "Apple security release for macOS Tahoe 26.6 and later.",
       "title": "Xcode 27",
       "zba": {
-        "commitment": "a63339ad8546e5ed0c749646607152f84750c037c4cf17fec22b6fa35a12faf1",
+        "commitment": "764607253b3f6ead0ec9914e3f8063d2221ed3486d43d03ca28ba1109b41c6d5",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -771,7 +771,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149039"
       },
       "published_at": "2026-09-14T00:00:00Z",
@@ -783,7 +783,7 @@
       "summary": "Apple security release for macOS Sequoia and macOS Tahoe.",
       "title": "Safari 27",
       "zba": {
-        "commitment": "8c40bb827ead5090a5144c8ec4fe34b58fa8491f603b2da9b76313f9d858e23d",
+        "commitment": "89db65845aca5479dfc96958f0c3926a32d5790d15c91909a4ac27ffb688b3d8",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -803,7 +803,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "149035"
       },
       "published_at": "2026-09-14T00:00:00Z",
@@ -815,7 +815,7 @@
       "summary": "Apple security release for MacBook Neo (2026), MacBook Air with Apple silicon (2020 and later), MacBook Pro with Apple silicon (2020 and later), iMac with Apple silicon (2021 and later), Mac mini with Apple silicon (2020 and later), Mac Studio (2022 and later), and Mac Pro with Apple silicon (2023).",
       "title": "macOS Golden Gate 27",
       "zba": {
-        "commitment": "9f0169c20b863a880dc94980fbea62b4af49aa3ed0f1864ad875653b7bf39e1c",
+        "commitment": "b8cd36fff952e585b991f9dce4a414345166624a6f1f1cb48c15b14b53b48035",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1142,7 +1142,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "148286"
       },
       "published_at": "2026-08-18T00:00:00Z",
@@ -1154,7 +1154,7 @@
       "summary": "Apple security release for macOS Sonoma and macOS Sequoia.",
       "title": "Safari 26.6.1",
       "zba": {
-        "commitment": "20be77bb4907a1487af7dd94c829a397ea232ea96635fde0ad9348d35b485e2f",
+        "commitment": "0192cb982b78cb4bb771eca9386e7b4c53864f43d0ba41e1334aff3acc58e2e6",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1209,7 +1209,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "148281"
       },
       "published_at": "2026-08-17T00:00:00Z",
@@ -1221,7 +1221,7 @@
       "summary": "Apple security release for macOS Tahoe.",
       "title": "macOS Tahoe 26.6.2",
       "zba": {
-        "commitment": "678938d40c9908b4c370b0160316a7bcf8bfcf0681cbcc87df27a96ad503d7be",
+        "commitment": "30fea4bc3dcc8a86bb3d3a047734f4fc0be7362506dd9e6d07cab8ff0b78486a",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1275,7 +1275,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "148172"
       },
       "published_at": "2026-08-06T00:00:00Z",
@@ -1287,7 +1287,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.8.9",
       "zba": {
-        "commitment": "56a9ef7495ab4dc1b3d5f1b18567108be9550d4507eb2c53f7184065f976ddea",
+        "commitment": "6cf0d745707d3ac1cedd96bf2da5ee2d2d7657a4f9b120faae99e7b6eba73ced",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1307,7 +1307,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "148171"
       },
       "published_at": "2026-08-06T00:00:00Z",
@@ -1319,7 +1319,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.7.9",
       "zba": {
-        "commitment": "dd7542188014b66a07c23086f257a0561e069be0c15b8e8baac0b9275965b657",
+        "commitment": "e818a98c4851beda5717eb1371f3802c917baaf0e3c2c99875954b3ae04604ef",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1339,7 +1339,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "148170"
       },
       "published_at": "2026-08-06T00:00:00Z",
@@ -1351,7 +1351,7 @@
       "summary": "Apple security release for macOS Tahoe.",
       "title": "macOS Tahoe 26.6.1",
       "zba": {
-        "commitment": "b11e7d2848ef2d968608d726d2490660f3abae9f7d7ce63bc9719910022a6db6",
+        "commitment": "c4005becd6f19e5f3dbef4a894a5d5be0ed04b73df3061b8c9b1950addd6fc87",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1372,7 +1372,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "128073"
       },
       "published_at": "2026-07-27T00:00:00Z",
@@ -1384,7 +1384,7 @@
       "summary": "Apple security release for macOS Sonoma and macOS Sequoia.",
       "title": "Safari 26.6",
       "zba": {
-        "commitment": "ce61c481a29defa2d59a6ac6acdb36e6a8e599388496d4f2675e1d14ec35fa28",
+        "commitment": "12b43dfd4a6ab7bb96fe214f85490ed2961fcdbdf2f6c41b0a456a30acae87a9",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1404,7 +1404,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "128072"
       },
       "published_at": "2026-07-27T00:00:00Z",
@@ -1416,7 +1416,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.8.8",
       "zba": {
-        "commitment": "e0161767ff646cdd7823b6db61e6205c04c93f9c85b6bad5b46cdda6c8655612",
+        "commitment": "41f3d07997b5407422c328995359930c4be033f0502ac3a6f276588c14362ad8",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1436,7 +1436,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "128071"
       },
       "published_at": "2026-07-27T00:00:00Z",
@@ -1448,7 +1448,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.7.8",
       "zba": {
-        "commitment": "a4f4ed1e9449d3c89c0fe1e5561f498daf936027a5b79c8f34d4db726ab3f693",
+        "commitment": "0f7b01b442cb6d517ce4cebf1eba154e91f02f1d4fd5d5bd6acb6316f2fb06e7",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1468,7 +1468,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "128067"
       },
       "published_at": "2026-07-27T00:00:00Z",
@@ -1480,7 +1480,7 @@
       "summary": "Apple security release for macOS Tahoe.",
       "title": "macOS Tahoe 26.6",
       "zba": {
-        "commitment": "d0a09c2013b7766110286226ceb20cc4b6dcc9544b04123134d81fbc1ecb3edf",
+        "commitment": "3a4e7222937f74aae872237bb032270566c6f62f6489f0ec183fe30d2f6a0761",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1501,7 +1501,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "127685"
       },
       "published_at": "2026-06-29T00:00:00Z",
@@ -1513,7 +1513,7 @@
       "summary": "Apple security release for macOS Sonoma and macOS Sequoia.",
       "title": "Safari 26.5.2",
       "zba": {
-        "commitment": "bc8539f0e2779c5c8a71d4613694aebde1cb3fd6fa9c26f8e392e8db2c332135",
+        "commitment": "019c1b920a33fbcc7ed7a8f183514f4545ad786fbb1421493a99fcd10d40f1a8",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1533,7 +1533,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "127595"
       },
       "published_at": "2026-06-29T00:00:00Z",
@@ -1545,7 +1545,7 @@
       "summary": "Apple security release for macOS Tahoe.",
       "title": "macOS Tahoe 26.5.2",
       "zba": {
-        "commitment": "f6ef949a5b1f46c330c57ff066d42a1fa99060423678f0343d56c7d435a6e0aa",
+        "commitment": "577f80e8975f0426d3eac7ac1eab3c780b46ec870b7dd87559289d5dac755cfe",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1702,7 +1702,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "127121"
       },
       "published_at": "2026-05-13T00:00:00Z",
@@ -1714,7 +1714,7 @@
       "summary": "Apple security release for macOS Sonoma and macOS Sequoia.",
       "title": "Safari 26.5",
       "zba": {
-        "commitment": "9bc08b3cc0830002adb7a36917a3081f214e9aac7d39ddc9f39091d2cace42fb",
+        "commitment": "0073917f501795ce2dbd50a64895d7c53c862a1e49f709901cd8583240072e78",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1734,7 +1734,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "127117"
       },
       "published_at": "2026-05-11T00:00:00Z",
@@ -1746,7 +1746,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.8.7",
       "zba": {
-        "commitment": "03f748db91b6e84121f9fb1cbb6fc410296ac05fe2abd4e0a7a9fdf857be8e64",
+        "commitment": "62f11fcb36dfaf01ed5569a6be74fc4152acaffe8a8737f44bab37bb9fdfc50f",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1766,7 +1766,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "127116"
       },
       "published_at": "2026-05-11T00:00:00Z",
@@ -1778,7 +1778,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.7.7",
       "zba": {
-        "commitment": "c348b6a0cf314148d8b8893b1977a1d9314634981dd63946ae61d6c5b2050c65",
+        "commitment": "baa9cd3a5d2014645f06d792b33b641bfcc90be0cf1e5d92229707005b3c4028",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -1798,7 +1798,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "127115"
       },
       "published_at": "2026-05-11T00:00:00Z",
@@ -1810,7 +1810,7 @@
       "summary": "Apple security release for macOS Tahoe.",
       "title": "macOS Tahoe 26.5",
       "zba": {
-        "commitment": "caf28e74bed4a7100aaffdd9e1ad9b917a3b3205ff5dac2e71662c57d9ae5734",
+        "commitment": "754a4d356650ac64efd4b1aac8b3a0cd514df662de0b55047d6fed5faface44a",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -2068,7 +2068,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "126801"
       },
       "published_at": "2026-03-24T00:00:00Z",
@@ -2080,7 +2080,7 @@
       "summary": "Apple security release for macOS Tahoe 26.2 and later.",
       "title": "Xcode 26.4",
       "zba": {
-        "commitment": "c1077ec881ac244b671822856077f80122768054daea225e621858977411032e",
+        "commitment": "295299dd6429f5bad0078118a80e9cd80807487883704245e84611474a7779cf",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -2101,7 +2101,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "126800"
       },
       "published_at": "2026-03-24T00:00:00Z",
@@ -2113,7 +2113,7 @@
       "summary": "Apple security release for macOS Sonoma and macOS Sequoia.",
       "title": "Safari 26.4",
       "zba": {
-        "commitment": "66684a223bc264287327c9ec9714719c40c8a010af2efce0d2a20a2dd8c3f055",
+        "commitment": "30d2e6741d1ac72012d9bc573092116d0cad123abfbfb48696bf8541ca2f77c0",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -2133,7 +2133,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "126796"
       },
       "published_at": "2026-03-24T00:00:00Z",
@@ -2145,7 +2145,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.8.5",
       "zba": {
-        "commitment": "a45949c85f47b49e3b17d3f75d5931e8a7192d8177714681df89412a6c8d549b",
+        "commitment": "bb0050ed1025bdee938d9ded4eaa23b5efaa0897b51b3fa295234cc26904ba3f",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -2165,7 +2165,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "126795"
       },
       "published_at": "2026-03-24T00:00:00Z",
@@ -2177,7 +2177,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.7.5",
       "zba": {
-        "commitment": "3170d604b3c75b158596c4a5ab2be01817a63f0d0aefc4fab7b538c132a56632",
+        "commitment": "3fcd82c8ff3023b46bca93101b46e56fc7ee25e0110127ce495ae94c46e9a156",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -2197,7 +2197,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "126794"
       },
       "published_at": "2026-03-24T00:00:00Z",
@@ -2209,7 +2209,7 @@
       "summary": "Apple security release for macOS Tahoe.",
       "title": "macOS Tahoe 26.4",
       "zba": {
-        "commitment": "90707a8f38a31acdf69dcaf012ff1f26ed43a251b79752ec30476a8ea1f5248d",
+        "commitment": "f1b5d4b8c32dd9fdd46b0e6258b556fc73a3dff88ada7ac7a70411bd238c2d82",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -2332,7 +2332,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "126604"
       },
       "published_at": "2026-03-17T00:00:00Z",
@@ -2344,7 +2344,7 @@
       "summary": "Apple security release for iOS 26.3.1, iPadOS 26.3.1, macOS 26.3.1, macOS 26.3.2.",
       "title": "Background Security Improvements for iOS, iPadOS, and macOS",
       "zba": {
-        "commitment": "a3347c326bbd02c19dc905393381554794133d789f66ed826c3574c787cb61fb",
+        "commitment": "4adb399650360fd8597c4ba9af2b0ef9fef579370f379bbe310d8d860b652196",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -2605,7 +2605,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "126354"
       },
       "published_at": "2026-02-11T00:00:00Z",
@@ -2617,7 +2617,7 @@
       "summary": "Apple security release for macOS Sonoma and macOS Sequoia.",
       "title": "Safari 26.3",
       "zba": {
-        "commitment": "73dadf751823ba293414d4f83623c1dbec9c5b1edf394d3640c7b151e0b2c367",
+        "commitment": "50ba115d0fa3fdaaee05e8e1b73d1272fa6777cfdfcd98548889c251d6e322e9",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -2637,7 +2637,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "126350"
       },
       "published_at": "2026-02-11T00:00:00Z",
@@ -2649,7 +2649,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.8.4",
       "zba": {
-        "commitment": "02b5843beb19cb85b817ad61f86871f8c528456128a00354b475c9af288f94ef",
+        "commitment": "9168837013780fafd79de5d0cff3c34084dc05361945c36950ad1a6fcc5534be",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -2669,7 +2669,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "126349"
       },
       "published_at": "2026-02-11T00:00:00Z",
@@ -2681,7 +2681,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.7.4",
       "zba": {
-        "commitment": "a20fef329e93ad44665f3932651639c2431a632084c65ddbfeb046e48c263159",
+        "commitment": "c9d5534ca4fb16962e39dff855a6606957c0c17324be0667fdd569efb6f466b6",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -2701,7 +2701,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "126348"
       },
       "published_at": "2026-02-11T00:00:00Z",
@@ -2713,7 +2713,7 @@
       "summary": "Apple security release for macOS Tahoe.",
       "title": "macOS Tahoe 26.3",
       "zba": {
-        "commitment": "099370a4381a1bbf7c8f7094e85fa6dc71c95d3cc2e35d63633a3e9d66f3a957",
+        "commitment": "03b668a3c1b0939d17ab5d97138fced9017c0f4f88a11f182a2ce206c7392db2",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -2937,7 +2937,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "126255"
       },
       "published_at": "2026-01-28T00:00:00Z",
@@ -2949,7 +2949,7 @@
       "summary": "Apple security release for macOS Sequoia 15.6 and later.",
       "title": "Pages 15.1",
       "zba": {
-        "commitment": "f6adcaf0edf45a01768cd4481959827902d419fe8fe719d7142b900ade82bdf1",
+        "commitment": "12e1060e3a3d51e9cc7940abc607fc14b695a910fff52e31c592ff3ac0691544",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -2969,7 +2969,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "126254"
       },
       "published_at": "2026-01-28T00:00:00Z",
@@ -2981,7 +2981,7 @@
       "summary": "Apple security release for macOS Sequoia 15.6 and later.",
       "title": "Keynote 15.1",
       "zba": {
-        "commitment": "b096c15d8a0229c6d8a3e7dd76ef53e30785b8f40e300668433662a328da9241",
+        "commitment": "caf7e61b01e715414dbc2eb7f1f09c42a4ff3ccd3ed239004f3a13cd08c975e7",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -3173,7 +3173,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125892"
       },
       "published_at": "2025-12-12T00:00:00Z",
@@ -3185,7 +3185,7 @@
       "summary": "Apple security release for macOS Sonoma and macOS Sequoia.",
       "title": "Safari 26.2",
       "zba": {
-        "commitment": "8706c91a43a680dcef22142c70f0a57a29e99378f9169d573bc7353e6879be1f",
+        "commitment": "04191cb785dd8257488d8f524130cde928a30d928e08249bf457bccec7d3f7cf",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -3205,7 +3205,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125888"
       },
       "published_at": "2025-12-12T00:00:00Z",
@@ -3217,7 +3217,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.8.3",
       "zba": {
-        "commitment": "f9206deaf9fb119d33d08f906f6a9c349ee6813b084f04603cba1eba3cfdf641",
+        "commitment": "adc8cc5156019967144d1d262034106bf6f0d24aae53a9bed50490d59ac3a5aa",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -3237,7 +3237,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125887"
       },
       "published_at": "2025-12-12T00:00:00Z",
@@ -3249,7 +3249,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.7.3",
       "zba": {
-        "commitment": "fb0bc1d424241952584c86cbddad1d8047c356c41182fa5b092d9ce799aaf2ce",
+        "commitment": "41ae058c6b550018fbc27e8ea1c231ac750abfb1e61991b058ff4c842d76a679",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -3269,7 +3269,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125886"
       },
       "published_at": "2025-12-12T00:00:00Z",
@@ -3281,7 +3281,7 @@
       "summary": "Apple security release for macOS Tahoe.",
       "title": "macOS Tahoe 26.2",
       "zba": {
-        "commitment": "94ec413e6460ede7474cfaf68d6c1c4e95198b09b44bc1eb9524d3f0f5c5b2f7",
+        "commitment": "5ab8627dec6ebe7da54a6bcd9b06386c6c27daa36f5b5be784e5b306466e7aba",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -3403,7 +3403,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125693"
       },
       "published_at": "2025-11-13T00:00:00Z",
@@ -3415,7 +3415,7 @@
       "summary": "Apple security release for macOS Sequoia 15.6 and later.",
       "title": "Compressor 4.11.1",
       "zba": {
-        "commitment": "944bcce17c37db736ace74ee9593f8bf4465a96065668ff51e31954ca8636456",
+        "commitment": "b276b4d9a6af4bf5f19ff093858960579abb9fe3ee1aaf6c3e6a49145f9f7942",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -3469,7 +3469,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125641"
       },
       "published_at": "2025-11-03T00:00:00Z",
@@ -3481,7 +3481,7 @@
       "summary": "Apple security release for macOS Sequoia 15.6 and later.",
       "title": "Xcode 26.1",
       "zba": {
-        "commitment": "8bc3c1352f201c277ffb517febf8e67d5eea0a271cdecff1ece66ac419211084",
+        "commitment": "45e041a2e3f6e83b60829d41fe0330bef1d5ae0e3e6d8abfee3c81f380d25083",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -3502,7 +3502,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125640"
       },
       "published_at": "2025-11-03T00:00:00Z",
@@ -3514,7 +3514,7 @@
       "summary": "Apple security release for macOS Sonoma and macOS Sequoia.",
       "title": "Safari 26.1",
       "zba": {
-        "commitment": "d8ae4956c8af5539c21f30c2f78281474a8abfd048ba14fb1b3029d8772b4ede",
+        "commitment": "ef4280b3082dadac6c894b4636e2209c4b9c3f9cbe7c6a6479e93ad8d06640b5",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -3534,7 +3534,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125636"
       },
       "published_at": "2025-11-03T00:00:00Z",
@@ -3546,7 +3546,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.8.2",
       "zba": {
-        "commitment": "a086ce766539a82ec32f6daa75c1d600e7e1b0f3cc4046012a7e2c835580bffc",
+        "commitment": "f181ea7ceb77b1d34eb138266cbccb70c1b889de8de182067a8cf0112cb2e5a8",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -3566,7 +3566,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125635"
       },
       "published_at": "2025-11-03T00:00:00Z",
@@ -3578,7 +3578,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.7.2",
       "zba": {
-        "commitment": "57d4142ba7b362c947a30fb6422a95ee288ebfbaf0b5669188506038d34b30ec",
+        "commitment": "6c05bde326fe348fe03a2dd3fd26d743e5e37a94a5b475c6c416f5fc72de5434",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -3598,7 +3598,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125634"
       },
       "published_at": "2025-11-03T00:00:00Z",
@@ -3610,7 +3610,7 @@
       "summary": "Apple security release for macOS Tahoe.",
       "title": "macOS Tahoe 26.1",
       "zba": {
-        "commitment": "36dbf6eceffd58840f92208ebef958c7c5d40b9115fb762dc1b21a26980bab2a",
+        "commitment": "84e07ba705411b2f84a4fad2a43c77c24bd5ffbe27a6dcedb78b54918bad9bbe",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -3971,7 +3971,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125330"
       },
       "published_at": "2025-09-29T00:00:00Z",
@@ -3983,7 +3983,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.8.1",
       "zba": {
-        "commitment": "b3dc7ccd7341217b703de414a8d4e5c41f3a9ee52fb1ff8f4c8ac57bd19bb70b",
+        "commitment": "143a36e749722fbe7f5f16c971613c7646b7d968b787b76c9a8cfd922f5fb978",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -4003,7 +4003,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125329"
       },
       "published_at": "2025-09-29T00:00:00Z",
@@ -4015,7 +4015,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.7.1",
       "zba": {
-        "commitment": "b21ad9783c7d6dd6771271d021ff978e788ebb1f0b89aff8a49220fa91d08325",
+        "commitment": "c18b7d91002b04592822fbe2f9c30717867713df8f5d7a0c78cf13bb9b5b0650",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -4035,7 +4035,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125328"
       },
       "published_at": "2025-09-29T00:00:00Z",
@@ -4047,7 +4047,7 @@
       "summary": "Apple security release for macOS Tahoe.",
       "title": "macOS Tahoe 26.0.1",
       "zba": {
-        "commitment": "bd88ddd5c319dc3f14e255fa51ad5ef88fecbcb668ed1958bc48c91ac28fc493",
+        "commitment": "f0b81b3ba726af2cd449b2f4bd295511df7a6cb4ff58dfa4727cbe723f9f7812",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -4101,7 +4101,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125117"
       },
       "published_at": "2025-09-15T00:00:00Z",
@@ -4113,7 +4113,7 @@
       "summary": "Apple security release for macOS Sequoia 15.6 and later.",
       "title": "Xcode 26",
       "zba": {
-        "commitment": "a75519c04aeef7579b5b271225f75946cddae073359b285aedd6ad6445a82982",
+        "commitment": "ad99f3969bcb4f0c0f881e04fcd5700f33cfe4746ac0ccedd44539f3268749da",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -4134,7 +4134,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125113"
       },
       "published_at": "2025-09-15T00:00:00Z",
@@ -4146,7 +4146,7 @@
       "summary": "Apple security release for macOS Sonoma and macOS Sequoia.",
       "title": "Safari 26",
       "zba": {
-        "commitment": "1d4129e969ef202adda22d259904171f619921b0d984a3cb8b8c33244a846331",
+        "commitment": "7176afa7616fc6c15ada3673510d4da954f9c5f6a1409d543e29430058f9a35c",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -4166,7 +4166,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125112"
       },
       "published_at": "2025-09-15T00:00:00Z",
@@ -4178,7 +4178,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.8",
       "zba": {
-        "commitment": "6b188a9d1f9d7ddf3c275b1540572fe4d08b8ba9bfce4e7575ae60ea1e1a8d93",
+        "commitment": "6b0ffe4af39fa5b6dda6bd32a85b626d573cbff6b813ee3811351f0849c788f3",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -4198,7 +4198,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125111"
       },
       "published_at": "2025-09-15T00:00:00Z",
@@ -4210,7 +4210,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.7",
       "zba": {
-        "commitment": "3dbbacb515abd0ac7a86d3ec4beb30d429fafeea877673582776ec9f1f2aa640",
+        "commitment": "c5662900569ad1b7fc79a1113bb047cd02a48721b12662e91f16802b5da9721d",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -4230,7 +4230,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "125110"
       },
       "published_at": "2025-09-15T00:00:00Z",
@@ -4242,7 +4242,7 @@
       "summary": "Apple security release for Mac Studio (2022 and later), iMac (2020 and later), Mac Pro (2019 and later), Mac mini (2020 and later), MacBook Air with Apple silicon (2020 and later), MacBook Pro (16-inch, 2019), MacBook Pro (13-inch, 2020, Four Thunderbolt 3 ports), and MacBook Pro with Apple silicon (2020 and later).",
       "title": "macOS Tahoe 26",
       "zba": {
-        "commitment": "9fb40b484bd5bb2dee0f32212dfd792f28df27be5b963c515dfa0996b4edbd31",
+        "commitment": "f0a0584efa0a84984d7a530900d789761ce368ae80571f8139082c2d2bfad278",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -4398,7 +4398,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "124929"
       },
       "published_at": "2025-08-20T00:00:00Z",
@@ -4410,7 +4410,7 @@
       "summary": "Apple security release for macOS Ventura.",
       "title": "macOS Ventura 13.7.8",
       "zba": {
-        "commitment": "413bdbee3a0390dde757680fa9f2d5524d831e9a652b4d879f068df9c65f4a27",
+        "commitment": "39de46ce5a3bb274fcdf728e985ea46c3f0e17dc1a6ba157bfd0513c64bd6a49",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -4430,7 +4430,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "124928"
       },
       "published_at": "2025-08-20T00:00:00Z",
@@ -4442,7 +4442,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.7.8",
       "zba": {
-        "commitment": "6cc0dc58cfd783eef6938d9ae546e7be61817bd77e6ebbdd7bface10ba3e0c41",
+        "commitment": "56243d3a30f6e65d7d78d396f35302a6bbeba573b359dc0258b26699aa846c65",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -4462,7 +4462,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "124927"
       },
       "published_at": "2025-08-20T00:00:00Z",
@@ -4474,7 +4474,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.6.1",
       "zba": {
-        "commitment": "949be29016d10078c0a612dd2cba5e3831d46bafd138e2dc5eea37acf35d6a2b",
+        "commitment": "505d36a0a2da3655859ad68c925b08c8575c0a4c5e59dddcc88a1492ecf7c556",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -4529,7 +4529,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "124152"
       },
       "published_at": "2025-07-30T00:00:00Z",
@@ -4541,7 +4541,7 @@
       "summary": "Apple security release for macOS Ventura and macOS Sonoma.",
       "title": "Safari 18.6",
       "zba": {
-        "commitment": "c321abbb4eb72aee433cf392e037ef156b61979d3229f69401bea0633a3ce9dd",
+        "commitment": "faa8d7abe8614d58835d154e18e1611e5af7421e92ea2b887cfd86d726ae683d",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -4561,7 +4561,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "124151"
       },
       "published_at": "2025-07-29T00:00:00Z",
@@ -4573,7 +4573,7 @@
       "summary": "Apple security release for macOS Ventura.",
       "title": "macOS Ventura 13.7.7",
       "zba": {
-        "commitment": "f5845ad5b080ea5a1ea0aa56725e99df58385b637347735dae69f5a32777f2d2",
+        "commitment": "a91927817fa7176e5b358e6ad3a6c998e4d0cfad8fcbdf325bc74eb3bc5cec84",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -4593,7 +4593,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "124150"
       },
       "published_at": "2025-07-29T00:00:00Z",
@@ -4605,7 +4605,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.7.7",
       "zba": {
-        "commitment": "14afbe7d7fa2ae29f3d6fbd6cc6916de379178721a3ae8ffd30f42e245b05b85",
+        "commitment": "011aa0efc57221dff5ee79f7615c7ede526d436fc5c4760144b93a3a44ddae67",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -4625,7 +4625,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "124149"
       },
       "published_at": "2025-07-29T00:00:00Z",
@@ -4637,7 +4637,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.6",
       "zba": {
-        "commitment": "cb5069086eb20e971c4b5a6431bf06f5b18a0c0ce2f569379174d43c639fc8f9",
+        "commitment": "b01d75b86deaed4753ce3e19b6b00949cd640ea89b31deb3385be758820eee58",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -5066,7 +5066,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122719"
       },
       "published_at": "2025-05-12T00:00:00Z",
@@ -5078,7 +5078,7 @@
       "summary": "Apple security release for macOS Ventura and macOS Sonoma.",
       "title": "Safari 18.5",
       "zba": {
-        "commitment": "5e25efa00366536b6df323373a5c9a8d39459b438e8378dbb3446456b16996f8",
+        "commitment": "5f760757e5d4971cfe183df42628ee8c5926437dbf0c8f5151a6f9107a370144",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -5098,7 +5098,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122718"
       },
       "published_at": "2025-05-12T00:00:00Z",
@@ -5110,7 +5110,7 @@
       "summary": "Apple security release for macOS Ventura.",
       "title": "macOS Ventura 13.7.6",
       "zba": {
-        "commitment": "d1ec197f038f89dd7551de52539c18a51623a98027c11614438a5c4cf2bf7dc1",
+        "commitment": "187b576bd1ab5ecfe103883019ec516dfeaae6a8fe159e3436f1d657a9b3b7d7",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -5130,7 +5130,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122717"
       },
       "published_at": "2025-05-12T00:00:00Z",
@@ -5142,7 +5142,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.7.6",
       "zba": {
-        "commitment": "700fb2558ab8ed877e053bafff46a8523938fdf7a5d8021797ef95dcf6acdb45",
+        "commitment": "c44bad412c0a719110c778e85f47caea27752363dfe2adaff7dce2dbbacccc82",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -5162,7 +5162,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122716"
       },
       "published_at": "2025-05-12T00:00:00Z",
@@ -5174,7 +5174,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.5",
       "zba": {
-        "commitment": "2601d9baad4002e56561aa033a2ba2388e976ad88e7701881f167029e8a837b1",
+        "commitment": "c6cf83e8f6ff48c4a22b45f71db6821b2b1842d6b2c6f5ed52d6f0393ce81913",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -5296,7 +5296,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122400"
       },
       "published_at": "2025-04-16T00:00:00Z",
@@ -5308,7 +5308,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.4.1",
       "zba": {
-        "commitment": "9651239a680426592fbc61ed85ae19b06b2fc37814d2150ef7e5de851f2c4328",
+        "commitment": "6de7e677e720b59ddd7ba73dd50409f4d757c0d4b2c64c0b88024be761d2ccfe",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -5430,7 +5430,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122380"
       },
       "published_at": "2025-03-31T00:00:00Z",
@@ -5442,7 +5442,7 @@
       "summary": "Apple security release for macOS Sequoia 15.2 and later.",
       "title": "Xcode 16.3",
       "zba": {
-        "commitment": "801af1cc97425a2f4162a9e81c40f6a13424d7e99dbe609f94bb2f19b6e42fae",
+        "commitment": "930196fb17fd36eb42ee2b30ce847f9fdb82156cb0a2a23aeeb30eaa3bbde8f2",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -5463,7 +5463,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122379"
       },
       "published_at": "2025-03-31T00:00:00Z",
@@ -5475,7 +5475,7 @@
       "summary": "Apple security release for macOS Ventura and macOS Sonoma.",
       "title": "Safari 18.4",
       "zba": {
-        "commitment": "062171d759bd5d63b6e4dd7cdfde864e29bbf2446d91c5caecf8a3e928bb0cb0",
+        "commitment": "49d3493bead27fe88beaeecb60830d059acfa82a6f7ed9c6c0602ba631f8a8c9",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -5495,7 +5495,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122375"
       },
       "published_at": "2025-03-31T00:00:00Z",
@@ -5507,7 +5507,7 @@
       "summary": "Apple security release for macOS Ventura.",
       "title": "macOS Ventura 13.7.5",
       "zba": {
-        "commitment": "0ecb32bc3c27620d4950e60feab5f7ef9c6d5dd747bd25c7150c89a53c6cd758",
+        "commitment": "84d7c6f6310229174dab663362b4fdcb0578b2e19cfda0a7a0ce25546afa34c8",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -5527,7 +5527,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122374"
       },
       "published_at": "2025-03-31T00:00:00Z",
@@ -5539,7 +5539,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.7.5",
       "zba": {
-        "commitment": "e3aa7214cf107cd62a6fb578e41e712fe95798a84e467e643abcea6615f789fb",
+        "commitment": "5cf797710bdd8e1f39aa6173712a4f6ed047997c97a7af781cace8d59c88b370",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -5559,7 +5559,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122373"
       },
       "published_at": "2025-03-31T00:00:00Z",
@@ -5571,7 +5571,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.4",
       "zba": {
-        "commitment": "a1a117a0c781155e0504e183e224cda04786af46231c7a9a88239512bf1dc3de",
+        "commitment": "74f4c4ecb606a14b75612f8e097065f1eef0a3d7c60144f7b9b7a5ff783e5d3b",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -5866,7 +5866,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122285"
       },
       "published_at": "2025-03-11T00:00:00Z",
@@ -5878,7 +5878,7 @@
       "summary": "Apple security release for macOS Ventura and macOS Sonoma.",
       "title": "Safari 18.3.1",
       "zba": {
-        "commitment": "1381dfee36baae3c97f4d8d154de5d9ccaf464a8c9755ae646bdc6fbff63962b",
+        "commitment": "5fa262b914df6cde5bb0caf5f1ded127ff81ae8a7838eca6422523410fb1ac78",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -5898,7 +5898,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122283"
       },
       "published_at": "2025-03-11T00:00:00Z",
@@ -5910,7 +5910,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.3.2",
       "zba": {
-        "commitment": "f50ac052ef49217e8a2f2203eb971ad6074293a1b0705749e44ccaead58af36b",
+        "commitment": "5e6abf9865c9ef706eee2cdadc0f0e6f79770ef22af2fddd88981c7c8c1af76f",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6066,7 +6066,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122902"
       },
       "published_at": "2025-02-10T00:00:00Z",
@@ -6078,7 +6078,7 @@
       "summary": "Apple security release for macOS Ventura.",
       "title": "macOS Ventura 13.7.4",
       "zba": {
-        "commitment": "4f09003ece27a41c8bfa11e0376385e0f068d251d5fae93fb92d827643cd6ac1",
+        "commitment": "a3a2bae44873874ddab4c498fe0025006ab5030597237701d92a77564e1db802",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6098,7 +6098,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122901"
       },
       "published_at": "2025-02-10T00:00:00Z",
@@ -6110,7 +6110,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.7.4",
       "zba": {
-        "commitment": "d04f7f53cfe88da5386c4619a7030cdeaac1d07b292a5ebaa84728b303866179",
+        "commitment": "6aff5455b68a0ed76eab402f45ddb22e38e036ea1cb12a552cd7fb6c03653d18",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6130,7 +6130,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122900"
       },
       "published_at": "2025-02-10T00:00:00Z",
@@ -6142,7 +6142,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.3.1",
       "zba": {
-        "commitment": "6d85b100dafdd9e9b6f770fa82952ac374b6cf402e8a2112a0fc7e162ff3296d",
+        "commitment": "0fa830fdf3c0d6667b8408b33943a70f7b5173dbddd98f2b167517bb3b15bfbb",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6230,7 +6230,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121866"
       },
       "published_at": "2025-01-30T00:00:00Z",
@@ -6242,7 +6242,7 @@
       "summary": "Apple security release for macOS Sonoma 14.4 and later.",
       "title": "GarageBand 10.4.12",
       "zba": {
-        "commitment": "29d43d5210315c1dee1a1a643a02e37446819a0400152b615c43b1beb66af273",
+        "commitment": "cf8a8400187bab9947156e4c93a725699760454ccfe8e5072219cabef233e83e",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6297,7 +6297,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122074"
       },
       "published_at": "2025-01-27T00:00:00Z",
@@ -6309,7 +6309,7 @@
       "summary": "Apple security release for macOS Ventura and macOS Sonoma.",
       "title": "Safari 18.3",
       "zba": {
-        "commitment": "cb12c4e5ad5e37c5bb015682395aa96e26138034496baf56dfc5dd46266c672f",
+        "commitment": "c46341cb8ec1ea2fe5778b0701f6da16498e8f8913e094b90e52af47be29e57d",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6329,7 +6329,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122070"
       },
       "published_at": "2025-01-27T00:00:00Z",
@@ -6341,7 +6341,7 @@
       "summary": "Apple security release for macOS Ventura.",
       "title": "macOS Ventura 13.7.3",
       "zba": {
-        "commitment": "0b75824be3560b65f624180689c539741c37bbcd09e7961fb736ac4cffcd4216",
+        "commitment": "c687f0b2ea9c008e5bd30875437e31862b9b4b625fc163336eec23ce22607775",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6361,7 +6361,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122069"
       },
       "published_at": "2025-01-27T00:00:00Z",
@@ -6373,7 +6373,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.7.3",
       "zba": {
-        "commitment": "feada20e562ba6f636517962348e6952a9016fb2330cd0a334c08850c174451b",
+        "commitment": "5e03d320badfabefa71cadc47508e75e3b3249497533d212da36d389a4e7a26e",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6393,7 +6393,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "122068"
       },
       "published_at": "2025-01-27T00:00:00Z",
@@ -6405,7 +6405,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.3",
       "zba": {
-        "commitment": "8f5d42a119e4c23d541ce48acb07d8b90df552053e3d058206dc37801e45d8da",
+        "commitment": "eaf1b0bb780dda641fed7a6a2bcdf8773e11b423bfa7629c2de40b4a02667702",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6562,7 +6562,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121846"
       },
       "published_at": "2024-12-11T00:00:00Z",
@@ -6574,7 +6574,7 @@
       "summary": "Apple security release for macOS Ventura and macOS Sonoma.",
       "title": "Safari 18.2",
       "zba": {
-        "commitment": "5fcb0f33b409d432e4d5f29192c51cc208f603c7f3cbd1c462638f998c277403",
+        "commitment": "6358fc994e7a6e15c1280c12841a65d8d0839f98bc409a8e7fc2660534b13984",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6594,7 +6594,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121842"
       },
       "published_at": "2024-12-11T00:00:00Z",
@@ -6606,7 +6606,7 @@
       "summary": "Apple security release for macOS Ventura.",
       "title": "macOS Ventura 13.7.2",
       "zba": {
-        "commitment": "614c8a4513ba4e6c1edfd0e3ef98bc2a808d6f682c12aa41b1556527cb7ec566",
+        "commitment": "df98e362c9ca89366dcf95a31f40f930cef854210a04921a2698f022ec073fc8",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6626,7 +6626,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121840"
       },
       "published_at": "2024-12-11T00:00:00Z",
@@ -6638,7 +6638,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.7.2",
       "zba": {
-        "commitment": "2e5eb2aa99728fb0ff5c22467d3336e0a97e9db06981c4625d66f88fa386348f",
+        "commitment": "2c41e63ddcc04f2b3f291dabe3f03e1637c4c5cc4d6fe7cfd7e97ca85471a38e",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6658,7 +6658,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121839"
       },
       "published_at": "2024-12-11T00:00:00Z",
@@ -6670,7 +6670,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.2",
       "zba": {
-        "commitment": "0cac8c30d5cdfb01fcb7c408664d94977795b8c9843b0a1d9b96f4542fc6c444",
+        "commitment": "4320d447e1ba76806bd9f77f95d4d74ebc83851bb3f1600a7d3c12457d093b0e",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6793,7 +6793,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121756"
       },
       "published_at": "2024-11-19T00:00:00Z",
@@ -6805,7 +6805,7 @@
       "summary": "Apple security release for macOS Ventura and macOS Sonoma.",
       "title": "Safari 18.1.1",
       "zba": {
-        "commitment": "52d45ef56c821eb2511f378bfb888a0995f715acebfbe498cb3217d7bfc9291d",
+        "commitment": "a34a6f41a6676f7ef2743f36acb2fa5a745f6256fc32199667bdd22f55be192c",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6825,7 +6825,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121753"
       },
       "published_at": "2024-11-19T00:00:00Z",
@@ -6837,7 +6837,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.1.1",
       "zba": {
-        "commitment": "2ff258f3b2cbc8097314bf9215fe1e3a72ae741ec2b7b92da178e73a3478c2f8",
+        "commitment": "29bb55a8c61d844b339bf786b3e8a57e8f8cc891ac8ed296ea8c59bcc38d8169",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6926,7 +6926,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121571"
       },
       "published_at": "2024-10-29T00:00:00Z",
@@ -6938,7 +6938,7 @@
       "summary": "Apple security release for macOS Ventura and macOS Sonoma.",
       "title": "Safari 18.1",
       "zba": {
-        "commitment": "3d98e42db3a46045987df71c5aebcf7c7c52ef3df2410a278763707124cf2aae",
+        "commitment": "48608ac94706ab46d2a121e35517047fcffa741f93ee6e4cb166c55ab2b7427b",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6958,7 +6958,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121570"
       },
       "published_at": "2024-10-28T00:00:00Z",
@@ -6970,7 +6970,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.7.1",
       "zba": {
-        "commitment": "1b86ce1b1fde408c436d70f848640cbd15ad8bb3d639d2ff5258f27ade7609f9",
+        "commitment": "de3484c300b6f57cd52026417ebd37fd32ca435b9e37df33b771d97df1ecda33",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -6990,7 +6990,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121568"
       },
       "published_at": "2024-10-28T00:00:00Z",
@@ -7002,7 +7002,7 @@
       "summary": "Apple security release for macOS Ventura.",
       "title": "macOS Ventura 13.7.1",
       "zba": {
-        "commitment": "50a235b8a2bdfaf910a11daf63a0d3a6bcbedbca760877994b0b077966814c96",
+        "commitment": "de2dcdeffdb49e76c80026a8be4f119a365d97119d0e28485baeb2f446be0ef0",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -7022,7 +7022,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121564"
       },
       "published_at": "2024-10-28T00:00:00Z",
@@ -7034,7 +7034,7 @@
       "summary": "Apple security release for macOS Sequoia.",
       "title": "macOS Sequoia 15.1",
       "zba": {
-        "commitment": "04f312a3190885301fec15d7dc49d459cf81385793b69e3fa4aff977bbadfcf0",
+        "commitment": "770c7332afc6ad01c94b255381699ad9eef0535b451674418f09b30a8a72a864",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -7258,7 +7258,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121247"
       },
       "published_at": "2024-09-16T00:00:00Z",
@@ -7270,7 +7270,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.7",
       "zba": {
-        "commitment": "4bd7cf1a608f8d2aab139d32f6f55beeb1ab295cd4d1ef402e13813d5eb7934b",
+        "commitment": "5e69e00871b8906505afd87b193decdb20f20528447d5bf78ed223cedc99fcc4",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -7291,7 +7291,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121241"
       },
       "published_at": "2024-09-16T00:00:00Z",
@@ -7303,7 +7303,7 @@
       "summary": "Apple security release for macOS Ventura and macOS Sonoma.",
       "title": "Safari 18",
       "zba": {
-        "commitment": "63bfd3e74d3e335aca3207f3c5b0f656a98e220b127a1146f52d3421a3cbddc2",
+        "commitment": "28ae1af2136d788c07d690dd8cc4e82bc68f8bbd72286b90537d3c36519f943b",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -7323,7 +7323,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121239"
       },
       "published_at": "2024-09-16T00:00:00Z",
@@ -7335,7 +7335,7 @@
       "summary": "Apple security release for macOS Sonoma 14.5 and later.",
       "title": "Xcode 16",
       "zba": {
-        "commitment": "e514f954687a0c8cf23b6d006c44000df7bb9cc0dc7c723ebd769407cf698f8f",
+        "commitment": "39b6a160944ca57a3e934579fb9908d743b9c1a256586c6c48b971f841f47e7f",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -7355,7 +7355,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121238"
       },
       "published_at": "2024-09-16T00:00:00Z",
@@ -7367,7 +7367,7 @@
       "summary": "Apple security release for Mac Studio (2022 and later), iMac (2019 and later), Mac Pro (2019 and later), Mac mini (2018 and later), MacBook Air (2020 and later), MacBook Pro (2018 and later), and iMac Pro (2017 and later).",
       "title": "macOS Sequoia 15",
       "zba": {
-        "commitment": "497cfd981191e9ef1cffc5168cb0f3b945312f29ba23fbea11db1d4625c31736",
+        "commitment": "60f28753ebf7e97412250fb465f1825c9bc0016e47f2e884ff74504da9426f84",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -7387,7 +7387,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "121234"
       },
       "published_at": "2024-09-16T00:00:00Z",
@@ -7399,7 +7399,7 @@
       "summary": "Apple security release for macOS Ventura.",
       "title": "macOS Ventura 13.7",
       "zba": {
-        "commitment": "015f46f53300f38c1c4f0b876848380495f76ba806854bb731a266dcd09b6979",
+        "commitment": "c5cf44519ec0da581e339f70ff3faba5da82dab04d7a9e68cc63c42b42e6351a",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -7896,7 +7896,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120913"
       },
       "published_at": "2024-07-29T00:00:00Z",
@@ -7908,7 +7908,7 @@
       "summary": "Apple security release for macOS Monterey and macOS Ventura.",
       "title": "Safari 17.6",
       "zba": {
-        "commitment": "c79a4eb5ad3264d298a03f292541d162dcbdb672ba018446b680a9844c7dc372",
+        "commitment": "cdf193932d1ed1a4960ae4f5d27c74834e5b1c7771a90566336775120faf8974",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -7928,7 +7928,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120912"
       },
       "published_at": "2024-07-29T00:00:00Z",
@@ -7940,7 +7940,7 @@
       "summary": "Apple security release for macOS Ventura.",
       "title": "macOS Ventura 13.6.8",
       "zba": {
-        "commitment": "98ab53bc8d460565e18d42c88077dec4297c1846f7a299f65df697af150a68a8",
+        "commitment": "ae47f34032ed747918870fee91c9290f6069aa84b428ba9d07a1139945eead2a",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -7960,7 +7960,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120911"
       },
       "published_at": "2024-07-29T00:00:00Z",
@@ -7972,7 +7972,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.6",
       "zba": {
-        "commitment": "eeaca737b1071752255fa3eb6169f10747801a3b434b76376a009a4c1cc89caa",
+        "commitment": "70227beac330922cb7ba5d906d9798082252a87949d7ec9d5fc70646bd556828",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -7992,7 +7992,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120910"
       },
       "published_at": "2024-07-29T00:00:00Z",
@@ -8004,7 +8004,7 @@
       "summary": "Apple security release for macOS Monterey.",
       "title": "macOS Monterey 12.7.6",
       "zba": {
-        "commitment": "fb2743825ec01fd3a549480bab3902f5e6eb5cd7f2bbc94e43fd316d94797a3b",
+        "commitment": "8ef5f94266e21347358998c9e2ecaabea6bd5b98d08358d441e3d53bded2a2c9",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -8398,7 +8398,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120903"
       },
       "published_at": "2024-05-13T00:00:00Z",
@@ -8410,7 +8410,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.5",
       "zba": {
-        "commitment": "442ee417a42654e717ddfbab7bec69745cd341de7e279737de77910dfcac8204",
+        "commitment": "4055e5b2dde2db1df6aa30fa0873e96987f6604c2f02905673f9162a8a822854",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -8430,7 +8430,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120900"
       },
       "published_at": "2024-05-13T00:00:00Z",
@@ -8442,7 +8442,7 @@
       "summary": "Apple security release for macOS Ventura.",
       "title": "macOS Ventura 13.6.7",
       "zba": {
-        "commitment": "e8f2493d135b91cba32fab2339b160d3ca109920725cd3e36ec40701a08d0672",
+        "commitment": "ebad1eb5bef31e719160ca05c1f5f7220e8b487bf14d079c1333c28e9be5ae3d",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -8462,7 +8462,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120899"
       },
       "published_at": "2024-05-13T00:00:00Z",
@@ -8474,7 +8474,7 @@
       "summary": "Apple security release for macOS Monterey.",
       "title": "macOS Monterey 12.7.5",
       "zba": {
-        "commitment": "ff2a7f0b057b825a6bdfebe08a16264a2ba228f320da9248f1778910a617c7bb",
+        "commitment": "b46073f9c5fdbf64791ae050def8b01b399432ced94b01c9974687ce8f3b3bdb",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -8495,7 +8495,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120896"
       },
       "published_at": "2024-05-13T00:00:00Z",
@@ -8507,7 +8507,7 @@
       "summary": "Apple security release for macOS Monterey and macOS Ventura.",
       "title": "Safari 17.5",
       "zba": {
-        "commitment": "02fe2912789283ffd764a653273aa806f4f3d63b7a7ec3400ce3a019665158f8",
+        "commitment": "fa9e328a07af173f3a2849fa36459dee91c3cb9ea9d44763d7ccd2ef74e1621f",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -8561,7 +8561,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120891"
       },
       "published_at": "2024-03-25T00:00:00Z",
@@ -8573,7 +8573,7 @@
       "summary": "Apple security release for macOS Ventura.",
       "title": "macOS Ventura 13.6.6",
       "zba": {
-        "commitment": "f8d2b6bd6b2508e99c61b403145fd775fcc34e06f12e034110b932225f25a0b6",
+        "commitment": "0a3e3598ad51fa3735f34503339dc03e8d3712dd7c13cf30711626beded31f40",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -8593,7 +8593,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120889"
       },
       "published_at": "2024-03-25T00:00:00Z",
@@ -8605,7 +8605,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.4.1",
       "zba": {
-        "commitment": "8217271eeb160bd1a106a14474f4a089471fcc89348a24fdeb84cc8ea1bb1978",
+        "commitment": "1607d4cf96b5a40a4bf8b44d5a48b0a46dabe5ec315a33b875a2ead9c86d0f3b",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -8626,7 +8626,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120888"
       },
       "published_at": "2024-03-25T00:00:00Z",
@@ -8638,7 +8638,7 @@
       "summary": "Apple security release for macOS Monterey and macOS Ventura.",
       "title": "Safari 17.4.1",
       "zba": {
-        "commitment": "c4fa5af26c176e4209c561e1a18d4250ba0421027fc7d731bd1f397aa60e5a97",
+        "commitment": "9ec2e015794395d7d4430d116a92319dd294b09de1b841b57a0df69c34809d18",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -8658,7 +8658,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120885"
       },
       "published_at": "2024-03-12T00:00:00Z",
@@ -8670,7 +8670,7 @@
       "summary": "Apple security release for macOS Ventura and macOS Sonoma.",
       "title": "GarageBand 10.4.11",
       "zba": {
-        "commitment": "c39f55bc26846bb78c542499e586912888df49b4114bdb4382b1ff550a954165",
+        "commitment": "3217ec74210f0466b89f7899d47e5cd9644bd21e00e0ba6770e0efb052c1c9e7",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -8690,7 +8690,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120895"
       },
       "published_at": "2024-03-07T00:00:00Z",
@@ -8702,7 +8702,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.4",
       "zba": {
-        "commitment": "e8105dc435d2d03cb29f9f8080344a0c03af487b98fb265ae1977f7bd0e7e679",
+        "commitment": "4f03b98996db591fd6bfb91b5e692de545668df1502a534d5fd3008e4d4f7906",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -8723,7 +8723,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120894"
       },
       "published_at": "2024-03-07T00:00:00Z",
@@ -8735,7 +8735,7 @@
       "summary": "Apple security release for macOS Monterey and macOS Ventura.",
       "title": "Safari 17.4",
       "zba": {
-        "commitment": "c1ae069e3e809407ab347ec8356a3c89cd9c1652a3b1a7bd75a6ff530e6a91bb",
+        "commitment": "640f44c6e74b7608ee431549ccaebfe873666dbf29520fa29329a64188f63a66",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -8755,7 +8755,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120886"
       },
       "published_at": "2024-03-07T00:00:00Z",
@@ -8767,7 +8767,7 @@
       "summary": "Apple security release for macOS Ventura.",
       "title": "macOS Ventura 13.6.5",
       "zba": {
-        "commitment": "411325b290a9a35df9d4239aca811200ce3a411a5bec7663e289385b2bebba71",
+        "commitment": "a3f0fe82dd562e49dcce0a3c0618f5ef73e310803575300c0ab616190a5e87ef",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -8787,7 +8787,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120884"
       },
       "published_at": "2024-03-07T00:00:00Z",
@@ -8799,7 +8799,7 @@
       "summary": "Apple security release for macOS Monterey.",
       "title": "macOS Monterey 12.7.4",
       "zba": {
-        "commitment": "eee43c194b7d8f530b85f6f5d16e0df4a7346b26d4d6bebde81c830ea6345d25",
+        "commitment": "a3bf39bbd3282581b4ee82124587fb61a680ac3d397466debebcaf63a299ac7f",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -8887,7 +8887,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120887"
       },
       "published_at": "2024-03-05T00:00:00Z",
@@ -8899,7 +8899,7 @@
       "summary": "Apple security release for macOS Sonoma 14 and later.",
       "title": "Xcode 15.3",
       "zba": {
-        "commitment": "ddf18e512398e0b4dd487f1af6f24352f8621735b83ca050bdc90645b6988b7d",
+        "commitment": "3695d21446c67130abec5deb8d6f3a1cc289dabf6539092332fd233bdc8417d6",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -9125,7 +9125,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120339"
       },
       "published_at": "2024-01-22T00:00:00Z",
@@ -9137,7 +9137,7 @@
       "summary": "Apple security release for macOS Monterey and macOS Ventura.",
       "title": "Safari 17.3",
       "zba": {
-        "commitment": "8017e98d453a91b055028e552dcd9efacdccb4acceaa4de294b0b7e357c5f8f1",
+        "commitment": "434f78f212cef2e9a68e25387b3199c0fa85ef9f021b92a70515dc9c39661100",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -9157,7 +9157,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120309"
       },
       "published_at": "2024-01-22T00:00:00Z",
@@ -9169,7 +9169,7 @@
       "summary": "Apple security release for macOS Sonoma.",
       "title": "macOS Sonoma 14.3",
       "zba": {
-        "commitment": "41eab209bd36820df7102d8e003efff02b34f0615dc5b60162c575c15b6bd1bc",
+        "commitment": "751c1ec7758c13d91efe76eeb8fd0f677783ced373755d6d4fda63a146b33569",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -9189,7 +9189,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120307"
       },
       "published_at": "2024-01-22T00:00:00Z",
@@ -9201,7 +9201,7 @@
       "summary": "Apple security release for macOS Ventura.",
       "title": "macOS Ventura 13.6.4",
       "zba": {
-        "commitment": "8cca2ce6eb1b930ea12562178eb38715e451c626a7eb37c1c4c53095e31ee152",
+        "commitment": "65570402d3661bb3072e82e30fe87966ede0eb288b82452459238c43f3945a06",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -9221,7 +9221,7 @@
       ],
       "provenance": {
         "parser": "apple-security-table-v1",
-        "source_body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
+        "source_body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
         "source_record_id": "120305"
       },
       "published_at": "2024-01-22T00:00:00Z",
@@ -9233,7 +9233,7 @@
       "summary": "Apple security release for macOS Monterey.",
       "title": "macOS Monterey 12.7.3",
       "zba": {
-        "commitment": "3e387687b072b99b7b20ad1de246a58ce78ccdb1974e4b61c3bcf24c22d20295",
+        "commitment": "8139fb3cc3771029d95f89937404b592ee44bc27e0ec0658bdf15cc176675bee",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -20079,7 +20079,7 @@
       }
     }
   ],
-  "generated_at": "2026-12-04T18:49:17Z",
+  "generated_at": "2026-12-05T01:30:03Z",
   "policy": {
     "auto_remediation_allowed": false,
     "data_only": true,
@@ -20092,13 +20092,13 @@
     {
       "advisory_count": 123,
       "authority": "Apple Product Security",
-      "body_sha256": "b509375835444b59d90504f89efebf9f735160cf72e5a67a2457689b52d686eb",
-      "contribution_sha256": "7259b51f5d12882f5c6cb78d9ccee1a7710a8b603a8e3d1aa193d582fd0c2853",
+      "body_sha256": "599f3a3ebb3a0fc6434e2a5b542a4ebccaf35e6106349f52322d54be6687a546",
+      "contribution_sha256": "7ce6d5b8208f0d4f24ae483a1d9b7c9bf3790cea8cd20ebf45292636453fd543",
       "parser": "apple-security-table-v1",
       "semantic_sha256": "efb3e8f4e77f28e761af34dd6cbc4a3b108a5a0187544b285e33b5460b77e3b2",
       "source_id": "apple-security",
       "url": "https://support.apple.com/en-us/100100",
-      "version": "2026-12-03T12:00:00Z"
+      "version": "2026-12-04T12:00:00Z"
     },
     {
       "advisory_count": 472,
@@ -20114,19 +20114,19 @@
     {
       "advisory_count": 0,
       "authority": "Microsoft Security Response Center",
-      "body_sha256": "a67fadd1916264b0cf402497181a2e7318dbc8264f59aa745dedee20d2ebb61b",
+      "body_sha256": "a48f7547765e4de792eb44f7261dde2f4ca949adb8cbcf5153beb68a27dd522c",
       "contribution_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "parser": "microsoft-cvrf-v3-desktop-v1",
       "semantic_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "source_id": "microsoft-msrc",
       "url": "https://api.msrc.microsoft.com/cvrf/v3.0/updates",
-      "version": "2026-12-04T01:15:15Z"
+      "version": "2026-12-05T01:30:03Z"
     },
     {
       "advisory_count": 1,
       "authority": "Canonical Ubuntu Security Team",
-      "body_sha256": "dfc0e5bfe953d3f2524f3f6f77fe253432b3d5b8369b1d2f85a64494354ee15d",
-      "contribution_sha256": "63b7d12bfc002f307cea5f35c02bfd9679ceadca63a18cbdc141ad356adf8454",
+      "body_sha256": "214843a3b5a392d365f635fe7b33897f9a65ae94a41e6a6a9222d1031a722b91",
+      "contribution_sha256": "0a2b06c45f3d601b0cb65e0f7e25c0dbc47b37300b090efb7bc15d4b5fe6878a",
       "parser": "ubuntu-usn-rss-v1",
       "semantic_sha256": "1366ef0b34072843ec5fcc607887f1948b2f9ed168af93f26c153c29c5501677",
       "source_id": "ubuntu-usn",

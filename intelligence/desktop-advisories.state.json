@@ -1,12 +1,12 @@
 {
-  "current_catalog_sha256": "5b61f1b0a6d39a309a8535ef857e03956648d5b619e6622e3270eaad180a0061",
-  "installed_at": "2026-12-05T02:27:56Z",
+  "current_catalog_sha256": "9d8f1a98e26e1e6b27eb5a4c3ffc6d11f37e25166b0eb770fd518f6b4959c075",
+  "installed_at": "2026-12-06T01:45:04Z",
   "schema": "zsec.desktop-intelligence-state.v1",
   "sources": [
     {
       "semantic_sha256": "efb3e8f4e77f28e761af34dd6cbc4a3b108a5a0187544b285e33b5460b77e3b2",
       "source_id": "apple-security",
-      "version": "2026-12-03T12:00:00Z"
+      "version": "2026-12-04T12:00:00Z"
     },
     {
       "semantic_sha256": "9a6a8d0c1282654c01a5b175049dde824b5c3793a052e35596ee8257f665024f",
@@ -16,7 +16,7 @@
     {
       "semantic_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "source_id": "microsoft-msrc",
-      "version": "2026-12-04T01:15:15Z"
+      "version": "2026-12-05T01:30:03Z"
     },
     {
       "semantic_sha256": "1366ef0b34072843ec5fcc607887f1948b2f9ed168af93f26c153c29c5501677",
