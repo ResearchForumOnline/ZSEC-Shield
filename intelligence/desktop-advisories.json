@@ -14,7 +14,7 @@
       ],
       "provenance": {
         "parser": "ubuntu-usn-rss-v1",
-        "source_body_sha256": "214843a3b5a392d365f635fe7b33897f9a65ae94a41e6a6a9222d1031a722b91",
+        "source_body_sha256": "4e6efc180b77d0fe4a8204b67477fec3f9f1c3fffed681ba81984758025f1f13",
         "source_record_id": "USN-9527-1"
       },
       "published_at": "2026-12-04T04:31:49Z",
@@ -26,7 +26,7 @@
       "summary": "Rainer Gerhards discovered that rsyslog did not correctly handle sanitizing certain log messages. An attacker could possibly use this issue to perform log injections. This issue only affected Ubuntu 16.04 LTS, Ubuntu 18.04 LTS, Ubuntu 20.04 LTS, Ubuntu 22.04 LTS, Ubuntu 24.04 LTS, Ubuntu 26.04 LTS and Ubuntu 26.10. (GHSA-3w8v-2pjp-5r8p) It was discovered that rsyslog did not correctly handle sanitizing certain control characters in kernel log messages. An attacker could possibly use this issue to modify log files or execute arbitrary code. (GHSA-pw82-9r22-hjqg) Zachariah Mithani discovered that rsyslog did not correctly handle parsing certain common names. An attacker could possibly use thi…",
       "title": "USN-9527-1: rsyslog vulnerabilities",
       "zba": {
-        "commitment": "f69cc6219762258eb5e214cde8704b87dbe319ca5fe0f82a946cf1ef9c3f60c0",
+        "commitment": "9b8a5ce3a137a56cbc1c981ea58ed56043edcab7b357fbe37ed4115ab1efcec9",
         "evidence": "authoritative-advisory",
         "phase": "observed",
         "spec": "zsec.zba.intelligence.v1"
@@ -20079,7 +20079,7 @@
       }
     }
   ],
-  "generated_at": "2026-12-05T01:30:03Z",
+  "generated_at": "2026-12-06T01:17:52Z",
   "policy": {
     "auto_remediation_allowed": false,
     "data_only": true,
@@ -20114,19 +20114,19 @@
     {
       "advisory_count": 0,
       "authority": "Microsoft Security Response Center",
-      "body_sha256": "a48f7547765e4de792eb44f7261dde2f4ca949adb8cbcf5153beb68a27dd522c",
+      "body_sha256": "fe40b43a1aecd4bccbb66e0f1c00714514548498cd8519d61adb09314530cd25",
       "contribution_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "parser": "microsoft-cvrf-v3-desktop-v1",
       "semantic_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "source_id": "microsoft-msrc",
       "url": "https://api.msrc.microsoft.com/cvrf/v3.0/updates",
-      "version": "2026-12-05T01:30:03Z"
+      "version": "2026-12-06T01:17:52Z"
     },
     {
       "advisory_count": 1,
       "authority": "Canonical Ubuntu Security Team",
-      "body_sha256": "214843a3b5a392d365f635fe7b33897f9a65ae94a41e6a6a9222d1031a722b91",
-      "contribution_sha256": "0a2b06c45f3d601b0cb65e0f7e25c0dbc47b37300b090efb7bc15d4b5fe6878a",
+      "body_sha256": "4e6efc180b77d0fe4a8204b67477fec3f9f1c3fffed681ba81984758025f1f13",
+      "contribution_sha256": "142738513fb57cde862fcca2870d517d3197de7204d69265bd3be728606b7311",
       "parser": "ubuntu-usn-rss-v1",
       "semantic_sha256": "1366ef0b34072843ec5fcc607887f1948b2f9ed168af93f26c153c29c5501677",
       "source_id": "ubuntu-usn",

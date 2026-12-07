@@ -1,6 +1,6 @@
 {
-  "current_catalog_sha256": "9d8f1a98e26e1e6b27eb5a4c3ffc6d11f37e25166b0eb770fd518f6b4959c075",
-  "installed_at": "2026-12-06T01:45:04Z",
+  "current_catalog_sha256": "30ec466872e800365c8669e40b72fe70aea934fd690a365d7ddb54946313ff22",
+  "installed_at": "2026-12-07T01:54:50Z",
   "schema": "zsec.desktop-intelligence-state.v1",
   "sources": [
     {
@@ -16,7 +16,7 @@
     {
       "semantic_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "source_id": "microsoft-msrc",
-      "version": "2026-12-05T01:30:03Z"
+      "version": "2026-12-06T01:17:52Z"
     },
     {
       "semantic_sha256": "1366ef0b34072843ec5fcc607887f1948b2f9ed168af93f26c153c29c5501677",
